@@ -299,11 +299,33 @@ export default function AdminDashboard() {
     }
   };
 
+  // Sends a request with the signed-in admin's Supabase token so the server can verify it.
+  const adminFetch = async (url: string, init: RequestInit = {}) => {
+    const { data: sessionData } = await supabase.auth.getSession();
+    let token = sessionData?.session?.access_token;
+    if (!token) {
+      const { data: refreshed } = await supabase.auth.refreshSession();
+      token = refreshed?.session?.access_token;
+    }
+    const send = (t?: string) =>
+      fetch(url, {
+        ...init,
+        headers: { ...(init.headers || {}), ...(t ? { Authorization: `Bearer ${t}` } : {}) },
+      });
+    let resp = await send(token);
+    if (resp.status === 401 || resp.status === 403) {
+      const { data: refreshed } = await supabase.auth.refreshSession();
+      const retryToken = refreshed?.session?.access_token;
+      if (retryToken && retryToken !== token) resp = await send(retryToken);
+    }
+    return resp;
+  };
+
   const toggleClientAccess = async (audit: any) => {
     setIsUpdating(true);
     const targetNewReleaseState = !audit.is_released;
     try {
-      const res = await fetch("/api/admin/update-audit", {
+      const res = await adminFetch("/api/admin/update-audit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -336,7 +358,7 @@ export default function AdminDashboard() {
 
     debounceTimersRef.current[targetTimerKey] = setTimeout(async () => {
       try {
-        const res = await fetch("/api/admin/update-audit", {
+        const res = await adminFetch("/api/admin/update-audit", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -887,7 +909,7 @@ export default function AdminDashboard() {
                                   onClick={async (e) => {
                                     e.stopPropagation();
                                     const updatedState = !audit.sow_sent;
-                                    await fetch("/api/admin/update-audit", {
+                                    await adminFetch("/api/admin/update-audit", {
                                       method: "POST",
                                       headers: { "Content-Type": "application/json" },
                                       body: JSON.stringify({ auditId: audit.id, updates: { sow_sent: updatedState } })
@@ -904,7 +926,7 @@ export default function AdminDashboard() {
                                   onClick={async (e) => {
                                     e.stopPropagation();
                                     const updatedState = !audit.is_paid;
-                                    await fetch("/api/admin/update-audit", {
+                                    await adminFetch("/api/admin/update-audit", {
                                       method: "POST",
                                       headers: { "Content-Type": "application/json" },
                                       body: JSON.stringify({ auditId: audit.id, updates: { is_paid: updatedState } })
@@ -930,7 +952,7 @@ export default function AdminDashboard() {
 
                                     setIsUpdating(true);
                                     try {
-                                      const res = await fetch("/api/admin/update-audit", {
+                                      const res = await adminFetch("/api/admin/update-audit", {
                                         method: "POST",
                                         headers: { "Content-Type": "application/json" },
                                         body: JSON.stringify({ auditId: audit.id, updates: { status: nextStatusState } })
