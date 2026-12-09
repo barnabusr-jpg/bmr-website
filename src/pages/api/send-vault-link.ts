@@ -49,7 +49,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     redis = null;
   }
 
-  const apiKey = process.env.SENDGRID_API_KEY || process.env.BMR_SENDGRID_KEY;
+  const apiKey = process.env.BMR_SENDGRID_KEY || process.env.SENDGRID_API_KEY;
 
   try {
     const { data: audit, error } = await supabaseAdmin
