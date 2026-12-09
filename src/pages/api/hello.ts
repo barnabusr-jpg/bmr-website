@@ -1,13 +1,6 @@
-// Next.js API route support: https://nextjs.org/docs/api-routes/introduction
-import type { NextApiRequest, NextApiResponse } from "next";
+import type { NextApiRequest, NextApiResponse } from 'next';
 
-type Data = {
-  name: string;
-};
-
-export default function handler(
-  req: NextApiRequest,
-  res: NextApiResponse<Data>,
-) {
-  res.status(200).json({ name: "John Doe" });
+// Closed Dec 9, 2026. No caller in the code and no traffic in logs.
+export default function handler(_req: NextApiRequest, res: NextApiResponse) {
+  res.status(410).json({ error: 'Gone' });
 }
