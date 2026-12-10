@@ -27,8 +27,7 @@ const FooterCTA = () => {
             </h3>
             
             <p className="text-slate-400 mb-12 font-light leading-relaxed text-lg italic">
-              Ready for a forensic view? Our 12-question protocol identifies 
-              your primary friction points and defines your System Archetype.
+              Our 10-question assessment shows where your biggest friction points are.
             </p>
             
             <button 
