@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import sgMail from '@sendgrid/mail';
 import { createClient } from '@supabase/supabase-js';
+import { randomInt } from 'crypto';
 
 const SENDGRID_KEY = process.env.BMR_SENDGRID_KEY || process.env.SENDGRID_API_KEY;
 sgMail.setApiKey(SENDGRID_KEY as string);
@@ -9,6 +10,49 @@ const supabaseAdmin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.SUPABASE_SERVICE_ROLE_KEY!
 );
+
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const EMAIL_RE = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/;
+const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+// 8 character access code from a secure random source (no look-alike characters).
+function generateCode(): string {
+  let out = '';
+  for (let i = 0; i < 8; i++) out += CODE_ALPHABET[randomInt(CODE_ALPHABET.length)];
+  return out;
+}
+
+const esc = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+const oneLine = (s: string, max: number) =>
+  s.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+
+// Only the owner may send invitations. The caller must send a Supabase sign-in token,
+// and the signed-in email must be on the ADMIN_EMAILS (or ADMIN_EMAIL) list.
+// If the list is empty the route refuses everyone.
+async function isAuthorizedAdmin(req: NextApiRequest): Promise<boolean> {
+  const authHeader = req.headers.authorization || '';
+  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+  if (!token || !supabaseUrl || !supabaseAnonKey) return false;
+
+  const authClient = createClient(supabaseUrl, supabaseAnonKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data, error } = await authClient.auth.getUser(token);
+  if (error || !data?.user) return false;
+
+  const allowed = (process.env.ADMIN_EMAILS || process.env.ADMIN_EMAIL || '')
+    .split(',')
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+  if (allowed.length === 0) return false;
+
+  return allowed.includes((data.user.email || '').toLowerCase());
+}
 
 function toSentenceCase(str: string): string {
   if (!str) return 'Your Organization';
@@ -96,22 +140,49 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(405).json({ message: 'Method Not Allowed' });
   }
 
-  const { groupId, orgName, emails, parentAuditId, flowType } = req.body;
+  if (!(await isAuthorizedAdmin(req))) {
+    return res.status(403).json({ error: 'Forbidden' });
+  }
+
+  const { emails, parentAuditId, flowType } = req.body ?? {};
+  const groupId = parentAuditId;
   const BASE_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://bmradvisory.co';
   const FROM_EMAIL = process.env.SENDGRID_FROM_EMAIL || 'hello@bmradvisory.co';
 
-  if (!parentAuditId) {
+  if (typeof parentAuditId !== 'string' || !UUID_RE.test(parentAuditId)) {
     return res.status(400).json({ error: 'MISSING PARENT AUDIT ID' });
   }
 
   try {
-    const roles = Object.entries(emails || {});
+    // The company name comes from the saved audit, not from the request.
+    const { data: auditRow } = await supabaseAdmin
+      .from('audits')
+      .select('id, org_name')
+      .eq('id', parentAuditId)
+      .maybeSingle();
+    if (!auditRow) {
+      return res.status(404).json({ error: 'AUDIT NOT FOUND' });
+    }
+    const orgName = String(auditRow.org_name || '');
+
+    if (!emails || typeof emails !== 'object' || Array.isArray(emails)) {
+      return res.status(400).json({ error: 'INVALID REQUEST' });
+    }
+    const roles = Object.entries(emails);
+    if (roles.length === 0 || roles.length > 4) {
+      return res.status(400).json({ error: 'INVALID REQUEST' });
+    }
+
     const emailPromises: Promise<any>[] = [];
-    const prettyCompany = toSentenceCase(orgName);
+    const prettyCompanyText = oneLine(toSentenceCase(orgName), 120);
+    const prettyCompany = esc(prettyCompanyText);
 
     for (const [rawRole, email] of roles) {
-      const targetEmail = (email as string).trim().toLowerCase();
+      const targetEmail = String(email ?? '').trim().toLowerCase();
       if (!targetEmail) continue;
+      if (targetEmail.length > 254 || !EMAIL_RE.test(targetEmail)) {
+        return res.status(400).json({ error: 'INVALID EMAIL ADDRESS' });
+      }
 
       const normalizedKey = rawRole.toLowerCase().trim();
       const standardizedRole = ROLE_MAP[normalizedKey];
@@ -119,7 +190,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       if (!standardizedRole) {
         return res.status(400).json({
           error: 'INVALID NODE ASSIGNMENT',
-          message: `The provided role identifier "${rawRole}" is incompatible.`
+          message: 'The provided role identifier is incompatible.'
         });
       }
 
@@ -137,7 +208,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         .eq('persona_type', standardizedRole)
         .maybeSingle();
 
-      const code = existingOp?.access_code || Math.random().toString(36).substring(2, 10).toUpperCase();
+      const code = existingOp?.access_code || generateCode();
 
       // Upsert record bound to (audit_id, persona_type), ensuring survey_completed resets to false
       const { error: upsertError } = await supabaseAdmin
@@ -165,7 +236,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         sgMail.send({
           to: targetEmail,
           from: { name: "BMR Solutions", email: FROM_EMAIL },
-          subject: `ACTION REQUIRED: ${meta.displayTitle} Diagnostic — Access Granted // ${prettyCompany}`,
+          subject: `ACTION REQUIRED: ${meta.displayTitle} Diagnostic — Access Granted // ${prettyCompanyText}`,
           html: `
             <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; padding: 28px 16px; background-color: #f8fafc; color: #0f172a;">
               <div style="max-width: 600px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-top: 4px solid #0f172a; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); overflow: hidden;">
@@ -233,6 +304,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(200).json({ status: 'SUCCESS' });
   } catch (error: any) {
     console.error("DISPATCH CRITICAL ERROR:", error);
-    return res.status(500).json({ error: error.message });
+    return res.status(500).json({ error: 'DISPATCH FAILED' });
   }
 }
