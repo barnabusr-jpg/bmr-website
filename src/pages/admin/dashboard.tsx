@@ -293,7 +293,9 @@ export default function AdminDashboard() {
         try {
           const body = await res.json();
           if (body && body.error === "WAITING_ON_TRACKS" && Array.isArray(body.missing)) {
-            message = `Not ready to recalculate. Still waiting on the ${body.missing.join(" and ")} track${body.missing.length === 1 ? "" : "s"} to complete.`;
+            const names: string[] = body.missing;
+            const joined = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0];
+            message = `Not ready to recalculate. Still waiting on the ${joined} track${names.length === 1 ? "" : "s"} to complete.`;
           }
         } catch (_) {}
         setIsUpdating(false);
@@ -669,7 +671,7 @@ export default function AdminDashboard() {
 
                   const cleanStatus = String(audit.status || "").toUpperCase().trim();
                   const isAuditComplete = cleanStatus === "COMPLETE" || cleanStatus === "COMPLETED";
-                  const awaitingSynthesis = !isAuditComplete && realFractures.length === 0 && (cleanStatus.includes("TRIANGULAT") || cleanStatus === "IN_PROGRESS");
+                  const awaitingSynthesis = !isAuditComplete && cleanStatus !== "ARCHIVED" && realFractures.length === 0;
 
                   if (cleanStatus.includes("TRIANGULATION") || cleanStatus.includes("TRIANGULATING") || cleanStatus === "IN_PROGRESS") {
                     playbookHeadline = "Multi-Track Diagnostic In Progress";
@@ -681,6 +683,11 @@ export default function AdminDashboard() {
                     playbookNarrative = "This assessment record has been archived. Real-time metric calculation timers and client links are locked.";
                     playbookPitch = "Record archived for compliance and historical audit logs.";
                     targetTier = "ARCHIVED CONTENT";
+                  } else if (awaitingSynthesis) {
+                    playbookHeadline = "Awaiting Three-Track Review";
+                    playbookNarrative = "The Executive, Managerial and Technical tracks have not all been completed and calculated yet. Findings and readiness will appear after Recalculate Findings is run.";
+                    playbookPitch = "Send invites, wait for all three tracks to complete, then press Recalculate Findings.";
+                    targetTier = "TRACK 02 // MULTI-TRACK ASSESSMENT";
                   } else if (sfi >= 45) {
                     playbookHeadline = "The Promise Gap™ Identified";
                     const triFindings = realFractures.filter((f: any) => f && f.basis);
