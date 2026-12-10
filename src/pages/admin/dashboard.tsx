@@ -289,9 +289,16 @@ export default function AdminDashboard() {
           alert("Diagnostic calculation and Roadmap synthesized successfully.");
         }, 50);
       } else {
+        let message = "Failed to recalculate data.";
+        try {
+          const body = await res.json();
+          if (body && body.error === "WAITING_ON_TRACKS" && Array.isArray(body.missing)) {
+            message = `Not ready to recalculate. Still waiting on the ${body.missing.join(" and ")} track${body.missing.length === 1 ? "" : "s"} to complete.`;
+          }
+        } catch (_) {}
         setIsUpdating(false);
         setTimeout(() => {
-          alert("Failed to recalculate data.");
+          alert(message);
         }, 50);
       }
     } catch (err) {
@@ -662,6 +669,7 @@ export default function AdminDashboard() {
 
                   const cleanStatus = String(audit.status || "").toUpperCase().trim();
                   const isAuditComplete = cleanStatus === "COMPLETE" || cleanStatus === "COMPLETED";
+                  const awaitingSynthesis = !isAuditComplete && realFractures.length === 0 && (cleanStatus.includes("TRIANGULAT") || cleanStatus === "IN_PROGRESS");
 
                   if (cleanStatus.includes("TRIANGULATION") || cleanStatus.includes("TRIANGULATING") || cleanStatus === "IN_PROGRESS") {
                     playbookHeadline = "Multi-Track Diagnostic In Progress";
@@ -815,9 +823,9 @@ export default function AdminDashboard() {
                             <div className="lg:col-span-5 border border-slate-200 bg-white p-6 rounded-lg shadow-sm space-y-3 font-mono">
                               <div className="text-[10px] text-slate-500 font-bold tracking-wider uppercase">// RUN_RATE_METRICS_LEDGER</div>
                               <div className="space-y-2.5 pt-2 border-t border-slate-100 text-xs">
-                                <div className="flex justify-between"><span className="text-slate-500">AI Readiness:</span><span className="text-slate-900 font-bold">{100 - sfi}%</span></div>
-                                <div className="flex justify-between"><span className="text-slate-500">Findings Identified:</span><span className="text-slate-900 font-bold">{realFractures.length}</span></div>
-                                <div className="flex justify-between"><span className="text-slate-500">Critical Findings:</span><span className="text-slate-900 font-bold">{realFractures.filter((f: any) => f?.severity === "CRITICAL").length}</span></div>
+                                <div className="flex justify-between"><span className="text-slate-500">AI Readiness:</span><span className="text-slate-900 font-bold">{awaitingSynthesis ? "Pending" : `${100 - sfi}%`}</span></div>
+                                <div className="flex justify-between"><span className="text-slate-500">Findings Identified:</span><span className="text-slate-900 font-bold">{awaitingSynthesis ? "Pending" : realFractures.length}</span></div>
+                                <div className="flex justify-between"><span className="text-slate-500">Critical Findings:</span><span className="text-slate-900 font-bold">{awaitingSynthesis ? "Pending" : realFractures.filter((f: any) => f?.severity === "CRITICAL").length}</span></div>
                               </div>
                             </div>
 
@@ -876,7 +884,7 @@ export default function AdminDashboard() {
                             </div>
 
                             {(() => {
-                              const sow = buildTriangulationSow(audit.fractures, audit.sfi_score);
+                              const sow = buildTriangulationSow(audit.fractures, audit.sfi_score, isAuditComplete || cleanStatus === "ARCHIVED");
                               if (sow.state === 'PENDING') {
                                 return <p className="text-xs text-slate-500 font-mono uppercase pt-1">Pending: press Recalculate Findings once all three tracks have completed.</p>;
                               }
