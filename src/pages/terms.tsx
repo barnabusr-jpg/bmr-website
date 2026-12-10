@@ -41,7 +41,7 @@ export default function TermsOfService() {
               Notice under the Virginia Uniform Trade Secrets Act:
             </p>
             <p className="pl-6 border-l-2 border-slate-300 text-slate-700 font-normal">
-              The BMR Protocol, including but not limited to the 12 Diagnostic Signals, the Process Waste Tax™ methodology, the Promise Gap™ Framework, and evaluation matrices, are the exclusive intellectual property of BMR Solutions, LLC. Unauthorized use, reverse-engineering, reproduction, or redistribution of these proprietary methodologies is strictly prohibited and protected under the laws of the Commonwealth of Virginia.
+              The BMR Protocol, including but not limited to the 10 Diagnostic Signals, the Process Waste Tax™ methodology, the Promise Gap™ Framework, and evaluation matrices, are the exclusive intellectual property of BMR Solutions, LLC. Unauthorized use, reverse-engineering, reproduction, or redistribution of these proprietary methodologies is strictly prohibited and protected under the laws of the Commonwealth of Virginia.
             </p>
           </section>
 
@@ -58,7 +58,17 @@ export default function TermsOfService() {
           {/* SECTION 3 */}
           <section className="space-y-4">
             <h2 className="text-xl md:text-2xl font-bold text-slate-950 uppercase tracking-tight">
-              3. Governing Law & Venue
+              3. Use of Assessments & Results
+            </h2>
+            <p className="max-w-3xl text-slate-700 font-normal">
+              &quot;Client&quot; means the organization on whose behalf an assessment is submitted. Assessment results are estimates based on the information you provide. They are not guarantees of any outcome. Please do not enter personal data about your customers, patients, or employees, or other sensitive information, into an assessment. Anyone who has a results link can view those results, so share it only with people you want to have access. Fees and payment terms for engagements are set out in the written engagement agreement.
+            </p>
+          </section>
+
+          {/* SECTION 3 */}
+          <section className="space-y-4">
+            <h2 className="text-xl md:text-2xl font-bold text-slate-950 uppercase tracking-tight">
+              4. Governing Law & Venue
             </h2>
             <p className="max-w-3xl text-slate-700 font-normal">
               These Terms shall be governed by and construed in accordance with the laws of the <strong className="text-slate-950">Commonwealth of Virginia</strong>. Exclusive jurisdiction for any claim or dispute resides in the <strong className="text-slate-950 underline underline-offset-4 decoration-red-700">Circuit Court of Fairfax County, Virginia</strong>, or the U.S. District Court for the Eastern District of Virginia.
@@ -68,7 +78,7 @@ export default function TermsOfService() {
           {/* SECTION 4 */}
           <section className="space-y-6 pt-8 border-t border-slate-200">
             <h2 className="text-xl md:text-2xl font-bold text-slate-950 uppercase tracking-tight">
-              4. Contact & Inquiries
+              5. Contact & Inquiries
             </h2>
             <p className="text-slate-600 font-normal">
               Questions regarding these Terms or the authorized use of BMR intellectual property should be directed to:
@@ -85,7 +95,7 @@ export default function TermsOfService() {
 
       <footer className="p-8 border-t border-slate-200 text-center bg-slate-100">
         <p className="text-slate-500 font-mono text-[10px] tracking-widest font-bold uppercase">
-          © 2026 BMR Solutions Global // Fairfax County, VA
+          © 2026 BMR Solutions, LLC // Fairfax County, VA
         </p>
       </footer>
     </div>

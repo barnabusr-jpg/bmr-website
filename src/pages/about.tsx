@@ -30,7 +30,7 @@ export default function AboutPage() {
               Most organizations view AI as a technical installation. We view it as an organizational evolution. When AI systems are &quot;bolted on&quot; rather than integrated, they create a friction tax: hidden human labor required to verify, fix, and oversee the machine.
             </p>
             <p className="text-slate-400 leading-relaxed">
-              We help leaders identify these leaks and recover stranded capital through longitudinal observation and systemic re-anchoring.
+              We help leaders find where AI work leaks time and money, and decide what to fix first.
             </p>
           </div>
           <Card className="p-8 bg-slate-900/40 border-slate-800 border-2">

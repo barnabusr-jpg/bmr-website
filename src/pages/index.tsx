@@ -13,10 +13,6 @@ import { motion } from 'framer-motion';
 export default function LandingPage() {
   const router = useRouter();
 
-  const handleAdminNavigate = () => {
-    router.push('/admin/dashboard');
-  };
-
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "ProfessionalService",
@@ -86,7 +82,7 @@ export default function LandingPage() {
               </div>
 
               <p className="text-xs sm:text-sm text-slate-800 font-medium leading-relaxed max-w-4xl font-sans">
-                You receive Process Waste Tax quantification plus execution-ready Level 2 runbooks with zero infrastructure connections, zero live data ingestion, and zero InfoSec procurement delays.
+                You receive Process Waste Tax quantification plus execution-ready Level 2 runbooks with zero infrastructure connections and zero live data ingestion. Needing no system access can shorten security review.
               </p>
             </div>
           </div>
@@ -127,7 +123,7 @@ export default function LandingPage() {
                   onClick={() => router.push('/pulse-check')}
                   className="group relative w-full sm:w-auto bg-slate-950 text-white px-8 sm:px-12 py-5 text-lg font-bold uppercase tracking-wider hover:bg-red-700 transition-all shadow-md border border-slate-950 cursor-pointer text-center focus:outline-none focus:ring-2 focus:ring-red-700/60 focus:ring-offset-2"
                 >
-                  CALCULATE YOUR PROCESS WASTE TAX
+                  SEE YOUR PRELIMINARY RISK ESTIMATE
                   <Target className="hidden sm:block absolute -top-3 -right-3 text-red-600 group-hover:text-white transition-all" size={24} />
                 </button>
 
@@ -155,14 +151,10 @@ export default function LandingPage() {
 
                 <div className="space-y-6 border-l-2 border-red-700/30 pl-4 sm:pl-6">
                   <p className="text-slate-700 text-sm sm:text-base leading-relaxed font-normal">
-                    Your organization is likely absorbing <strong>$150,000 to $350,000 annually per operational unit</strong> in hidden capital loss—because unmonitored workflow drift forces repeated rework and operational liability.
+                    Many teams lose significant capacity to <strong>repeated rework</strong> because unmonitored workflow drift goes unnoticed. The assessment shows where yours may be.
                   </p>
 
                   <ul className="space-y-2 text-xs sm:text-sm text-slate-800 font-mono">
-                    <li className="flex items-start gap-2">
-                      <span className="text-red-700 font-bold">➔</span>
-                      <span><strong>30%–45% average reduction</strong> in repeat technical rework within 90 days.</span>
-                    </li>
                     <li className="flex items-start gap-2">
                       <span className="text-red-700 font-bold">➔</span>
                       <span><strong>Zero software vendor commissions</strong>, proxy downloads, or hidden implementation fees.</span>
@@ -212,7 +204,7 @@ export default function LandingPage() {
                   <span className="text-slate-500 font-bold block text-sm">// 02 // TECHNICAL DIRECTIVES</span>
                   <h3 className="text-lg font-black uppercase text-slate-950">LEVEL 2 EXECUTION RUNBOOKS</h3>
                   <p className="text-xs text-slate-600 font-sans leading-relaxed">
-                    Standardized, code-ready logic directives that your existing engineering teams drop directly into <strong>API gateways</strong>, <strong>IAM policies</strong>, and <strong>staging queues</strong>.
+                    Written rules and specifications your engineers can turn into <strong>API gateway</strong>, <strong>access (IAM)</strong>, and <strong>staging queue</strong> settings.
                   </p>
                 </div>
                 <div className="pt-4 border-t border-slate-100 text-[10px] text-slate-500 uppercase">
@@ -226,7 +218,7 @@ export default function LandingPage() {
                   <span className="text-red-700 font-bold block text-sm">// 03 // GOVERNANCE CONTROLS</span>
                   <h3 className="text-lg font-black uppercase text-slate-950">DEPLOYMENT GATE SPECIFICATIONS</h3>
                   <p className="text-xs text-slate-600 font-sans leading-relaxed">
-                    Hard infrastructure policy ceilings that physically block unauthorized autonomous actions <strong>before</strong> system writes reach live production databases.
+                    Specifications for the policy limits your team can enforce on autonomous actions <strong>before</strong> system writes reach live production databases.
                   </p>
                 </div>
                 <div className="pt-4 border-t border-slate-100 text-[10px] text-slate-500 uppercase">
@@ -243,18 +235,18 @@ export default function LandingPage() {
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 font-sans">
                 <div className="border-l-2 border-red-700 pl-4 space-y-1">
-                  <span className="font-mono text-lg font-black text-slate-950 block">30%–45%</span>
-                  <p className="text-xs text-slate-600 leading-snug">Reduction in repeat technical rework within 90 days.</p>
+                  <span className="font-mono text-lg font-black text-slate-950 block">10 QUESTIONS</span>
+                  <p className="text-xs text-slate-600 leading-snug">A short assessment of where AI work leaks time and money.</p>
                 </div>
 
                 <div className="border-l-2 border-slate-950 pl-4 space-y-1">
-                  <span className="font-mono text-lg font-black text-slate-950 block">$150K–$350K</span>
-                  <p className="text-xs text-slate-600 leading-snug">Recovered annually per operational business unit.</p>
+                  <span className="font-mono text-lg font-black text-slate-950 block">3 MINUTES</span>
+                  <p className="text-xs text-slate-600 leading-snug">To complete the first assessment. No account or system access needed.</p>
                 </div>
 
                 <div className="border-l-2 border-red-700 pl-4 space-y-1">
                   <span className="font-mono text-lg font-black text-slate-950 block">ZERO FOOTPRINT</span>
-                  <p className="text-xs text-slate-600 leading-snug">Bypasses InfoSec procurement delays; zero vendor commissions.</p>
+                  <p className="text-xs text-slate-600 leading-snug">Needs no access to your systems, which can shorten security review. Zero vendor commissions.</p>
                 </div>
               </div>
             </div>
@@ -273,13 +265,13 @@ export default function LandingPage() {
                 <div className="space-y-1">
                   <span className="font-mono text-red-400 font-bold uppercase block">// 01 // OPERATIONAL BOUNDARY</span>
                   <h4 className="font-bold text-white text-xs uppercase">Zero Live-Data Access</h4>
-                  <p className="text-slate-400 leading-relaxed">Runs entirely on process architecture inputs. No network installation, zero latency risk, and zero InfoSec procurement delays.</p>
+                  <p className="text-slate-400 leading-relaxed">Runs entirely on process architecture inputs. No network installation and zero latency risk. Needing no system access can shorten security review.</p>
                 </div>
 
                 <div className="space-y-1">
                   <span className="font-mono text-red-400 font-bold uppercase block">// 02 // CODE-READY ARTIFACTS</span>
                   <h4 className="font-bold text-white text-xs uppercase">Level 2 Control Plane Runbooks</h4>
-                  <p className="text-slate-400 leading-relaxed">Not 200-page strategy decks. We hand your engineering teams code-ready rules, IAM policies, and deployment gate specifications.</p>
+                  <p className="text-slate-400 leading-relaxed">Not 200-page strategy decks. We hand your engineering teams written rules, access-policy specifications, and deployment gate specifications.</p>
                 </div>
 
                 <div className="space-y-1">
@@ -290,7 +282,7 @@ export default function LandingPage() {
               </div>
 
               <div className="mt-6 pt-4 border-t border-slate-900 text-[10px] text-slate-400 font-mono uppercase tracking-wider flex items-center justify-between">
-                <span>FRAMEWORK ORIGIN: REFINED ACROSS 600+ SYSTEM RECOVERIES IN SECURE CLOUD & AIR-GAPPED DEPLOYMENTS</span>
+                <span>FRAMEWORK ORIGIN: REFINED ACROSS 600+ SYSTEM RECOVERIES IN PRIOR WORK, INCLUDING AT MICROSOFT AND BMR SOLUTIONS</span>
                 <span className="text-red-400 font-bold hidden sm:inline">// EVIDENCE-BASED TRIAGE</span>
               </div>
             </div>
@@ -386,7 +378,7 @@ export default function LandingPage() {
                   <div className="bg-slate-50 border border-slate-200 p-3 flex flex-col md:flex-row items-center justify-between gap-2 font-mono text-[11px]">
                     <span className="text-red-700 font-bold uppercase">// GRADUATED TIMELINE BLUEPRINT:</span>
                     <div className="flex items-center space-x-2 text-slate-700">
-                      <span className="bg-white px-2 py-0.5 border border-slate-200">1. Shadow Queue (98%+ Target)</span>
+                      <span className="bg-white px-2 py-0.5 border border-slate-200">1. Shadow Queue (target agreed per engagement)</span>
                       <ArrowRight size={14} className="text-slate-400" />
                       <span className="bg-white px-2 py-0.5 border border-slate-200">2. Low-Risk Auto-Write</span>
                       <ArrowRight size={14} className="text-slate-400" />
@@ -488,7 +480,7 @@ export default function LandingPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 font-sans text-xs">
               <div className="border border-slate-200 p-5 bg-slate-50 space-y-2">
                 <span className="font-mono text-[10px] text-red-700 font-bold uppercase block">// STATUS QUO: VALIDATION FATIGUE</span>
-                <p className="text-slate-700">Senior engineers spend 15+ hours/week manually double-checking AI outputs.</p>
+                <p className="text-slate-700">Teams often spend significant time manually double-checking AI outputs.</p>
                 <div className="pt-2 border-t border-slate-200 font-bold text-slate-950">
                   ➔ TRIAGED STATE: Engineering capacity is fully restored to revenue-generating development.
                 </div>
@@ -514,7 +506,7 @@ export default function LandingPage() {
                 <span className="font-mono text-[10px] text-red-700 font-bold uppercase block">// STATUS QUO: THE PROMISE GAP™</span>
                 <p className="text-slate-700">High-budget AI initiatives stall before delivering production value.</p>
                 <div className="pt-2 border-t border-slate-200 font-bold text-slate-950">
-                  ➔ TRIAGED STATE: Measurable ROI achieved within weeks, fully protecting leadership's strategic timeline.
+                  ➔ TRIAGED STATE: Leadership gets a clear basis to judge the return before more spend.
                 </div>
               </div>
             </div>
@@ -614,7 +606,7 @@ export default function LandingPage() {
                 STOP ABSORBING REPEAT <span className="text-red-500">TECHNICAL REWORK.</span>
               </h4>
               <p className="text-slate-300 font-sans text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
-                Quantify your Process Waste Tax in 3 minutes—with zero infrastructure access, zero live data ingestion, and zero InfoSec procurement delays.
+                See your preliminary operational risk estimate in 3 minutes, with no infrastructure access and no live data ingestion.
               </p>
               <div className="pt-2 flex flex-col items-center gap-3">
                 <button
@@ -622,7 +614,7 @@ export default function LandingPage() {
                   onClick={() => router.push('/pulse-check')}
                   className="bg-red-700 text-white px-10 py-5 text-lg font-bold uppercase tracking-wider hover:bg-red-600 transition-all shadow-md cursor-pointer border border-red-600"
                 >
-                  CALCULATE YOUR PROCESS WASTE TAX
+                  SEE YOUR PRELIMINARY RISK ESTIMATE
                 </button>
                 <span className="text-slate-400 font-mono text-[10px] uppercase tracking-wider">
                   10-QUESTION ASSESSMENT // 3-MINUTE DIAGNOSTIC // PRELIMINARY FINANCIAL LEDGER
@@ -634,20 +626,6 @@ export default function LandingPage() {
         </main>
 
         <Footer />
-
-        {/* GHOST ADMIN SHORTCUT */}
-        <motion.div 
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 0.3 }}
-          whileHover={{ opacity: 1, scale: 1.05 }}
-          onClick={handleAdminNavigate} 
-          className="fixed bottom-8 left-8 sm:bottom-10 sm:left-10 z-[10000] cursor-crosshair p-3 group transition-all"
-        >
-          <Shield size={18} className="text-slate-400 group-hover:text-red-700 transition-colors" />
-          <span className="absolute left-12 top-1/2 -translate-y-1/2 bg-slate-900 text-white text-[10px] font-mono py-1.5 px-3 opacity-0 group-hover:opacity-100 transition-all whitespace-nowrap border-l-2 border-red-600 pointer-events-none">
-            SYSTEM ACCESS REQUIRED // AUTH NODE 01
-          </span>
-        </motion.div>
       </div>
     </>
   );

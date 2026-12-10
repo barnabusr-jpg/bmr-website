@@ -35,10 +35,10 @@ export default function PrivacyPolicy() {
           {/* SECTION 1 */}
           <section className="space-y-4">
             <h2 className="text-xl md:text-2xl font-bold text-slate-950 uppercase tracking-tight">
-              1. Data Controller Notice & Zero Security Footprint
+              1. What We Collect & Our Zero Security Footprint
             </h2>
             <p className="max-w-3xl text-slate-700 font-normal">
-              BMR Solutions, LLC acts as a Data Controller under the <strong className="text-slate-950 underline decoration-red-700/40">Virginia Consumer Data Protection Act (VCDPA)</strong>. We collect professional identification and organizational diagnostic responses to assess operational risk. BMR operates under a Zero Security Footprint architecture and does not connect to live production hardware, store customer PII/PHI, or request live system credentials.
+              BMR Solutions, LLC collects the professional identification and organizational diagnostic responses you submit through our assessments: your name, work email, organization name, and your answers. This information is stored in our database. BMR operates under a <strong className="text-slate-950">Zero Security Footprint</strong> approach: we do not connect to your network or production systems, request system credentials, or access your organization's operational or customer data.
             </p>
           </section>
 
@@ -55,10 +55,10 @@ export default function PrivacyPolicy() {
           {/* SECTION 2 */}
           <section className="space-y-6">
             <h2 className="text-xl md:text-2xl font-bold text-slate-950 uppercase tracking-tight">
-              2. Rights Under Virginia Law (VCDPA)
+              2. Your Rights
             </h2>
             <p className="text-slate-600 font-normal">
-              As a resident of the Commonwealth of Virginia or an authorized representative, you maintain the following rights regarding your data:
+              We will respond to any request from any user to see, correct, or delete the personal data we hold about them, or to receive a copy of it.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
               {['Right to Access', 'Right to Correct', 'Right to Delete', 'Right to Data Portability'].map((right) => (
@@ -76,7 +76,7 @@ export default function PrivacyPolicy() {
               3. Data Requests & Inquiries
             </h2>
             <p className="text-slate-600 font-normal">
-              To exercise your rights under the VCDPA or to request information regarding the diagnostic data we hold, please contact the privacy desk:
+              To make a request, or to ask what data we hold about you, please contact the privacy desk:
             </p>
             <a 
               href="mailto:hello@bmradvisory.co" 
@@ -85,12 +85,22 @@ export default function PrivacyPolicy() {
               HELLO@BMRADVISORY.CO
             </a>
           </section>
+
+          {/* SECTION 4 */}
+          <section className="space-y-4 pt-8 border-t border-slate-200">
+            <h2 className="text-xl md:text-2xl font-bold text-slate-950 uppercase tracking-tight">
+              4. Service Providers
+            </h2>
+            <p className="max-w-3xl text-slate-700 font-normal">
+              We use service providers to operate this site and deliver our assessments: Supabase (database), SendGrid (email delivery), Vercel (website hosting), Upstash (request rate limiting), and Calendly (scheduling). They process data only to provide those services to us.
+            </p>
+          </section>
         </div>
       </main>
 
       <footer className="p-8 border-t border-slate-200 text-center bg-slate-100">
         <p className="text-slate-500 font-mono text-[10px] tracking-widest font-bold uppercase">
-          © 2026 BMR Solutions Global // Fairfax County, VA
+          © 2026 BMR Solutions, LLC // Fairfax County, VA
         </p>
       </footer>
     </div>

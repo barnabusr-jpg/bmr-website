@@ -192,7 +192,7 @@ export default function Methodology() {
             </div>
             <div className="bg-slate-100 p-4 border border-slate-200">
               <span className="text-red-700 font-bold block mb-1">// HEALTHCARE AND LIFE SCIENCES</span>
-              <p className="text-slate-600 font-sans text-xs">Aligning outputs with HIPAA, BAA, and health privacy mandates.</p>
+              <p className="text-slate-600 font-sans text-xs">Reference guidance on HIPAA and other health privacy standards (not legal advice).</p>
             </div>
             <div className="bg-slate-100 p-4 border border-slate-200">
               <span className="text-red-700 font-bold block mb-1">// INDUSTRIAL AND SUPPLY CHAIN</span>
@@ -208,13 +208,13 @@ export default function Methodology() {
           <div className="mt-20 pt-16 border-t border-slate-200 space-y-8">
             <div className="space-y-4">
               <span className="text-red-700 font-mono text-xs font-bold tracking-widest uppercase block">
-                VERIFIED TELEMETRY ANCHOR // FLEET IT RESEARCH BENCHMARK // 500+ ENTERPRISE LEADERS AUDITED
+                VERIFIED TELEMETRY ANCHOR // FLEET IT RESEARCH BENCHMARK // 500+ ENTERPRISE LEADERS SURVEYED
               </span>
               <h2 className="text-3xl sm:text-5xl font-black uppercase text-slate-950">
                 THE FOUR-PHASE <span className="text-red-700">DIAGNOSTIC PROCESS.</span>
               </h2>
               <p className="text-sm sm:text-base text-slate-700 leading-relaxed font-sans max-w-4xl">
-                Our evaluation does not require complex network setups. We use a rapid 10-question assessment and a detailed 90-point logic review to identify systemic risks from your operational inputs.
+                Our evaluation does not require complex network setups. We use a rapid 10-question pulse check, a three-perspective review (executive, managerial and technical), and a deeper scenario-based logic review to identify systemic risks from your operational inputs.
               </p>
 
               {/* CROSS-PAGE DELIVERABLE ALIGNMENT BRIDGE */}
@@ -231,7 +231,7 @@ export default function Methodology() {
                   BMR runs a Level 2 Pre-Automation Control Plane diagnostic that produces audit-ready artifacts—Process Waste Tax Ledger, execution-ready Level 2 runbooks, and Deployment Gate Specifications—without live system access, enforcing governance constraints that prevent unverified actions from reaching production.
                 </p>
                 <div className="text-[10px] text-slate-400 uppercase tracking-wider pt-1 border-t border-slate-800">
-                  REFINED ACROSS 600+ RECOVERIES IN SECURE CLOUD & AIR-GAPPED DEPLOYMENTS.
+                  REFINED ACROSS 600+ SYSTEM RECOVERIES IN PRIOR WORK, INCLUDING AT MICROSOFT AND BMR SOLUTIONS.
                 </div>
               </div>
             </div>
@@ -246,7 +246,7 @@ export default function Methodology() {
               <div className="border border-slate-200 bg-white p-6 space-y-2 rounded-sm shadow-sm">
                 <span className="text-slate-500 font-bold block">PHASE_02</span>
                 <h4 className="font-bold text-slate-950 uppercase text-sm">ANALYSIS (DEEP EVALUATION)</h4>
-                <p className="text-slate-600 font-sans text-xs">We review your operational inputs using a 90-point logic framework to calculate your exact Process Waste Tax.</p>
+                <p className="text-slate-600 font-sans text-xs">We review your operational inputs across executive, managerial and technical perspectives and a deeper scenario-based framework to estimate your Process Waste Tax.</p>
               </div>
 
               <div className="border border-slate-200 bg-white p-6 space-y-2 rounded-sm shadow-sm">
@@ -277,7 +277,7 @@ export default function Methodology() {
                   Our hands-on experience is supported by formal advanced training in organizational leadership, management, and organizational design. This expertise strengthens our ability to map governance responsibilities, clarify decision rights, and establish operating controls that make automation reliable, predictable, and safe in production.
                 </p>
                 <p className="font-semibold text-slate-900 bg-slate-100 p-4 border-l-2 border-red-700 font-sans">
-                  Recently, our team identified a major gap in how departments managed operational data. If left unaddressed, the executive team would have faced a costly reorganization to resolve recurring delays. By pinpointing root issues early, we helped the client avoid months of disruption and protected leadership's focus on growth.
+                  Example engagement (client anonymized, details changed). Our team identified a major gap in how departments managed operational data. If left unaddressed, the executive team would have faced a costly reorganization to resolve recurring delays. By pinpointing root issues early, we helped the client avoid months of disruption and protected leadership's focus on growth.
                 </p>
               </div>
 
@@ -363,7 +363,7 @@ export default function Methodology() {
           <div className="mt-20 border border-slate-200 bg-slate-950 text-slate-300 p-6 sm:p-10 font-mono rounded-sm shadow-md space-y-6">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 border-b border-slate-800 pb-4">
               <span className="text-red-500 font-bold text-xs uppercase tracking-widest">// SAMPLE DIAGNOSTIC BLUEPRINT OUTPUT PREVIEW</span>
-              <span className="text-xs text-slate-500">SECURE PREVIEW // NODE 01 TO 03</span>
+              <span className="text-xs text-slate-500">SAMPLE PREVIEW // FICTIONAL COMPANY // NODE 01 TO 03</span>
             </div>
 
             <div className="space-y-3 text-xs">
@@ -381,7 +381,7 @@ export default function Methodology() {
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-400">COMPLIANCE VERIFICATION:</span>
-                <span className="text-emerald-400 font-bold">ZERO SECURITY FOOTPRINT CONFIRMED (SOC 2 / HIPAA / ISO 27001)</span>
+                <span className="text-emerald-400 font-bold">ZERO SECURITY FOOTPRINT BY DESIGN (CONSISTENT WITH THE INTENT OF SOC 2 / HIPAA / ISO 27001)</span>
               </div>
             </div>
           </div>
@@ -391,14 +391,14 @@ export default function Methodology() {
             <div className="border border-slate-200 bg-white p-6 space-y-3 rounded-sm shadow-sm">
               <span className="text-red-700 font-bold uppercase block">// ZERO SECURITY FOOTPRINT & EXPEDITED PROCUREMENT</span>
               <p className="text-slate-700 font-sans leading-relaxed">
-                Our assessment runs completely separate from your active networks and never accesses confidential data. Since BMR uses only structured diagnostic inputs, our engagement bypasses lengthy InfoSec reviews for expedited procurement.
+                Our assessment runs completely separate from your active networks and never accesses confidential data. Since BMR uses only structured diagnostic inputs, our engagement needs no system access, which can shorten security review.
               </p>
             </div>
 
             <div className="border border-slate-200 bg-white p-6 space-y-3 rounded-sm shadow-sm">
               <span className="text-red-700 font-bold uppercase block">// ZERO INFOSEC DELAY</span>
               <p className="text-slate-700 font-sans leading-relaxed">
-                For every million dollars spent on automation, unmapped workflow breaks can cost hundreds of thousands each year in Process Waste Tax. Closing the <strong>Promise Gap™</strong> protects your corporate technology investments.
+                For every million dollars spent on automation, unmapped workflow breaks can consume a meaningful share of that spend each year in Process Waste Tax. Closing the <strong>Promise Gap™</strong> protects your corporate technology investments.
               </p>
               <span className="text-emerald-700 font-bold block pt-2">// INDEPENDENT DIAGNOSTIC OVERVIEW</span>
             </div>
@@ -413,7 +413,7 @@ export default function Methodology() {
               THE COST OF <span className="text-red-700">INACTION.</span>
             </h3>
             <p className="text-slate-700 font-sans max-w-2xl mx-auto text-sm sm:text-base leading-relaxed">
-              For every million dollars spent on automation, unmapped workflow breaks can cost hundreds of thousands each year in Process Waste Tax. Closing the <strong>Promise Gap™</strong> protects your corporate technology investments.
+              For every million dollars spent on automation, unmapped workflow breaks can consume a meaningful share of that spend each year in Process Waste Tax. Closing the <strong>Promise Gap™</strong> protects your corporate technology investments.
             </p>
 
             <div className="pt-4 flex flex-col items-center gap-3">
@@ -422,7 +422,7 @@ export default function Methodology() {
                 onClick={() => router.push('/pulse-check')}
                 className="bg-slate-950 text-white px-10 py-5 text-lg font-bold uppercase tracking-wider hover:bg-red-700 transition-all shadow-md cursor-pointer"
               >
-                CALCULATE YOUR PROCESS WASTE TAX
+                SEE YOUR PRELIMINARY RISK ESTIMATE
               </button>
 
               <span className="text-slate-500 font-mono text-[10px] uppercase tracking-wider">

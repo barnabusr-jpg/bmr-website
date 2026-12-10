@@ -50,16 +50,15 @@ export default function Footer() {
 
         {/* SYSTEM STATUS */}
         <div className="space-y-4">
-          <h4 className="text-slate-900 font-mono font-bold text-xs tracking-wider uppercase">// SYSTEM STATUS</h4>
+          <h4 className="text-slate-900 font-mono font-bold text-xs tracking-wider uppercase">// COMPANY</h4>
           <div className="space-y-2 font-mono text-xs uppercase tracking-wider leading-relaxed">
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-slate-900 animate-pulse" />
-              <span className="text-slate-900 font-bold">AUDIT MODE: CONTINUOUS VERIFICATION</span>
+              <span className="text-slate-900 font-bold">BMR SOLUTIONS, LLC</span>
             </div>
             <p className="text-slate-500 text-[11px] font-medium">
               REGION: NORTH AMERICA DIRECTORY<br />
-              VERIFICATION ENGINE: ACTIVE<br />
-              GOVERNANCE CADENCE: QUARTERLY T1
+              FAIRFAX COUNTY, VIRGINIA
             </p>
           </div>
         </div>
@@ -68,7 +67,7 @@ export default function Footer() {
       {/* FOOTER BOTTOM BAR */}
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center border-t border-slate-200 pt-8 gap-4 font-mono text-[11px]">
         <p className="text-slate-500 uppercase tracking-wider font-medium">
-          © {currentYear} BMR SOLUTIONS GLOBAL. ALL RIGHTS RESERVED.
+          © {currentYear} BMR SOLUTIONS, LLC. ALL RIGHTS RESERVED.
         </p>
         <div className="flex items-center gap-6 text-slate-600 uppercase tracking-wider font-semibold">
           <Link href="/privacy" className="hover:text-slate-900 transition-colors no-underline">PRIVACY POLICY</Link>
