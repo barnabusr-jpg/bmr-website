@@ -8,41 +8,41 @@ export const SOW_PHASES: Record<PhaseId, { order: number; label: string; title: 
   P01: {
     order: 1,
     label: 'PHASE 01',
-    title: 'PIPELINE HARDENING & SCHEMA DRIFT INSULATION',
-    description: 'Prevents model hallucinations and silent pipeline breaks caused by third-party API mutations.',
+    title: 'STABILIZE DATA PIPELINES & VENDOR CHANGES',
+    description: 'Prevents AI errors and silent pipeline breaks caused by third-party changes.',
   },
   P02: {
     order: 2,
     label: 'PHASE 02',
-    title: 'TELEMETRY DECOUPLING & OVERSIGHT OPTIMIZATION',
-    description: 'Suppresses alert desensitization and ensures executives only sign off on critical exceptions.',
+    title: 'COST VISIBILITY & REVIEW QUALITY',
+    description: 'Makes AI spend visible and keeps human review focused on the exceptions that matter.',
   },
   GOV: {
     order: 3,
-    label: 'BOARD GATE',
+    label: 'BOARD APPROVAL',
     title: 'GOVERNANCE SUPPLEMENT',
-    description: 'Enforces Purview DLP policies and API mutation circuit breakers.',
+    description: 'Enforces data-protection policies, contract terms and approval gates for AI use.',
   },
   PGA: {
     order: 4,
     label: 'CONTINUOUS',
-    title: 'PROMISE GAP™ AUDIT',
-    description: 'Continuous verification of machine-readable data guardrails.',
+    title: 'ONGOING CONTROLS CHECK',
+    description: 'Ongoing verification that agreed controls stay in place and match what teams report.',
   },
 };
 
 // Topic (triangulation set) to phase. DRAFT mapping: owner to confirm.
 export const TOPIC_TO_PHASE: Record<string, PhaseId> = {
-  T1: 'GOV', // Indemnity & Governance Gates
-  T2: 'P01', // Process Waste Tax & Rework
-  T3: 'GOV', // Unhedged AI & Context Exposure
-  T4: 'GOV', // IP & Context Ownership
-  T5: 'GOV', // PII Masking & Purview DLP
-  T6: 'P01', // Schema & Model Drift Insulation
-  T7: 'GOV', // Hallucination & Circuit Breakers
-  T8: 'P02', // Cost Transparency & Token Spend
-  T9: 'P02', // Validation Fatigue & Oversight
-  T10: 'P01', // Vendor Resilience & Multi-Model Redundancy
+  T1: 'GOV', // Contracts & Approval Gates
+  T2: 'P01', // Rework & Wasted Effort
+  T3: 'GOV', // Company Data Shared With AI Tools
+  T4: 'GOV', // Ownership of Data & Work Product
+  T5: 'GOV', // Personal Data Protection
+  T6: 'P01', // Protection From Vendor & Data Changes
+  T7: 'P01', // AI Error Controls
+  T8: 'P02', // AI Cost Visibility
+  T9: 'P02', // Human Review Quality
+  T10: 'P01', // Vendor Backup Plans
 };
 
 export type SowPhase = {
