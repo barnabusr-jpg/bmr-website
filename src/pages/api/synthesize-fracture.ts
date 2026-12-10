@@ -26,16 +26,16 @@ import { FORENSIC_MATRIX } from '../../lib/forensicMatrix';
 const WEAK_EVIDENCE = new Set(['NONE', 'VERBAL_ASSURANCE', 'VERBAL_POLICY', 'ANECDOTAL', 'MANUAL_REBUILDS']);
 
 const SET_TITLES: Record<string, string> = {
-  T1: 'Indemnity & Governance Gates',
-  T2: 'Process Waste Tax & Rework',
-  T3: 'Unhedged AI & Context Exposure',
-  T4: 'IP & Context Ownership',
-  T5: 'PII Masking & Purview DLP',
-  T6: 'Schema & Model Drift Insulation',
-  T7: 'Hallucination & Circuit Breakers',
-  T8: 'Cost Transparency & Token Spend',
-  T9: 'Validation Fatigue & Oversight',
-  T10: 'Vendor Resilience & Multi-Model Redundancy',
+  T1: 'Contracts & Approval Gates',
+  T2: 'Rework & Wasted Effort',
+  T3: 'Company Data Shared With AI Tools',
+  T4: 'Ownership of Data & Work Product',
+  T5: 'Personal Data Protection',
+  T6: 'Protection From Vendor & Data Changes',
+  T7: 'AI Error Controls',
+  T8: 'AI Cost Visibility',
+  T9: 'Human Review Quality',
+  T10: 'Vendor Backup Plans',
 };
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
@@ -97,11 +97,13 @@ function readAnswer(responses: Record<string, any>, questionId: string): Answer 
 
 const LENS_NAME: Record<Lens, string> = { EXE: 'Executive', MGR: 'Managerial', TEC: 'Technical' };
 const ACRONYMS = new Set(['SOP', 'SIEM', 'DLP', 'API', 'RLHF', 'RAG', 'PII', 'SME', 'SLA', 'HR', 'BCP', 'CI', 'IP', 'DB', 'P&L', 'R&D', 'RLHF', 'ID']);
+const LABEL_OVERRIDES: Record<string, string> = { WASTE_TAX_LEDGER: 'Rework Cost Ledger', PROMISE_GAP_MODEL: 'Gap Analysis Model' };
 const label = (s: string) =>
-  s
+  LABEL_OVERRIDES[s] ? LABEL_OVERRIDES[s] : s
     .split('_')
     .map((w) => {
       const up = w.toUpperCase();
+      if (up === 'STEERCO') return 'SteerCo';
       return ACRONYMS.has(up) ? up : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
     })
     .join(' ');
