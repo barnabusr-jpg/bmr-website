@@ -113,6 +113,22 @@ interface TriangulationState {
   responses: Record<string, any>;
 }
 
+// Sends the signed-in admin's Supabase token when there is one (admin tab opened from the dashboard).
+// Invited respondents have no session, so for them no header is added.
+async function sendWithSession(url: string, init: RequestInit = {}) {
+  let token: string | undefined;
+  try {
+    const { data } = await supabase.auth.getSession();
+    token = data?.session?.access_token;
+  } catch {
+    token = undefined;
+  }
+  return fetch(url, {
+    ...init,
+    headers: { ...(init.headers || {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+  });
+}
+
 export default function ForensicEngineRoot() {
   const [viewState, setViewState] = useState<'INTAKE' | 'HUB' | 'WIZARD' | 'COCKPIT' | 'THANK_YOU'>('HUB');
   const [hasSynced, setHasSynced] = useState(false);
@@ -499,7 +515,7 @@ export default function ForensicEngineRoot() {
     };
 
     try {
-      const res = await fetch('/api/submit-quad-node', {
+      const res = await sendWithSession('/api/submit-quad-node', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -625,7 +641,7 @@ export default function ForensicEngineRoot() {
 
     try {
       setSendingNudgeRole(persona);
-      const res = await fetch('/api/dispatch-directives', {
+      const res = await sendWithSession('/api/dispatch-directives', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -677,7 +693,7 @@ export default function ForensicEngineRoot() {
 
     try {
       setIsDispatchingBatch(true);
-      const res = await fetch('/api/dispatch-directives', {
+      const res = await sendWithSession('/api/dispatch-directives', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

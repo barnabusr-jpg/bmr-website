@@ -178,7 +178,7 @@ export default function AdminDashboard() {
         emails: emailsPayload,
       };
 
-      const res = await fetch("/api/dispatch-directives", {
+      const res = await adminFetch("/api/dispatch-directives", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -227,7 +227,7 @@ export default function AdminDashboard() {
         },
       };
 
-      const res = await fetch("/api/dispatch-directives", {
+      const res = await adminFetch("/api/dispatch-directives", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
