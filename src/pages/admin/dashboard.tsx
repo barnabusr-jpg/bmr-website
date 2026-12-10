@@ -9,6 +9,7 @@ import {
 import LZString from "lz-string";
 import { supabase } from "@/lib/supabaseClient";
 import { AdminDownloadSampleDossierButton } from "@/components/AdminDownloadSampleDossierButton";
+import { buildTriangulationSow } from "@/lib/triangulationSow";
 
 const SECTOR_MULTIPLIERS: Record<string, number> = {
   FINANCE: 1.35,
@@ -269,7 +270,7 @@ export default function AdminDashboard() {
   const runSynthesis = async (auditId: string) => {
     setIsUpdating(true);
     try {
-      const res = await fetch("/api/synthesize-fracture", {
+      const res = await adminFetch("/api/synthesize-fracture", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ auditId }),
@@ -640,7 +641,7 @@ export default function AdminDashboard() {
                   const clientHasAccess = !!audit.is_released;
 
                   const dbDecay = audit.decay_pct || 24;
-                  const sfi = audit.sfi_score || dbDecay;
+                  const sfi = audit.sfi_score ?? dbDecay;
                   const realFractures = audit.fractures || [];
                   const spend = parseFloat(audit.ai_spend) || 1.2;
                   const fte = audit.roi_pct ? audit.roi_pct : Math.round((spend * 1000000) / 200000) || 6;
@@ -872,31 +873,42 @@ export default function AdminDashboard() {
                               <span className="text-[10px] font-mono text-slate-500 font-bold tracking-wider uppercase">{targetTier}</span>
                             </div>
 
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
-                              <div className="flex flex-col justify-between border border-slate-200 bg-slate-50 p-4 rounded space-y-2 relative">
-                                <div className="space-y-1">
-                                  <div className="flex justify-between items-center font-mono text-[9px] text-slate-500 font-bold uppercase">
-                                    <span>PHASE 01</span>
-                                    <span className="text-red-700 font-bold">CRITICAL PRIORITY</span>
-                                  </div>
-                                  <h5 className="text-xs font-bold uppercase tracking-tight text-slate-900">TRACK 01 // PIPELINE HARDENING & SCHEMA DRIFT INSULATION</h5>
-                                  <p className="text-xs leading-relaxed text-slate-600 font-normal">Prevents model hallucinations and silent pipeline breaks caused by third-party API mutations.</p>
+                            {(() => {
+                              const sow = buildTriangulationSow(audit.fractures, audit.sfi_score);
+                              if (sow.state === 'PENDING') {
+                                return <p className="text-xs text-slate-500 font-mono uppercase pt-1">Pending: press Recalculate Findings once all three tracks have completed.</p>;
+                              }
+                              if (sow.state === 'LEGACY') {
+                                return <p className="text-xs text-amber-700 font-mono uppercase pt-1">The findings on this record were produced before the current method. Press Recalculate Findings to rebuild them.</p>;
+                              }
+                              if (sow.state === 'NONE') {
+                                return <p className="text-xs text-slate-500 font-mono uppercase pt-1">No remediation phases indicated. All ten topics were confirmed with documented evidence.</p>;
+                              }
+                              const priorityClass: Record<string, string> = {
+                                CRITICAL: 'text-red-700',
+                                HIGH: 'text-amber-700',
+                                MEDIUM: 'text-slate-600',
+                                CONTINUOUS: 'text-emerald-700',
+                              };
+                              return (
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+                                  {sow.phases.map((ph, i) => (
+                                    <div key={ph.id} className="flex flex-col justify-between border border-slate-200 bg-slate-50 p-4 rounded space-y-2 relative">
+                                      <div className="space-y-1">
+                                        <div className="flex justify-between items-center font-mono text-[9px] text-slate-500 font-bold uppercase">
+                                          <span>{ph.label}</span>
+                                          <span className={`${priorityClass[ph.priority]} font-bold`}>{ph.priority === 'CONTINUOUS' ? 'CONTINUOUS' : `${ph.priority} PRIORITY`}</span>
+                                        </div>
+                                        <h5 className="text-xs font-bold uppercase tracking-tight text-slate-900">{ph.title}</h5>
+                                        <p className="text-xs leading-relaxed text-slate-600 font-normal">{ph.description}</p>
+                                        <p className="text-[10px] font-mono text-slate-500 uppercase pt-1">Triggered by: {ph.topics.join('; ')}</p>
+                                      </div>
+                                      <div className="font-mono text-lg font-bold text-slate-300 absolute bottom-1 right-2 select-none">{String(i + 1).padStart(2, '0')}</div>
+                                    </div>
+                                  ))}
                                 </div>
-                                <div className="font-mono text-lg font-bold text-slate-300 absolute bottom-1 right-2 select-none">01</div>
-                              </div>
-
-                              <div className="flex flex-col justify-between border border-slate-200 bg-slate-50 p-4 rounded space-y-2 relative">
-                                <div className="space-y-1">
-                                  <div className="flex justify-between items-center font-mono text-[9px] text-slate-500 font-bold uppercase">
-                                    <span>PHASE 02</span>
-                                    <span className="text-amber-700 font-bold">HIGH PRIORITY</span>
-                                  </div>
-                                  <h5 className="text-xs font-bold uppercase tracking-tight text-slate-900">TRACK 02 // TELEMETRY DECOUPLING & OVERSIGHT OPTIMIZATION</h5>
-                                  <p className="text-xs leading-relaxed text-slate-600 font-normal">Suppresses alert desensitization and ensures executives only sign off on critical exceptions.</p>
-                                </div>
-                                <div className="font-mono text-lg font-bold text-slate-300 absolute bottom-1 right-2 select-none">02</div>
-                              </div>
-                            </div>
+                              );
+                            })()}
                           </div>
 
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 border-t border-slate-200 pt-6">
