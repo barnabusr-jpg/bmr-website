@@ -62,12 +62,12 @@ export type SowResult =
 
 const RANK: Record<string, number> = { CRITICAL: 0, HIGH: 1, MEDIUM: 2 };
 
-export function buildTriangulationSow(fractures: any[] | null | undefined, sfiScore: number | null | undefined): SowResult {
+export function buildTriangulationSow(fractures: any[] | null | undefined, sfiScore: number | null | undefined, synthesized: boolean = true): SowResult {
   const list = Array.isArray(fractures) ? fractures : [];
 
   if (list.length === 0) {
-    // Score present with no findings: everything confirmed. No score yet: not synthesized.
-    return sfiScore === null || sfiScore === undefined ? { state: 'PENDING', phases: [] } : { state: 'NONE', phases: [] };
+    // Synthesized with a score and no findings: everything confirmed. Otherwise not synthesized yet.
+    return !synthesized || sfiScore === null || sfiScore === undefined ? { state: 'PENDING', phases: [] } : { state: 'NONE', phases: [] };
   }
 
   const current = list.filter((f) => f && typeof f.basis === 'string' && TOPIC_TO_PHASE[f.basis]);
