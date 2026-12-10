@@ -9,6 +9,7 @@ import {
 import LZString from "lz-string";
 import { supabase } from "@/lib/supabaseClient";
 import { AdminDownloadSampleDossierButton } from "@/components/AdminDownloadSampleDossierButton";
+import { buildTriangulationSow } from "@/lib/triangulationSow";
 
 const SECTOR_MULTIPLIERS: Record<string, number> = {
   FINANCE: 1.35,
@@ -269,7 +270,7 @@ export default function AdminDashboard() {
   const runSynthesis = async (auditId: string) => {
     setIsUpdating(true);
     try {
-      const res = await fetch("/api/synthesize-fracture", {
+      const res = await adminFetch("/api/synthesize-fracture", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ auditId }),
@@ -288,9 +289,18 @@ export default function AdminDashboard() {
           alert("Diagnostic calculation and Roadmap synthesized successfully.");
         }, 50);
       } else {
+        let message = "Failed to recalculate data.";
+        try {
+          const body = await res.json();
+          if (body && body.error === "WAITING_ON_TRACKS" && Array.isArray(body.missing)) {
+            const names: string[] = body.missing;
+            const joined = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0];
+            message = `Not ready to recalculate. Still waiting on the ${joined} track${names.length === 1 ? "" : "s"} to complete.`;
+          }
+        } catch (_) {}
         setIsUpdating(false);
         setTimeout(() => {
-          alert("Failed to recalculate data.");
+          alert(message);
         }, 50);
       }
     } catch (err) {
@@ -640,7 +650,7 @@ export default function AdminDashboard() {
                   const clientHasAccess = !!audit.is_released;
 
                   const dbDecay = audit.decay_pct || 24;
-                  const sfi = audit.sfi_score || dbDecay;
+                  const sfi = audit.sfi_score ?? dbDecay;
                   const realFractures = audit.fractures || [];
                   const spend = parseFloat(audit.ai_spend) || 1.2;
                   const fte = audit.roi_pct ? audit.roi_pct : Math.round((spend * 1000000) / 200000) || 6;
@@ -661,6 +671,7 @@ export default function AdminDashboard() {
 
                   const cleanStatus = String(audit.status || "").toUpperCase().trim();
                   const isAuditComplete = cleanStatus === "COMPLETE" || cleanStatus === "COMPLETED";
+                  const awaitingSynthesis = !isAuditComplete && cleanStatus !== "ARCHIVED" && realFractures.length === 0;
 
                   if (cleanStatus.includes("TRIANGULATION") || cleanStatus.includes("TRIANGULATING") || cleanStatus === "IN_PROGRESS") {
                     playbookHeadline = "Multi-Track Diagnostic In Progress";
@@ -672,9 +683,18 @@ export default function AdminDashboard() {
                     playbookNarrative = "This assessment record has been archived. Real-time metric calculation timers and client links are locked.";
                     playbookPitch = "Record archived for compliance and historical audit logs.";
                     targetTier = "ARCHIVED CONTENT";
+                  } else if (awaitingSynthesis) {
+                    playbookHeadline = "Awaiting Three-Track Review";
+                    playbookNarrative = "The Executive, Managerial and Technical tracks have not all been completed and calculated yet. Findings and readiness will appear after Recalculate Findings is run.";
+                    playbookPitch = "Send invites, wait for all three tracks to complete, then press Recalculate Findings.";
+                    targetTier = "TRACK 02 // MULTI-TRACK ASSESSMENT";
                   } else if (sfi >= 45) {
                     playbookHeadline = "The Promise Gap™ Identified";
-                    playbookNarrative = `An elevated AI Readiness Gap of ${100 - sfi}% reveals an infrastructure code deficit. While executive strategy emphasizes AI speed, underlying data pipelines lack automated guardrails.`;
+                    const triFindings = realFractures.filter((f: any) => f && f.basis);
+                    const critCount = triFindings.filter((f: any) => f.severity === "CRITICAL").length;
+                    playbookNarrative = triFindings.length > 0
+                      ? `The three-track review found ${triFindings.length} of 10 control areas with gaps or disagreements${critCount > 0 ? `, including ${critCount} critical contradiction${critCount === 1 ? '' : 's'}` : ''}. AI readiness is ${100 - sfi}%.`
+                      : `AI readiness is ${100 - sfi}%. Run Recalculate Findings after all three tracks are complete to see the detailed findings.`;
                     playbookPitch = "Deploy machine-readable directives to close The Promise Gap™ before scaling automation.";
                     targetTier = "TRACKS 01 & 02 // PRE-AUTOMATION CONTROL PLANE";
                   } else if (sfi >= 0) {
@@ -810,11 +830,9 @@ export default function AdminDashboard() {
                             <div className="lg:col-span-5 border border-slate-200 bg-white p-6 rounded-lg shadow-sm space-y-3 font-mono">
                               <div className="text-[10px] text-slate-500 font-bold tracking-wider uppercase">// RUN_RATE_METRICS_LEDGER</div>
                               <div className="space-y-2.5 pt-2 border-t border-slate-100 text-xs">
-                                <div className="flex justify-between"><span className="text-slate-500">AI Readiness Gap:</span><span className="text-slate-900 font-bold">{100 - sfi}% Readiness</span></div>
-                                <div className="flex justify-between"><span className="text-slate-500">Active Logic Fractures:</span><span className="text-slate-900 font-bold">{realFractures.length} Variance Nodes</span></div>
-                                <div className="flex justify-between"><span className="text-slate-500">Process Waste Tax:</span><span className="text-slate-900 font-bold">${laborTax.toLocaleString(undefined, {maximumFractionDigits:0})}</span></div>
-                                <div className="flex justify-between"><span className="text-slate-500">Total Promise Gap™ Exposure:</span><span className="text-slate-900 font-bold">${exposure.toLocaleString(undefined, {maximumFractionDigits:0})}</span></div>
-                                <div className="flex justify-between border-t border-slate-100 pt-2 text-sm"><span className="text-slate-700 font-bold">Total Capital Exposure:</span><span className="text-red-700 font-bold">${totalLeakage.toLocaleString(undefined, {maximumFractionDigits:0})}</span></div>
+                                <div className="flex justify-between"><span className="text-slate-500">AI Readiness:</span><span className="text-slate-900 font-bold">{awaitingSynthesis ? "Pending" : `${100 - sfi}%`}</span></div>
+                                <div className="flex justify-between"><span className="text-slate-500">Findings Identified:</span><span className="text-slate-900 font-bold">{awaitingSynthesis ? "Pending" : realFractures.length}</span></div>
+                                <div className="flex justify-between"><span className="text-slate-500">Critical Findings:</span><span className="text-slate-900 font-bold">{awaitingSynthesis ? "Pending" : realFractures.filter((f: any) => f?.severity === "CRITICAL").length}</span></div>
                               </div>
                             </div>
 
@@ -872,31 +890,42 @@ export default function AdminDashboard() {
                               <span className="text-[10px] font-mono text-slate-500 font-bold tracking-wider uppercase">{targetTier}</span>
                             </div>
 
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
-                              <div className="flex flex-col justify-between border border-slate-200 bg-slate-50 p-4 rounded space-y-2 relative">
-                                <div className="space-y-1">
-                                  <div className="flex justify-between items-center font-mono text-[9px] text-slate-500 font-bold uppercase">
-                                    <span>PHASE 01</span>
-                                    <span className="text-red-700 font-bold">CRITICAL PRIORITY</span>
-                                  </div>
-                                  <h5 className="text-xs font-bold uppercase tracking-tight text-slate-900">TRACK 01 // PIPELINE HARDENING & SCHEMA DRIFT INSULATION</h5>
-                                  <p className="text-xs leading-relaxed text-slate-600 font-normal">Prevents model hallucinations and silent pipeline breaks caused by third-party API mutations.</p>
+                            {(() => {
+                              const sow = buildTriangulationSow(audit.fractures, audit.sfi_score, isAuditComplete || cleanStatus === "ARCHIVED");
+                              if (sow.state === 'PENDING') {
+                                return <p className="text-xs text-slate-500 font-mono uppercase pt-1">Pending: press Recalculate Findings once all three tracks have completed.</p>;
+                              }
+                              if (sow.state === 'LEGACY') {
+                                return <p className="text-xs text-amber-700 font-mono uppercase pt-1">The findings on this record were produced before the current method. Press Recalculate Findings to rebuild them.</p>;
+                              }
+                              if (sow.state === 'NONE') {
+                                return <p className="text-xs text-slate-500 font-mono uppercase pt-1">No remediation phases indicated. All ten topics were confirmed with documented evidence.</p>;
+                              }
+                              const priorityClass: Record<string, string> = {
+                                CRITICAL: 'text-red-700',
+                                HIGH: 'text-amber-700',
+                                MEDIUM: 'text-slate-600',
+                                CONTINUOUS: 'text-emerald-700',
+                              };
+                              return (
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+                                  {sow.phases.map((ph, i) => (
+                                    <div key={ph.id} className="flex flex-col justify-between border border-slate-200 bg-slate-50 p-4 rounded space-y-2 relative">
+                                      <div className="space-y-1">
+                                        <div className="flex justify-between items-center font-mono text-[9px] text-slate-500 font-bold uppercase">
+                                          <span>{ph.label}</span>
+                                          <span className={`${priorityClass[ph.priority]} font-bold`}>{ph.priority === 'CONTINUOUS' ? 'CONTINUOUS' : `${ph.priority} PRIORITY`}</span>
+                                        </div>
+                                        <h5 className="text-xs font-bold uppercase tracking-tight text-slate-900">{ph.title}</h5>
+                                        <p className="text-xs leading-relaxed text-slate-600 font-normal">{ph.description}</p>
+                                        <p className="text-[10px] font-mono text-slate-500 uppercase pt-1">Triggered by: {ph.topics.join('; ')}</p>
+                                      </div>
+                                      <div className="font-mono text-lg font-bold text-slate-300 absolute bottom-1 right-2 select-none">{String(i + 1).padStart(2, '0')}</div>
+                                    </div>
+                                  ))}
                                 </div>
-                                <div className="font-mono text-lg font-bold text-slate-300 absolute bottom-1 right-2 select-none">01</div>
-                              </div>
-
-                              <div className="flex flex-col justify-between border border-slate-200 bg-slate-50 p-4 rounded space-y-2 relative">
-                                <div className="space-y-1">
-                                  <div className="flex justify-between items-center font-mono text-[9px] text-slate-500 font-bold uppercase">
-                                    <span>PHASE 02</span>
-                                    <span className="text-amber-700 font-bold">HIGH PRIORITY</span>
-                                  </div>
-                                  <h5 className="text-xs font-bold uppercase tracking-tight text-slate-900">TRACK 02 // TELEMETRY DECOUPLING & OVERSIGHT OPTIMIZATION</h5>
-                                  <p className="text-xs leading-relaxed text-slate-600 font-normal">Suppresses alert desensitization and ensures executives only sign off on critical exceptions.</p>
-                                </div>
-                                <div className="font-mono text-lg font-bold text-slate-300 absolute bottom-1 right-2 select-none">02</div>
-                              </div>
-                            </div>
+                              );
+                            })()}
                           </div>
 
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 border-t border-slate-200 pt-6">

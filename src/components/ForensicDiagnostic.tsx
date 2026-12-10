@@ -339,11 +339,18 @@ export default function ForensicDiagnostic() {
     }
   };
 
+  const EVIDENCE_ACRONYMS = new Set(["SOP", "SIEM", "DLP", "API", "RLHF", "RAG", "PII", "SME", "SLA", "HR", "BCP", "CI", "IP", "DB", "P&L", "R&D", "ID"]);
+  const EVIDENCE_LABEL_OVERRIDES: Record<string, string> = { WASTE_TAX_LEDGER: "Rework Cost Ledger", PROMISE_GAP_MODEL: "Gap Analysis Model" };
   const formatEvidenceLabel = (rawTag: string) => {
+    if (EVIDENCE_LABEL_OVERRIDES[rawTag]) return EVIDENCE_LABEL_OVERRIDES[rawTag];
     return rawTag
-      .toLowerCase()
       .split("_")
-      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .map((word) => {
+        const up = word.toUpperCase();
+        if (EVIDENCE_ACRONYMS.has(up)) return up;
+        if (up === "STEERCO") return "SteerCo";
+        return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+      })
       .join(" ");
   };
 
