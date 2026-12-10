@@ -38,7 +38,7 @@ export default function HeroHome() {
               <div className="flex flex-col italic">
                 <div className="flex items-center gap-3 text-white font-black text-[12px] tracking-widest italic uppercase">
                   <Activity size={18} className="text-red-600 animate-pulse italic" />
-                  12 QUESTIONS // ~3 MINUTE COMPLETION
+                  10 QUESTIONS // ~3 MINUTE COMPLETION
                 </div>
                 <p className="text-slate-500 text-[9px] tracking-[0.3em] mt-2 font-black italic uppercase">
                   IMMEDIATE FORENSIC VERDICT PROVIDED
