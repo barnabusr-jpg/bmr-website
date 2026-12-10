@@ -675,7 +675,11 @@ export default function AdminDashboard() {
                     targetTier = "ARCHIVED CONTENT";
                   } else if (sfi >= 45) {
                     playbookHeadline = "The Promise Gap™ Identified";
-                    playbookNarrative = `An elevated AI Readiness Gap of ${100 - sfi}% reveals an infrastructure code deficit. While executive strategy emphasizes AI speed, underlying data pipelines lack automated guardrails.`;
+                    const triFindings = realFractures.filter((f: any) => f && f.basis);
+                    const critCount = triFindings.filter((f: any) => f.severity === "CRITICAL").length;
+                    playbookNarrative = triFindings.length > 0
+                      ? `The three-track review found ${triFindings.length} of 10 control areas with gaps or disagreements${critCount > 0 ? `, including ${critCount} critical contradiction${critCount === 1 ? '' : 's'}` : ''}. AI readiness is ${100 - sfi}%.`
+                      : `AI readiness is ${100 - sfi}%. Run Recalculate Findings after all three tracks are complete to see the detailed findings.`;
                     playbookPitch = "Deploy machine-readable directives to close The Promise Gap™ before scaling automation.";
                     targetTier = "TRACKS 01 & 02 // PRE-AUTOMATION CONTROL PLANE";
                   } else if (sfi >= 0) {
@@ -811,11 +815,9 @@ export default function AdminDashboard() {
                             <div className="lg:col-span-5 border border-slate-200 bg-white p-6 rounded-lg shadow-sm space-y-3 font-mono">
                               <div className="text-[10px] text-slate-500 font-bold tracking-wider uppercase">// RUN_RATE_METRICS_LEDGER</div>
                               <div className="space-y-2.5 pt-2 border-t border-slate-100 text-xs">
-                                <div className="flex justify-between"><span className="text-slate-500">AI Readiness Gap:</span><span className="text-slate-900 font-bold">{100 - sfi}% Readiness</span></div>
-                                <div className="flex justify-between"><span className="text-slate-500">Active Logic Fractures:</span><span className="text-slate-900 font-bold">{realFractures.length} Variance Nodes</span></div>
-                                <div className="flex justify-between"><span className="text-slate-500">Process Waste Tax:</span><span className="text-slate-900 font-bold">${laborTax.toLocaleString(undefined, {maximumFractionDigits:0})}</span></div>
-                                <div className="flex justify-between"><span className="text-slate-500">Total Promise Gap™ Exposure:</span><span className="text-slate-900 font-bold">${exposure.toLocaleString(undefined, {maximumFractionDigits:0})}</span></div>
-                                <div className="flex justify-between border-t border-slate-100 pt-2 text-sm"><span className="text-slate-700 font-bold">Total Capital Exposure:</span><span className="text-red-700 font-bold">${totalLeakage.toLocaleString(undefined, {maximumFractionDigits:0})}</span></div>
+                                <div className="flex justify-between"><span className="text-slate-500">AI Readiness:</span><span className="text-slate-900 font-bold">{100 - sfi}%</span></div>
+                                <div className="flex justify-between"><span className="text-slate-500">Findings Identified:</span><span className="text-slate-900 font-bold">{realFractures.length}</span></div>
+                                <div className="flex justify-between"><span className="text-slate-500">Critical Findings:</span><span className="text-slate-900 font-bold">{realFractures.filter((f: any) => f?.severity === "CRITICAL").length}</span></div>
                               </div>
                             </div>
 
