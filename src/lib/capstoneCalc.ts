@@ -38,6 +38,7 @@ export interface ActivityResult {
   hoursPerPersonPerWeek: HoursRange;
   hoursPerYear: Range | null;
   costPerYear: Range | null;    // null when no salary given
+  costNote?: string;            // set when the cost was carried forward from the previous save
 }
 
 export interface CapstoneResult {
@@ -120,6 +121,25 @@ export function summarize(activities: ActivityResult[]): CapstoneResult {
     warnings: activities.flatMap(a => (a.warnings || []).map(w => a.key + ': ' + w)),
     completeness,
   };
+}
+
+// Salaries are not stored, so a later save with a blank salary cannot recompute a line's cost.
+// If a line's people and hours are unchanged from the previous save, keep that line's
+// previously calculated cost instead of dropping it. Nothing here touches salary.
+export function carryForwardCosts(next: ActivityResult[], prev: ActivityResult[] | null | undefined): ActivityResult[] {
+  if (!Array.isArray(prev)) return next;
+  return next.map((n) => {
+    if (n.status !== 'PROVIDED' || n.costPerYear || !n.hoursPerYear) return n;
+    const p = prev.find((x) => x && x.key === n.key);
+    if (!p || p.status !== 'PROVIDED' || !p.costPerYear || !p.hoursPerPersonPerWeek) return n;
+    const same =
+      p.people === n.people &&
+      p.hoursPerPersonPerWeek.low === n.hoursPerPersonPerWeek.low &&
+      p.hoursPerPersonPerWeek.likely === n.hoursPerPersonPerWeek.likely &&
+      p.hoursPerPersonPerWeek.high === n.hoursPerPersonPerWeek.high;
+    if (!same) return n;
+    return { ...n, costPerYear: p.costPerYear, costNote: 'carried forward from the previous save (inputs unchanged)' };
+  });
 }
 
 export function calcCapstone(inputs: ActivityInput[]): CapstoneResult {
