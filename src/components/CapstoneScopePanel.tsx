@@ -21,6 +21,7 @@ export default function CapstoneScopePanel({ auditId, adminFetch }: { auditId: s
   const [saved, setSaved] = useState<any>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [loadMsg, setLoadMsg] = useState<string>("Loading saved inputs...");
 
   // adminFetch is recreated on every dashboard render. Keep the latest copy in a ref so the
   // saved values load once per audit and never overwrite what is being typed.
@@ -48,10 +49,22 @@ export default function CapstoneScopePanel({ auditId, adminFetch }: { auditId: s
     (async () => {
       try {
         const res = await fetchRef.current(`/api/admin/capstone?auditId=${encodeURIComponent(auditId)}`);
-        if (!res.ok) return;
+        if (!live) return;
+        if (!res.ok) {
+          setLoadMsg(`Could not load saved inputs (status ${res.status}). You can still enter new ones.`);
+          return;
+        }
         const json = await res.json();
-        if (live) applySaved(json.capstone);
-      } catch { /* panel stays empty */ }
+        if (!live) return;
+        if (json.capstone) {
+          applySaved(json.capstone);
+          setLoadMsg(`Loaded saved version ${json.capstone.version}. Salary boxes are blank because salaries are never stored.`);
+        } else {
+          setLoadMsg("No saved inputs for this audit yet.");
+        }
+      } catch {
+        if (live) setLoadMsg("Could not load saved inputs. You can still enter new ones.");
+      }
     })();
     return () => { live = false; };
   }, [auditId, applySaved]);
@@ -89,14 +102,22 @@ export default function CapstoneScopePanel({ auditId, adminFetch }: { auditId: s
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
+        const labelOf = (k: string) => ACTIVITY_COPY.find((c) => c.key === k)?.label || k;
         const detail = Array.isArray(json.problems)
-          ? " " + json.problems.map((p: any) => `${p.key}: ${p.problem}`).join("; ")
+          ? ". " + json.problems.map((p: any) => `${labelOf(p.key)}: ${p.problem}`).join("; ")
           : "";
-        setMessage((json.error || "Could not save.") + detail);
+        setMessage((json.error || "Could not save") + detail);
         return;
       }
       applySaved(json.capstone); // also clears every salary box
-      setMessage("Saved. Salary figures were used for the calculation only and are not stored.");
+      const complete = json.capstone?.result?.completeness === "COMPLETE";
+      setLoadMsg(`Saved version ${json.capstone?.version}.`);
+      setMessage(
+        (complete
+          ? "Saved. "
+          : "Saved, but not every activity has a cost yet. Enter a salary on a line to add its cost. ") +
+        "Salary figures were used for the calculation only and are not stored."
+      );
     } catch {
       setMessage("Could not save. Please try again.");
     } finally {
@@ -115,7 +136,7 @@ export default function CapstoneScopePanel({ auditId, adminFetch }: { auditId: s
         <h3 className="text-xl font-bold tracking-tight text-slate-900 mt-0.5">TIME SPENT ON REWORK AND RE-CHECKING AI OUTPUT</h3>
         <p className="text-xs text-slate-500 mt-1">
           Entered here by BMR, labeled &quot;provided by BMR&quot;. Salary is optional, used once for the calculation, and not stored.
-          {saved ? ` Saved version ${saved.version}${saved.frozen ? " (released, frozen)" : ""}.` : ""}
+          {" "}{loadMsg}{saved?.frozen ? " This version is released and frozen." : ""}
         </p>
       </div>
 
@@ -180,7 +201,10 @@ export default function CapstoneScopePanel({ auditId, adminFetch }: { auditId: s
                   <td className="py-1 font-bold">{ACTIVITY_COPY.find((c) => c.key === a.key)?.label}</td>
                   <td>{a.people === null ? "Not provided" : a.people}</td>
                   <td>{a.hoursPerYear ? `${hrs(a.hoursPerYear.low)} / ${hrs(a.hoursPerYear.likely)} / ${hrs(a.hoursPerYear.high)}` : "Not provided"}</td>
-                  <td>{a.costPerYear ? `${money(a.costPerYear.low)} / ${money(a.costPerYear.likely)} / ${money(a.costPerYear.high)}` : a.status === "PROVIDED" ? "No salary given" : "Not provided"}</td>
+                  <td>
+                    {a.costPerYear ? `${money(a.costPerYear.low)} / ${money(a.costPerYear.likely)} / ${money(a.costPerYear.high)}` : a.status === "PROVIDED" ? "No salary given" : "Not provided"}
+                    {a.costNote && <div className="text-[10px] text-slate-500">Cost {a.costNote}</div>}
+                  </td>
                 </tr>
               ))}
             </tbody>
