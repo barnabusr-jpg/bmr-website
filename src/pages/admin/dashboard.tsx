@@ -10,6 +10,7 @@ import LZString from "lz-string";
 import { supabase } from "@/lib/supabaseClient";
 import { AdminDownloadSampleDossierButton } from "@/components/AdminDownloadSampleDossierButton";
 import { buildTriangulationSow } from "@/lib/triangulationSow";
+import CapstoneScopePanel from "@/components/CapstoneScopePanel";
 
 const SECTOR_MULTIPLIERS: Record<string, number> = {
   FINANCE: 1.35,
@@ -927,6 +928,10 @@ export default function AdminDashboard() {
                               );
                             })()}
                           </div>
+
+                          {(isAuditComplete || cleanStatus === "ARCHIVED") && (
+                            <CapstoneScopePanel auditId={audit.id} adminFetch={adminFetch} />
+                          )}
 
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 border-t border-slate-200 pt-6">
                             <div className="space-y-3">
