@@ -251,19 +251,30 @@ export default function AdminDashboard() {
     }
   };
 
+  // Opens the THREE-TRACK (triangulation) survey for one stakeholder track.
+  // The Quad Node is a separate process and is opened from "Configure Quad Node".
   const handleLaunchPersonaWizard = (roleKey: string, auditRecord: any) => {
-    const matchingNode = nodeDetails.find(n => 
-      String(n.persona_type || '').toUpperCase().trim() === roleKey.toUpperCase().trim()
+    const role = roleKey.toUpperCase().trim(); // EXECUTIVE | MANAGERIAL | TECHNICAL
+    const matchingNode = nodeDetails.find(
+      (n) => String(n.persona_type || '').toUpperCase().trim() === role
     );
+    const status = String(matchingNode?.status || '').toUpperCase();
+    const isDone =
+      matchingNode?.survey_completed === true || status === 'COMPLETED' || status === 'COMPLETE';
+    const org = encodeURIComponent(auditRecord.org_name || '');
 
-    let mappedPersona = roleKey.toUpperCase();
-    if (mappedPersona === 'TECHNICAL') mappedPersona = 'TECH_MGMT';
-    if (mappedPersona === 'MANAGERIAL') mappedPersona = 'OPS_MGMT';
+    // Pending track with an access code: the same survey link the stakeholder receives.
+    if (matchingNode?.access_code && !isDone) {
+      window.open(
+        `/diagnostic/forensic?code=${encodeURIComponent(matchingNode.access_code)}&role=${role}&org=${org}`,
+        '_blank'
+      );
+      return;
+    }
 
-    const targetEmail = matchingNode?.email || "hello@bmradvisory.co";
-
+    // Completed track (or no code yet): preview of this track's three-track survey questions.
     window.open(
-      `/forensic?role=${mappedPersona}&track=${mappedPersona}&persona=${mappedPersona}&org=${encodeURIComponent(auditRecord.org_name)}&email=${encodeURIComponent(targetEmail)}&flow=quad_node&auth=admin_verified_secure`,
+      `/diagnostic/forensic?role=${role}&track=${role}&org=${org}&auth=admin_verified_secure`,
       '_blank'
     );
   };
