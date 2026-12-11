@@ -1,70 +1,77 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { createClient } from '@supabase/supabase-js';
+import { cleanAccessCode } from '@/lib/submitGuards';
+import { rateLimitOk } from '@/lib/routeGuards';
 
 const supabaseAdmin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 );
 
+// Only the fields the survey pages actually read. Nothing else from either table is returned.
+const OPERATOR_FIELDS = 'id, audit_id, group_id, persona_type, status, survey_completed, access_code, email, org_name';
+const AUDIT_FIELDS = 'id, org_name, sector, status';
+
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'GET') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const { code } = req.query;
+  if (!(await rateLimitOk(req, 'verify-code', 30, '10 m'))) {
+    return res.status(429).json({ error: 'Too many attempts. Please try again later.' });
+  }
 
+  const { code } = req.query;
   if (!code || typeof code !== 'string') {
     return res.status(400).json({ error: 'Missing diagnostic code.' });
   }
 
-  const cleanCode = code.trim().toUpperCase();
+  // Letters and digits only, so pattern characters never reach the search.
+  const cleanCode = cleanAccessCode(code);
+  if (!cleanCode) {
+    return res.status(404).json({ error: 'Invalid access code.' });
+  }
 
   try {
     const { data: op, error: opError } = await supabaseAdmin
       .from('operators')
-      .select('*')
+      .select(OPERATOR_FIELDS)
       .ilike('access_code', cleanCode)
       .maybeSingle();
 
     if (opError) {
-      console.error('OPERATOR_LOOKUP_DB_ERROR:', opError);
+      console.error('OPERATOR_LOOKUP_DB_ERROR:', opError.code || 'unknown');
       return res.status(500).json({ error: 'Database query failure.' });
     }
 
     if (!op) {
-      console.warn('OPERATOR_NOT_FOUND:', { cleanCode });
       return res.status(404).json({ error: 'Invalid access code.' });
     }
 
     let audit: any = null;
-
     // audits.id is the source of truth for routing in the frontend.
-    // group_id is not guaranteed to match audits.id.
-    const auditId = op.audit_id;
+    const auditId = (op as any).audit_id;
 
     if (auditId) {
       const { data: auditData, error: auditError } = await supabaseAdmin
         .from('audits')
-        .select('*')
+        .select(AUDIT_FIELDS)
         .eq('id', auditId)
         .maybeSingle();
-
-      if (!auditError && auditData) {
-        audit = auditData;
-      }
+      if (!auditError && auditData) audit = auditData;
     }
 
     if (!audit) {
       audit = {
         id: auditId || 'unlinked_audit',
-        org_name: op.org_name || 'Organization',
+        org_name: (op as any).org_name || 'Organization',
         status: 'ACTIVE',
       };
     }
 
     return res.status(200).json({ op, audit });
   } catch (err: any) {
-    console.error('VERIFY_CODE_INTERNAL_ERROR:', err);
+    console.error('VERIFY_CODE_INTERNAL_ERROR:', err?.code || 'unknown');
     return res.status(500).json({ error: 'Internal server error.' });
   }
 }
