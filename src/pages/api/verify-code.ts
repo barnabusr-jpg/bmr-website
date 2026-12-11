@@ -8,9 +8,16 @@ const supabaseAdmin = createClient(
   process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 );
 
-// Only the fields the survey pages actually read. Nothing else from either table is returned.
-const OPERATOR_FIELDS = 'id, audit_id, group_id, persona_type, status, survey_completed, access_code, email, org_name';
-const AUDIT_FIELDS = 'id, org_name, sector, status';
+// Only the fields the survey pages actually read are returned. The rows are fetched whole and
+// filtered here, so a column that does not exist on a table can never break the lookup.
+const OPERATOR_FIELDS = ['id', 'audit_id', 'group_id', 'persona_type', 'status', 'survey_completed', 'access_code', 'email', 'org_name'];
+const AUDIT_FIELDS = ['id', 'org_name', 'sector', 'status'];
+
+function pick(row: any, fields: string[]) {
+  const out: Record<string, unknown> = {};
+  for (const f of fields) if (row && row[f] !== undefined) out[f] = row[f];
+  return out;
+}
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'GET') {
@@ -33,20 +40,21 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 
   try {
-    const { data: op, error: opError } = await supabaseAdmin
+    const { data: opRow, error: opError } = await supabaseAdmin
       .from('operators')
-      .select(OPERATOR_FIELDS)
+      .select('*')
       .ilike('access_code', cleanCode)
       .maybeSingle();
 
     if (opError) {
-      console.error('OPERATOR_LOOKUP_DB_ERROR:', opError.code || 'unknown');
+      console.error('OPERATOR_LOOKUP_DB_ERROR:', opError.code || 'unknown', opError.message || '');
       return res.status(500).json({ error: 'Database query failure.' });
     }
 
-    if (!op) {
+    if (!opRow) {
       return res.status(404).json({ error: 'Invalid access code.' });
     }
+    const op = pick(opRow, OPERATOR_FIELDS);
 
     let audit: any = null;
     // audits.id is the source of truth for routing in the frontend.
@@ -55,10 +63,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     if (auditId) {
       const { data: auditData, error: auditError } = await supabaseAdmin
         .from('audits')
-        .select(AUDIT_FIELDS)
+        .select('*')
         .eq('id', auditId)
         .maybeSingle();
-      if (!auditError && auditData) audit = auditData;
+      if (!auditError && auditData) audit = pick(auditData, AUDIT_FIELDS);
     }
 
     if (!audit) {
