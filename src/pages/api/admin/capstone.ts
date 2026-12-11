@@ -1,6 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { createClient } from '@supabase/supabase-js';
-import { calcCapstone, summarize, toStorable, feeAsMonthsOfCost, type ActivityResult } from '@/lib/capstoneCalc';
+import { calcCapstone, summarize, toStorable, feeAsMonthsOfCost, carryForwardCosts, type ActivityResult } from '@/lib/capstoneCalc';
 import { parseCapstoneBody, isUuid } from '@/lib/capstoneInput';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
@@ -79,15 +79,17 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         problems: invalid.map((a) => ({ key: a.key, problem: a.problem })),
       });
     }
-    const storable = toStorable(calc);
 
     const { data: latest, error: readErr } = await supabaseAdmin
-      .from('audit_capstone').select('id, version, frozen_at').eq('audit_id', auditId)
+      .from('audit_capstone').select('id, version, frozen_at, activities').eq('audit_id', auditId)
       .order('version', { ascending: false }).limit(1).maybeSingle();
     if (readErr) throw readErr;
     if (latest?.frozen_at) {
       return res.status(409).json({ error: 'This version has been released and is frozen.' });
     }
+
+    // Keep a line's earlier cost when its people and hours are unchanged and no salary was re-entered.
+    const storable = toStorable(summarize(carryForwardCosts(calc.activities, latest?.activities as ActivityResult[] | undefined)));
 
     const lines = storable.activities.map((a) => ({ ...a, source: 'provided by BMR' }));
     const fields = {
