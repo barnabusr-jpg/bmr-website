@@ -81,7 +81,7 @@ export function calcActivity(a: ActivityInput): ActivityResult {
   }
   const h = a.hours as { low: number; likely: number; high: number };
   if (h.high >= HOURS_FLAG_THRESHOLD) {
-    warnings.push('HIGH_WEEKLY_HOURS: ' + h.high + ' hours per person per week on one activity (flag at ' + HOURS_FLAG_THRESHOLD + '). Sustained overtime at this level may point to other issues worth reviewing.');
+    warnings.push(h.high + ' hours per person per week on one activity (flag at ' + HOURS_FLAG_THRESHOLD + '). Sustained overtime at this level may point to other issues worth reviewing.');
   }
   const hoursPerYear: Range = {
     low: round2(a.people * h.low * WEEKS_PER_YEAR),
