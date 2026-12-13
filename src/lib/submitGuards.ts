@@ -9,7 +9,8 @@ export function cleanAccessCode(input: unknown): string | null {
 }
 
 export const QUAD_MARKER_KEYS = ['QUAD_EXE_COMPLETE', 'QUAD_TEC_COMPLETE', 'QUAD_MGR_COMPLETE', 'QUAD_SYS_COMPLETE'] as const;
-const QUAD_QUESTION_KEY = /^(IGF|AVS|HAI)-\d{2}-(EXEC|MGMT|TECH|USER)$/;
+// The survey saves each answer under the question id with a quad_ prefix (for example quad_IGF-01-EXEC).
+const QUAD_QUESTION_KEY = /^(quad_)?(IGF|AVS|HAI)-\d{2}-(EXEC|MGMT|TECH|USER)$/;
 
 const MAX_JSON_BYTES = 100_000;
 const MAX_KEYS = 200;
