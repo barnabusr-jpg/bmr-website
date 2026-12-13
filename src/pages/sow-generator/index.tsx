@@ -6,7 +6,7 @@ import { calculateForensicMetrics } from '../../lib/forensicCalculus';
 import { deriveDynamicDiagnosticSnapshot } from '../../lib/playbookExportAdapter';
 import { 
   Terminal, Briefcase, Download, ShieldAlert, 
-  CheckCircle, Eye, EyeOff, BarChart2, Shield, Eye as AwareIcon, FileText, Share2, Monitor
+  CheckCircle, Eye, EyeOff, BarChart2, Shield, Eye as AwareIcon, FileText, Share2
 } from 'lucide-react';
 import { GovernanceSupplementView } from '@/components/GovernanceSupplementView';
 
@@ -295,27 +295,6 @@ export default function SOWBuilderStandalone() {
     setIsGeneratingPdf(false);
   };
 
-  const handleGenerateExecutiveDeck = () => {
-    if (!diagnosticData || !metrics || !forensicAnalytics) return;
-    
-    const orgVal = encodeURIComponent((diagnosticData.org || "Target Organization").replace(/_/g, ' '));
-    const sectorVal = encodeURIComponent(String(diagnosticData.industry || diagnosticData.sector || "ENTERPRISE"));
-    const readinessVal = Math.round(forensicAnalytics.reliabilityIndex);
-    const decayVal = metrics.decay || 24;
-    const spendVal = metrics.spend || 1.2;
-    const fteVal = Math.round((spendVal * 1000000) / 200000) || 6;
-    const laborTaxVal = Math.round(metrics.totalLaborTaxPool);
-    const exposureVal = Math.round(metrics.exposure);
-    const leakageVal = laborTaxVal + exposureVal;
-    const dlpCeilingVal = Math.max(18000, Math.round(laborTaxVal * 0.12));
-    const mutationGateVal = readinessVal < 65 ? 8 : 4;
-
-    window.open(
-      `/api/generate-deck?org=${orgVal}&sector=${sectorVal}&readiness=${readinessVal}&decay=${decayVal}&spend=${spendVal}&fte=${fteVal}&leakage=${leakageVal}&tax=${laborTaxVal}&exposure=${exposureVal}&dlpCeiling=${dlpCeilingVal}&mutationGate=${mutationGateVal}`,
-      '_blank'
-    );
-  };
-
   return (
     <div className="bg-slate-50 min-h-screen text-slate-900 font-sans p-6 md:p-12 text-left">
       <main className="max-w-7xl mx-auto space-y-8">
@@ -338,13 +317,6 @@ export default function SOWBuilderStandalone() {
               >
                 {linkCopied ? <CheckCircle size={14} className="text-emerald-600 shrink-0" /> : <Share2 size={14} className="shrink-0" />}
                 {linkCopied ? "Link Copied" : "Share SOW Link"}
-              </button>
-
-              <button
-                onClick={handleGenerateExecutiveDeck}
-                className="bg-slate-900 hover:bg-slate-800 text-white font-sans font-bold px-5 py-3 rounded-md text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-sm"
-              >
-                <Monitor size={14} /> Executive Deck (16:9 PDF)
               </button>
 
               <button
