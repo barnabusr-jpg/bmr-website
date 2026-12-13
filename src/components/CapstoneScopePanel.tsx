@@ -5,6 +5,7 @@ import { ACTIVITY_COPY } from "@/lib/capstoneCopy";
 type AdminFetch = (url: string, init?: RequestInit) => Promise<Response>;
 
 interface Row { people: string; low: string; likely: string; high: string; salary: string }
+const activityLabel = (k: string) => ACTIVITY_COPY.find((c) => c.key === k)?.label || k;
 const emptyRow = (): Row => ({ people: "", low: "", likely: "", high: "", salary: "" });
 
 const money = (n: number | null | undefined) =>
@@ -220,7 +221,7 @@ export default function CapstoneScopePanel({ auditId, adminFetch }: { auditId: s
 
           {Array.isArray(result.warnings) && result.warnings.length > 0 && (
             <div className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded p-2 space-y-1">
-              {result.warnings.map((w: string, i: number) => <div key={i}>{w}</div>)}
+              {result.warnings.map((w: string, i: number) => <div key={i}>{w.replace(/^([A-Z_]+): /, (_m: string, k: string) => activityLabel(k) + ": ")}</div>)}
             </div>
           )}
 
