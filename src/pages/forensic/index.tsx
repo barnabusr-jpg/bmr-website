@@ -641,6 +641,7 @@ export default function ForensicEngineRoot() {
       setViewState('HUB');
     } catch (error) {
       console.error("Quad Node setup exception:", error);
+      setInputError(`Could not create the audit: ${error instanceof Error ? error.message : 'unknown error'}`);
     }
   };
 
