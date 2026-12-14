@@ -15,7 +15,7 @@ const nextConfig = {
     return [
       {
         source: '/diagnostic',
-        destination: '/forensic?auth=admin_verified_secure',
+        destination: '/pulse-check',
         permanent: false,
       },
       // Safely alias root /admin to the full dashboard route
