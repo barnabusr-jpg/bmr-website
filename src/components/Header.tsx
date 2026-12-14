@@ -11,6 +11,7 @@ export default function Header() {
   const navLinks = [
     { name: 'THE FRAMEWORK', href: '/methodology' },
     { name: 'EVIDENCE VAULT', href: '/briefings' },
+    { name: 'CONTACT', href: '/contact' },
   ];
 
   return (

@@ -72,6 +72,7 @@ export default function Footer() {
         <div className="flex items-center gap-6 text-slate-600 uppercase tracking-wider font-semibold">
           <Link href="/privacy" className="hover:text-slate-900 transition-colors no-underline">PRIVACY POLICY</Link>
           <Link href="/terms" className="hover:text-slate-900 transition-colors no-underline">TERMS OF SERVICE</Link>
+          <Link href="/contact" className="hover:text-slate-900 transition-colors no-underline">CONTACT</Link>
           <span className="text-slate-400 select-none">// STATUS: OPERATIONAL</span>
         </div>
       </div>
