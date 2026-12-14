@@ -69,7 +69,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     return res.status(405).json({ error: 'Method Not Allowed' });
   } catch (err: any) {
-    console.error('QUAD_AUDIT_ERROR:', err?.code || 'unknown');
-    return res.status(500).json({ error: 'Request failed' });
+    console.error('QUAD_AUDIT_ERROR:', err?.code || 'unknown', err?.message || '');
+    // Admin-only route: include the database code and message so a failure can be diagnosed from the screen.
+    return res.status(500).json({
+      error: `Request failed (${err?.code || 'no code'}${err?.message ? `: ${String(err.message).slice(0, 160)}` : ''})`,
+    });
   }
 }
