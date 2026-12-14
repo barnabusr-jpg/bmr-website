@@ -1,44 +1,52 @@
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
-import { Button } from "@/components/ui/button";
-import { Mail, MessageSquare, ArrowRight } from "lucide-react";
-import Link from "next/link";
+import React from 'react';
+import Head from 'next/head';
+import Link from 'next/link';
+import Header from '@/components/Header';
+import Footer from '@/components/Footer';
+import { Mail, ArrowRight, Activity } from 'lucide-react';
 
 export default function ContactPage() {
   return (
-    <div className="min-h-screen bg-[#020617] flex flex-col">
-      <Header />
-      
-      <main className="flex-grow pt-32 pb-24 px-6">
-        <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-16 space-y-6">
-            <h1 className="text-4xl md:text-6xl font-bold text-white tracking-tight">
-              Start a <span className="text-[#14b8a6]">Conversation</span>
+    <>
+      <Head>
+        <title>Contact | BMR Solutions</title>
+        <meta name="description" content="Start a conversation with BMR Solutions, or begin with the Pulse Check." />
+        <link rel="canonical" href="https://www.bmradvisory.co/contact" />
+      </Head>
+
+      <div className="min-h-screen bg-slate-50 text-slate-800 font-sans selection:bg-red-100 selection:text-red-900 overflow-x-hidden relative flex flex-col">
+        <Header />
+
+        <main className="flex-grow pt-32 sm:pt-40 pb-20 px-4 sm:px-6 md:px-12 max-w-7xl mx-auto w-full text-left">
+          <div className="space-y-6 max-w-4xl">
+            <span className="text-red-700 font-mono text-xs font-bold tracking-widest uppercase block">
+              CONTACT // START A CONVERSATION
+            </span>
+            <h1 className="text-4xl sm:text-6xl font-black uppercase tracking-tight text-slate-950 leading-none">
+              START A <span className="text-red-700">CONVERSATION.</span>
             </h1>
-            <p className="text-xl md:text-2xl text-slate-400 max-w-2xl mx-auto font-light leading-relaxed">
-              Whether you are identifying a Promise Gap or scaling systemic oversight, 
-              let&apos;s discuss how BMR can support your leadership team.
+            <p className="text-lg sm:text-xl text-slate-800 leading-relaxed font-normal">
+              Whether you are identifying a Promise Gap™ or scaling systemic oversight, let&apos;s discuss how BMR can support your leadership team.
             </p>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-8">
-            {/* Direct Contact Card */}
-            <div className="bg-slate-900/30 border border-slate-800 rounded-2xl p-10 space-y-10 relative overflow-hidden group">
-              {/* Visual accent consistency with the rest of the site */}
-              <div className="absolute top-0 left-0 w-1 h-0 group-hover:h-full bg-[#14b8a6] transition-all duration-500"></div>
-              
-              <h2 className="text-xs font-semibold text-[#14b8a6] uppercase tracking-[0.2em]">Strategic Inquiries</h2>
-              
+          <div className="mt-16 grid md:grid-cols-2 gap-8 max-w-5xl">
+            {/* Direct contact */}
+            <div className="border border-slate-200 bg-white p-8 rounded-sm shadow-sm flex flex-col justify-between space-y-10">
               <div className="space-y-8">
+                <span className="text-red-700 font-mono text-xs font-bold tracking-widest uppercase block">
+                  STRATEGIC INQUIRIES
+                </span>
+
                 <div className="flex items-start gap-5">
-                  <div className="bg-[#14b8a6]/10 p-3 rounded-lg">
-                    <Mail className="h-6 w-6 text-[#14b8a6]" />
+                  <div className="bg-slate-100 border border-slate-200 p-3 rounded-sm">
+                    <Mail className="h-6 w-6 text-red-700" />
                   </div>
                   <div>
-                    <p className="text-white font-bold tracking-tight mb-1">Email Us</p>
-                    <a 
-                      href="mailto:hello@bmradvisory.co" 
-                      className="text-slate-400 font-light hover:text-[#14b8a6] transition-colors"
+                    <p className="text-slate-950 font-bold tracking-tight mb-1">Email Us</p>
+                    <a
+                      href="mailto:hello@bmradvisory.co"
+                      className="text-slate-600 hover:text-red-700 transition-colors"
                     >
                       hello@bmradvisory.co
                     </a>
@@ -46,54 +54,61 @@ export default function ContactPage() {
                 </div>
 
                 <div className="flex items-start gap-5">
-                  <div className="bg-[#14b8a6]/10 p-3 rounded-lg w-12 h-12 flex items-center justify-center">
-                    <span className="text-[#14b8a6] font-bold">in</span>
+                  <div className="bg-slate-100 border border-slate-200 rounded-sm w-12 h-12 flex items-center justify-center">
+                    <span className="text-red-700 font-bold">in</span>
                   </div>
                   <div>
-                    <p className="text-white font-bold tracking-tight mb-1">Connect</p>
-                    <a 
-                      href="https://linkedin.com/in/barnabus-roundtree" 
-                      target="_blank" 
+                    <p className="text-slate-950 font-bold tracking-tight mb-1">Connect</p>
+                    <a
+                      href="https://www.linkedin.com/in/barnabus-roundtree/"
+                      target="_blank"
                       rel="noopener noreferrer"
-                      className="text-slate-400 font-light hover:text-[#14b8a6] transition-colors"
+                      className="text-slate-600 hover:text-red-700 transition-colors"
                     >
-                      LinkedIn Corporate
+                      LinkedIn
                     </a>
                   </div>
                 </div>
               </div>
 
-              <Button asChild className="w-full bg-[#14b8a6] hover:bg-[#0d9488] text-[#020617] font-bold h-14 text-lg transition-all">
-                <a href="mailto:hello@bmradvisory.co?subject=Strategic Advisory Inquiry">
-                  Send an Email <ArrowRight className="ml-2 h-5 w-5" />
-                </a>
-              </Button>
+              <a
+                href="mailto:hello@bmradvisory.co?subject=Strategic Advisory Inquiry"
+                className="w-full inline-flex items-center justify-between bg-slate-950 text-white px-6 py-4 font-mono text-xs font-bold uppercase tracking-wider hover:bg-red-700 transition-colors no-underline"
+              >
+                SEND AN EMAIL <ArrowRight size={16} />
+              </a>
             </div>
 
-            {/* Assessment CTA Card */}
-            <div className="bg-slate-900/30 border border-slate-800 rounded-2xl p-10 space-y-10 flex flex-col justify-between relative overflow-hidden group">
-              <div className="absolute top-0 left-0 w-1 h-0 group-hover:h-full bg-[#14b8a6] transition-all duration-500"></div>
-              
-              <div className="space-y-6">
-                <h2 className="text-xs font-semibold text-slate-500 uppercase tracking-[0.2em]">The Diagnostic</h2>
-                <h3 className="text-2xl font-bold text-white leading-tight tracking-tight">Identify Your Promise Gap Signals First</h3>
-                <p className="text-slate-400 font-light leading-relaxed">
-                  Before our first session, many clients find it helpful to run their initial signals 
-                  through our systemic diagnostic tool to pinpoint specific behavioral friction.
+            {/* Pulse Check */}
+            <div className="border border-slate-200 border-t-4 border-t-red-700 bg-white p-8 rounded-sm shadow-sm flex flex-col justify-between space-y-10">
+              <div className="space-y-5">
+                <span className="text-red-700 font-mono text-xs font-bold tracking-widest uppercase block">
+                  THE DIAGNOSTIC
+                </span>
+                <h2 className="text-2xl font-black text-slate-950 leading-tight tracking-tight uppercase">
+                  Identify your Promise Gap™ signals first
+                </h2>
+                <p className="text-slate-700 leading-relaxed font-normal">
+                  Before our first session, many clients find it helpful to run their initial signals through our systemic diagnostic tool to pinpoint specific behavioral friction.
                 </p>
+                <div className="flex items-center gap-2 text-slate-600 font-mono text-[10px] tracking-wider font-bold uppercase">
+                  <Activity size={14} className="text-red-700 shrink-0" />
+                  10 QUESTIONS // ABOUT 3 MINUTES
+                </div>
               </div>
 
-              <Button variant="outline" asChild className="border-slate-700 text-white hover:bg-slate-800 h-14 font-light text-lg transition-all">
-                <Link href="/pulse-check" className="flex items-center gap-2">
-                  Start the Pulse Check <MessageSquare className="ml-2 h-5 w-5" />
-                </Link>
-              </Button>
+              <Link
+                href="/pulse-check"
+                className="w-full inline-flex items-center justify-between bg-slate-950 text-white px-6 py-4 font-mono text-xs font-bold uppercase tracking-wider hover:bg-red-700 transition-colors no-underline"
+              >
+                START THE PULSE CHECK <ArrowRight size={16} />
+              </Link>
             </div>
           </div>
-        </div>
-      </main>
+        </main>
 
-      <Footer />
-    </div>
+        <Footer />
+      </div>
+    </>
   );
 }
