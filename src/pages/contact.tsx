@@ -84,8 +84,8 @@ export default function ContactPage() {
               </div>
 
               <Button variant="outline" asChild className="border-slate-700 text-white hover:bg-slate-800 h-14 font-light text-lg transition-all">
-                <Link href="/diagnostic" className="flex items-center gap-2">
-                  Launch Diagnostic <MessageSquare className="ml-2 h-5 w-5" />
+                <Link href="/pulse-check" className="flex items-center gap-2">
+                  Start the Pulse Check <MessageSquare className="ml-2 h-5 w-5" />
                 </Link>
               </Button>
             </div>
