@@ -206,7 +206,7 @@ export default function UnifiedResultsPortal({ auditId }: UnifiedResultsPortalPr
       return intakeBaselineRef.current.decay;
     }
     return audit?.decay_pct ?? intakeBaselineRef.current.decay;
-  }, [isResultsReleased, live_sync, decay, audit?.decay_pct]);
+  }, [isResultsReleased, live_sync, decay, audit?.decay_pct, hasCapturedBaseline]);
 
   const spend = useMemo(() => {
     if (isResultsReleased && live_sync === "true" && querySpend) {
@@ -218,7 +218,7 @@ export default function UnifiedResultsPortal({ auditId }: UnifiedResultsPortalPr
       return intakeBaselineRef.current.spend;
     }
     return audit?.ai_spend ?? intakeBaselineRef.current.spend;
-  }, [isResultsReleased, live_sync, querySpend, audit?.ai_spend]);
+  }, [isResultsReleased, live_sync, querySpend, audit?.ai_spend, hasCapturedBaseline]);
 
   const fte = useMemo(() => {
     if (isResultsReleased && live_sync === "true" && queryFte) {
@@ -230,7 +230,7 @@ export default function UnifiedResultsPortal({ auditId }: UnifiedResultsPortalPr
       return intakeBaselineRef.current.fte;
     }
     return (audit?.roi_pct && audit.roi_pct > 0) ? audit.roi_pct : intakeBaselineRef.current.fte;
-  }, [isResultsReleased, live_sync, queryFte, audit?.roi_pct]);
+  }, [isResultsReleased, live_sync, queryFte, audit?.roi_pct, hasCapturedBaseline]);
 
   const isPaidGateUnlocked = useMemo(() => audit?.status?.toUpperCase() === 'PAID', [audit?.status]);
 
