@@ -4,8 +4,6 @@ import React, { useState, useEffect, useRef, useMemo } from "react";
 import { useRouter } from "next/router";
 import { useSearchParams } from "next/navigation";
 import { Lock, Unlock, Activity } from "lucide-react";
-import { RealtimeChannel } from "@supabase/supabase-js";
-import { supabase } from "@/lib/supabaseClient";
 import { AuditRecord } from "@/types/database.types";
 import { isFiniteNumber } from "@/utils/auditGuards";
 import { formatBMRCurrency } from "@/utils/formatters";
@@ -158,18 +156,22 @@ export default function UnifiedResultsPortal({ auditId }: UnifiedResultsPortalPr
       );
     };
 
-    const fetchInitialAudit = async () => {
+    // Results are read through the server (only the fields this page shows) and refreshed
+    // every 10 seconds, so a release or unlock shows up without a reload.
+    let lastJson = "";
+
+    const fetchAudit = async () => {
       try {
-        const { data, error } = await supabase
-          .from("audits")
-          .select("*")
-          .eq("id", resolvedId)
-          .single();
-
-        if (error) throw error;
-
+        const res = await fetch(`/api/audit/${encodeURIComponent(resolvedId)}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const body = await res.json();
+        const data = body?.audit;
         if (!cancelled && data && isAuditRecord(data)) {
-          setAudit(data);
+          const json = JSON.stringify(data);
+          if (json !== lastJson) {
+            lastJson = json;
+            setAudit(data);
+          }
         }
       } catch (err) {
         console.error("Audit state fetch failure:", err);
@@ -178,35 +180,12 @@ export default function UnifiedResultsPortal({ auditId }: UnifiedResultsPortalPr
       }
     };
 
-    fetchInitialAudit();
-
-    let channel: RealtimeChannel | null = null;
-    try {
-      channel = supabase
-        .channel(`live-workshop-${resolvedId}`)
-        .on(
-          "postgres_changes",
-          {
-            event: "UPDATE",
-            schema: "public",
-            table: "audits",
-            filter: `id=eq.${resolvedId}`,
-          },
-          (payload) => {
-            const next = payload?.new;
-            if (!cancelled && next && isAuditRecord(next)) {
-              setAudit((prev) => (prev ? { ...prev, ...next } : next));
-            }
-          }
-        );
-      channel.subscribe();
-    } catch (wsErr) {
-      console.warn("Realtime WebSocket connection bypassed:", wsErr);
-    }
+    fetchAudit();
+    const intervalId = window.setInterval(fetchAudit, 10000);
 
     return () => {
       cancelled = true;
-      if (channel) supabase.removeChannel(channel);
+      window.clearInterval(intervalId);
     };
   }, [resolvedId]);
 
