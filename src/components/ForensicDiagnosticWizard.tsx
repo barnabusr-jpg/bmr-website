@@ -88,41 +88,37 @@ export default function ForensicDiagnosticWizard({
     }
   }, [activePillar, persona, role]);
 
-  // 📡 ACCURATE ROLE-BASED VECTOR ROUTER FILTER (CANONICAL BRANCHING)
+  // Each track answers every question written for its role, across all three topic groups.
+  // The role is read from the question id (for example IGF-01-EXEC ends in EXEC), which is how the
+  // data file labels each question. Executive 21, Tech Mgmt 21, Ops Mgmt 24, Frontline 24: 90 in all,
+  // each asked exactly once.
   const activeQuestions = useMemo(() => {
     const rawList = Object.values(forensicQuestions);
     const canonicalKey = normalizeTrackRole(activeRole);
 
-    let filtered: typeof rawList = [];
+    const ROLE_SUFFIX: Record<string, string> = {
+      EXECUTIVE: 'EXEC',
+      TECH_MGMT: 'TECH',
+      OPS_MGMT: 'MGMT',
+      SYSTEM_USER: 'USER',
+    };
+    const PILLAR_ORDER: Record<string, number> = { IGF: 0, AVS: 1, HAI: 2 };
+    const suffix = ROLE_SUFFIX[canonicalKey];
 
-    if (canonicalKey === 'TECH_MGMT') {
-      filtered = rawList.filter(q => 
-        q.pillar?.toUpperCase() === 'AVS' && 
-        (q.target_node?.toUpperCase().includes('MGMT') || q.target_node?.toUpperCase().includes('TECH'))
-      );
-    } else if (canonicalKey === 'SYSTEM_USER') {
-      filtered = rawList.filter(q => 
-        q.pillar?.toUpperCase() === 'AVS' && 
-        (q.target_node?.toUpperCase().includes('USER') || q.target_node?.toUpperCase().includes('SYS'))
-      );
-    } else if (canonicalKey === 'OPS_MGMT') {
-      filtered = rawList.filter(q => 
-        q.pillar?.toUpperCase() === 'HAI' && 
-        (q.target_node?.toUpperCase().includes('MGMT') || q.target_node?.toUpperCase().includes('OPS'))
-      );
-    } else if (canonicalKey === 'EXECUTIVE') {
-      filtered = rawList.filter(q => 
-        q.pillar?.toUpperCase() === 'IGF' && 
-        (q.target_node?.toUpperCase().includes('EXEC') || q.target_node?.toUpperCase().includes('STRATEGIC'))
-      );
-    }
+    const filtered = rawList
+      .filter(q => String(q.id || '').toUpperCase().endsWith('-' + suffix))
+      .sort((a, b) => {
+        const pa = PILLAR_ORDER[String(a.pillar || '').toUpperCase()] ?? 9;
+        const pb = PILLAR_ORDER[String(b.pillar || '').toUpperCase()] ?? 9;
+        if (pa !== pb) return pa - pb;
+        return String(a.id).localeCompare(String(b.id));
+      });
 
-    // BASELINE SAFEGUARD: ALWAYS FALLBACK TO ACTIVE PILLAR (GUARANTEES NON-EMPTY)
     if (filtered.length === 0) {
-      filtered = rawList.filter(q => q.pillar?.toUpperCase() === activePillar.toUpperCase());
+      console.error('[Wizard] No questions found for track', canonicalKey, '(role suffix', suffix + ')');
+      return rawList.filter(q => q.pillar?.toUpperCase() === activePillar.toUpperCase());
     }
-
-    return filtered.length > 0 ? filtered : rawList;
+    return filtered;
   }, [activePillar, activeRole]);
 
   const currentQuestion = activeQuestions[currentStep];
