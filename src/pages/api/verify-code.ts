@@ -57,6 +57,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const op = pick(opRow, OPERATOR_FIELDS);
 
     let audit: any = null;
+    let quadCompletions: Record<string, boolean> | null = null;
     // audits.id is the source of truth for routing in the frontend.
     const auditId = (op as any).audit_id;
 
@@ -66,7 +67,18 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         .select('*')
         .eq('id', auditId)
         .maybeSingle();
-      if (!auditError && auditData) audit = pick(auditData, AUDIT_FIELDS);
+      if (!auditError && auditData) {
+        audit = pick(auditData, AUDIT_FIELDS);
+        // Yes/no flags only: which Quad tracks are finished. The answers themselves are never returned.
+        const raw = (auditData as any).raw_responses;
+        const r = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+        quadCompletions = {
+          EXECUTIVE: Boolean(r['QUAD_EXE_COMPLETE']),
+          TECH_MGMT: Boolean(r['QUAD_TEC_COMPLETE']),
+          OPS_MGMT: Boolean(r['QUAD_MGR_COMPLETE']),
+          SYSTEM_USER: Boolean(r['QUAD_SYS_COMPLETE']),
+        };
+      }
     }
 
     if (!audit) {
@@ -77,7 +89,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       };
     }
 
-    return res.status(200).json({ op, audit });
+    return res.status(200).json({ op, audit, quad_completions: quadCompletions });
   } catch (err: any) {
     console.error('VERIFY_CODE_INTERNAL_ERROR:', err?.code || 'unknown');
     return res.status(500).json({ error: 'Internal server error.' });
