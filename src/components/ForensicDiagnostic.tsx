@@ -95,7 +95,6 @@ export default function ForensicDiagnostic() {
       const trackParam = (getParam("track") || getParam("role"))?.trim().toUpperCase();
       const orgParam = getParam("org");
       const auditIdParam = getParam("id");
-      const authParam = getParam("auth");
 
       console.log("DIAGNOSTIC_AUTH_DEBUG:", {
         href: typeof window !== "undefined" ? window.location.href : "",
@@ -181,7 +180,7 @@ export default function ForensicDiagnostic() {
         return;
       }
 
-      if (trackParam || authParam === "admin_verified_secure") {
+      if (trackParam) {
         const targetOrg = matrixPayload?.org || orgParam || "TARGET SPECIFICATION";
         const targetLens = getNormalizedLens(trackParam || "EXECUTIVE");
 

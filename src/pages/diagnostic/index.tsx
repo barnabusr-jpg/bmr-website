@@ -8,6 +8,12 @@ export default function DiagnosticIndexRedirect() {
   useEffect(() => {
     if (!router.isReady) return;
 
+    // A visitor with no link details (the public buttons) goes to the pulse check, the start of the intake.
+    if (Object.keys(router.query).length === 0) {
+      router.replace("/pulse-check");
+      return;
+    }
+
     const { code, id, flow, ...otherQuery } = router.query;
     const flowStr = Array.isArray(flow) ? flow[0] : flow;
 
@@ -24,7 +30,6 @@ export default function DiagnosticIndexRedirect() {
         ...otherQuery, 
         ...(id ? { id } : {}),
         ...(code ? { org: code } : {}),
-        auth: "admin_verified_secure",
         ...(flowStr ? { flow: flowStr } : {})
       },
     });

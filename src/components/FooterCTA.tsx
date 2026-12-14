@@ -31,20 +31,20 @@ const FooterCTA = () => {
             </p>
             
             <button 
-              onClick={() => router.push('/diagnostic')}
+              onClick={() => router.push('/pulse-check')}
               className="w-full bg-[#14b8a6] text-[#020617] px-8 py-6 font-black uppercase tracking-[0.3em] text-[11px] hover:bg-white transition-all duration-500"
             >
-              Initialize Pulse Check <ArrowRight size={16} className="ml-3 inline" />
+              Start the Pulse Check <ArrowRight size={16} className="ml-3 inline" />
             </button>
           </Card>
 
-          {/* FIXED: Link points to Diagnostic, removed "Field Guide" reference */}
+          {/* Secondary link: how the process works */}
           <div className="mt-12 text-center">
             <button 
-              onClick={() => router.push('/diagnostic')}
+              onClick={() => router.push('/methodology')}
               className="text-slate-600 font-black uppercase tracking-[0.4em] text-[9px] hover:text-[#14b8a6] transition-colors italic"
             >
-              Access the Operational Protocol // Auth Required
+              See how the process works
             </button>
           </div>
         </div>

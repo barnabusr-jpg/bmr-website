@@ -274,7 +274,7 @@ export default function AdminDashboard() {
 
     // Completed track (or no code yet): preview of this track's three-track survey questions.
     window.open(
-      `/diagnostic/forensic?role=${role}&track=${role}&org=${org}&auth=admin_verified_secure`,
+      `/diagnostic/forensic?role=${role}&track=${role}&org=${org}`,
       '_blank'
     );
   };
@@ -544,12 +544,12 @@ export default function AdminDashboard() {
                 
                 if (activeAudit) {
                   window.open(
-                    `/forensic?org=${encodeURIComponent(activeAudit.org_name)}&flow=quad_node&auth=admin_verified_secure`, 
+                    `/forensic?org=${encodeURIComponent(activeAudit.org_name)}&flow=quad_node`, 
                     '_blank'
                   );
                 } else {
                   window.open(
-                    `/forensic?flow=quad_node&auth=admin_verified_secure`, 
+                    `/forensic?flow=quad_node`, 
                     '_blank'
                   );
                 }

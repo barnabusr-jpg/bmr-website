@@ -63,10 +63,10 @@ export default function AboutPage() {
         <section className="text-center py-20 border-t border-slate-900">
           <h2 className="text-3xl font-bold mb-8">Ready to see the data?</h2>
           <Button 
-            onClick={() => router.push('/diagnostic')}
+            onClick={() => router.push('/pulse-check')}
             className="bg-[#14b8a6] text-black font-bold h-16 px-10 text-lg hover:bg-[#0d9488]"
           >
-            Begin Your Diagnostic
+            Start the Pulse Check
           </Button>
         </section>
       </main>
