@@ -129,6 +129,30 @@ async function sendWithSession(url: string, init: RequestInit = {}) {
   });
 }
 
+// Admin-only reads and creates go through the server. Without the admin sign-in they return nothing.
+async function adminGetAudit(q: { id?: string; org?: string }): Promise<any | null> {
+  const qs = q.id ? `id=${encodeURIComponent(q.id)}` : `org=${encodeURIComponent(q.org || '')}`;
+  try {
+    const res = await sendWithSession(`/api/admin/quad-audit?${qs}`);
+    if (!res.ok) return null;
+    const body = await res.json();
+    return body?.audit ?? null;
+  } catch {
+    return null;
+  }
+}
+
+async function checkIsAdmin(): Promise<boolean> {
+  try {
+    const res = await sendWithSession('/api/admin/whoami');
+    if (!res.ok) return false;
+    const body = await res.json();
+    return body?.admin === true;
+  } catch {
+    return false;
+  }
+}
+
 export default function ForensicEngineRoot() {
   const [viewState, setViewState] = useState<'INTAKE' | 'HUB' | 'WIZARD' | 'COCKPIT' | 'THANK_YOU'>('HUB');
   const [hasSynced, setHasSynced] = useState(false);
@@ -147,6 +171,7 @@ export default function ForensicEngineRoot() {
   const didBootRef = useRef(false);
   const completedParticipantRef = useRef<Set<string>>(new Set());
   const accessCodeRef = useRef<string | null>(null);
+  const isAdminRef = useRef(false);
 
   const [emails, setEmails] = useState<Record<PersonaKey, string>>(FRESH_EMPTY_EMAILS);
   const [triangulation, setTriangulation] = useState<TriangulationState | null>(null);
@@ -178,7 +203,6 @@ export default function ForensicEngineRoot() {
     let idParam = cleanUuid(params.get('id') || activeAuditIdRef.current);
     const orgParam = params.get('org') || params.get('entity') || params.get('entity_code') || companyNameRef.current;
     const rawRole = params.get('role') || params.get('persona');
-    const authVal = params.get('auth');
     const viewParam = params.get('view');
     const flowParam = params.get('flow');
     const sectorParam = params.get('sector') || params.get('industry');
@@ -188,6 +212,7 @@ export default function ForensicEngineRoot() {
     try {
       let roleParam = resolvePersonaKey(rawRole);
       const codeParam = (params.get('code') || '').trim();
+      let verified: any = null;
 
       if (codeParam) {
         accessCodeRef.current = codeParam.toUpperCase();
@@ -197,7 +222,8 @@ export default function ForensicEngineRoot() {
       if (codeParam) {
         const verifyRes = await fetch(`/api/verify-code?code=${encodeURIComponent(codeParam)}`);
         if (verifyRes.ok) {
-          const { op, audit } = await verifyRes.json();
+          verified = await verifyRes.json();
+          const { op, audit } = verified;
 
           const resolvedId = cleanUuid(audit?.id || op?.audit_id);
           if (resolvedId && isValidUuid(resolvedId) && !idParam) {
@@ -236,18 +262,11 @@ export default function ForensicEngineRoot() {
         return;
       }
 
-      const isAdminSession =
-        !isParticipantRoute &&
-        (authVal === 'admin_verified_secure' || authVal === 'admin' || authVal === 'true');
+      // Admin mode comes from the real sign-in (checked on the server), never from the web address.
+      const isAdminSession = !isParticipantRoute && isAdminRef.current;
 
-      if (!idParam && targetCompanyName) {
-        const { data: matchedAudit } = await supabase
-          .from('audits')
-          .select('id')
-          .ilike('org_name', targetCompanyName)
-          .order('created_at', { ascending: false })
-          .limit(1)
-          .maybeSingle();
+      if (!idParam && targetCompanyName && isAdminSession) {
+        const matchedAudit = await adminGetAudit({ org: targetCompanyName });
 
         if (matchedAudit?.id) {
           const resolvedCleanId = cleanUuid(matchedAudit.id);
@@ -266,11 +285,11 @@ export default function ForensicEngineRoot() {
           setActiveAuditId(idParam);
           activeAuditIdRef.current = idParam;
 
-          const { data: participantAudit } = await supabase
-            .from('audits')
-            .select('org_name, sector, raw_responses')
-            .eq('id', idParam)
-            .maybeSingle();
+          // A stakeholder gets the organisation, sector and track status from the access-code check.
+          // An admin previewing a track reads the audit through the admin route.
+          const participantAudit: any = verified?.audit
+            ? { org_name: verified.audit.org_name, sector: verified.audit.sector, raw_responses: null }
+            : (isAdminRef.current ? await adminGetAudit({ id: idParam }) : null);
 
           if (participantAudit) {
             if (participantAudit.org_name) fetchedOrg = participantAudit.org_name;
@@ -297,12 +316,20 @@ export default function ForensicEngineRoot() {
           ? fetchedResponses 
           : (triangulationRef.current?.responses || {});
 
-        const completionsMap: Record<PersonaKey, boolean> = {
-          EXECUTIVE: Boolean(effectiveResponses['QUAD_EXE_COMPLETE']),
-          TECH_MGMT: Boolean(effectiveResponses['QUAD_TEC_COMPLETE']),
-          OPS_MGMT: Boolean(effectiveResponses['QUAD_MGR_COMPLETE']),
-          SYSTEM_USER: Boolean(effectiveResponses['QUAD_SYS_COMPLETE'])
-        };
+        const vc = verified?.quad_completions;
+        const completionsMap: Record<PersonaKey, boolean> = vc
+          ? {
+              EXECUTIVE: Boolean(vc.EXECUTIVE),
+              TECH_MGMT: Boolean(vc.TECH_MGMT),
+              OPS_MGMT: Boolean(vc.OPS_MGMT),
+              SYSTEM_USER: Boolean(vc.SYSTEM_USER)
+            }
+          : {
+              EXECUTIVE: Boolean(effectiveResponses['QUAD_EXE_COMPLETE']),
+              TECH_MGMT: Boolean(effectiveResponses['QUAD_TEC_COMPLETE']),
+              OPS_MGMT: Boolean(effectiveResponses['QUAD_MGR_COMPLETE']),
+              SYSTEM_USER: Boolean(effectiveResponses['QUAD_SYS_COMPLETE'])
+            };
 
         // If the participant's track is already completed in the DB, do not re-open WIZARD after refresh.
         if ((accessCodeRef.current || codeParam) && completionsMap[roleParam]) {
@@ -336,21 +363,9 @@ export default function ForensicEngineRoot() {
       let activeAudit: any = null;
 
       if (idParam && isValidUuid(idParam)) {
-        const { data } = await supabase
-          .from('audits')
-          .select('id, org_name, sfi_score, decay_pct, sector, status, raw_responses')
-          .eq('id', idParam)
-          .maybeSingle();
-        activeAudit = data;
+        activeAudit = await adminGetAudit({ id: idParam });
       } else if (targetCompanyName) {
-        const { data } = await supabase
-          .from('audits')
-          .select('id, org_name, sfi_score, decay_pct, sector, status, raw_responses')
-          .ilike('org_name', targetCompanyName)
-          .order('created_at', { ascending: false })
-          .limit(1)
-          .maybeSingle();
-        activeAudit = data;
+        activeAudit = await adminGetAudit({ org: targetCompanyName });
       }
 
       let calculatedPillar: FunnelPillar = activePillarRef.current;
@@ -418,9 +433,7 @@ export default function ForensicEngineRoot() {
     if (typeof window !== 'undefined' && !didBootRef.current) {
       try {
         const params = new URLSearchParams(window.location.search);
-        const authVal = params.get('auth');
         const rawRole = params.get('role') || params.get('persona');
-        const orgVal = params.get('org') || params.get('entity');
         const codeVal = (params.get('code') || '').trim();
 
         if (codeVal) {
@@ -430,25 +443,32 @@ export default function ForensicEngineRoot() {
         const roleParam = resolvePersonaKey(rawRole);
         const isParticipantRoute = !!roleParam;
 
-        const isAdminAuthenticated =
-          !isParticipantRoute &&
-          (authVal === 'admin_verified_secure' || authVal === 'admin' || authVal === 'true');
-
-        const isAuthorized = isParticipantRoute || isAdminAuthenticated || !!orgVal || !!codeVal;
-
-        setAuthorizedAdmin(isAuthorized);
+        // A stakeholder arrives with a role or an access code. Anyone else must be the signed-in admin,
+        // which the server confirms. The web address alone never switches admin mode on.
+        const isParticipant = isParticipantRoute || !!codeVal;
         didBootRef.current = true;
 
-        if (isAuthorized) {
+        if (isParticipant) {
+          setAuthorizedAdmin(true);
           synchronizeEngineDataMatrix().finally(() => {
             setHasSynced(true);
           });
         } else {
-          setHasSynced(true);
+          checkIsAdmin().then((isAdmin) => {
+            isAdminRef.current = isAdmin;
+            setAuthorizedAdmin(isAdmin);
+            if (isAdmin) {
+              synchronizeEngineDataMatrix().finally(() => {
+                setHasSynced(true);
+              });
+            } else {
+              setHasSynced(true);
+            }
+          });
         }
       } catch (e) {
         console.error("Hydration parsing error:", e);
-        setAuthorizedAdmin(true);
+        setAuthorizedAdmin(false);
         setHasSynced(true);
       }
     }
@@ -591,25 +611,20 @@ export default function ForensicEngineRoot() {
     setInputError('');
 
     try {
-      const { data: newAudit, error: createErr } = await supabase
-        .from('audits')
-        .insert({
-          org_name: sanitizedInput,
-          sector: clientIndustry,
-          status: 'IN_PROGRESS',
-          raw_responses: {}
-        })
-        .select('id')
-        .single();
+      const createRes = await sendWithSession('/api/admin/quad-audit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ orgName: sanitizedInput, sector: clientIndustry }),
+      });
+      const created = await createRes.json().catch(() => ({}));
+      if (!createRes.ok || !created?.id) throw new Error(created?.error || `HTTP ${createRes.status}`);
 
-      if (createErr) throw createErr;
-
-      const parentAuditId = cleanUuid(newAudit.id);
+      const parentAuditId = cleanUuid(created.id);
       setActiveAuditId(parentAuditId);
       activeAuditIdRef.current = parentAuditId;
 
       if (typeof window !== 'undefined' && parentAuditId && isValidUuid(parentAuditId)) {
-        const newUrl = `${window.location.pathname}?id=${parentAuditId}&org=${encodeURIComponent(sanitizedInput)}&sector=${encodeURIComponent(clientIndustry)}&flow=quad_node&auth=admin_verified_secure`;
+        const newUrl = `${window.location.pathname}?id=${parentAuditId}&org=${encodeURIComponent(sanitizedInput)}&sector=${encodeURIComponent(clientIndustry)}&flow=quad_node`;
         window.history.pushState({}, '', newUrl);
       }
 
@@ -626,6 +641,7 @@ export default function ForensicEngineRoot() {
       setViewState('HUB');
     } catch (error) {
       console.error("Quad Node setup exception:", error);
+      setInputError(`Could not create the audit: ${error instanceof Error ? error.message : 'unknown error'}`);
     }
   };
 
@@ -743,7 +759,7 @@ export default function ForensicEngineRoot() {
     setActiveAuditId(null);
 
     if (typeof window !== 'undefined') {
-      const cleanUrl = `${window.location.pathname}?flow=quad_node&auth=admin_verified_secure`;
+      const cleanUrl = `${window.location.pathname}?flow=quad_node`;
       window.history.replaceState({}, '', cleanUrl);
     }
 
@@ -829,6 +845,18 @@ export default function ForensicEngineRoot() {
       console.error('Clipboard write exception:', err);
     }
   };
+
+  if (authorizedAdmin === false) {
+    return (
+      <div className="bg-slate-50 min-h-screen text-slate-600 font-mono flex items-center justify-center p-6">
+        <div className="max-w-md text-center space-y-3">
+          <p className="text-xs tracking-widest font-semibold">// Admin sign-in required</p>
+          <p className="text-sm">Sign in on the dashboard, then reopen this page.</p>
+          <a href="/admin/dashboard" className="inline-block text-xs underline">Go to the dashboard sign-in</a>
+        </div>
+      </div>
+    );
+  }
 
   if (authorizedAdmin === null || !hasSynced) {
     return (
@@ -1023,13 +1051,7 @@ export default function ForensicEngineRoot() {
                         let cleanTargetId = cleanUuid(rawId);
 
                         if (!cleanTargetId && triangulation?.companyName) {
-                          const { data: matched } = await supabase
-                            .from('audits')
-                            .select('id')
-                            .ilike('org_name', sanitizeOrgKey(triangulation.companyName))
-                            .order('created_at', { ascending: false })
-                            .limit(1)
-                            .maybeSingle();
+                          const matched = await adminGetAudit({ org: sanitizeOrgKey(triangulation.companyName) });
 
                           if (matched?.id) {
                             cleanTargetId = cleanUuid(matched.id);
