@@ -2,6 +2,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { createClient } from '@supabase/supabase-js';
 import { cleanAccessCode } from '@/lib/submitGuards';
 import { rateLimitOk } from '@/lib/routeGuards';
+import { readScopeFlags } from '@/lib/quadScopeMode';
 
 const supabaseAdmin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -81,6 +82,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       }
     }
 
+    // Operations Manager only: yes/no flags about the scope form. Never the numbers. A failure here never blocks the track.
+    let scope: { mode: string; submitted: boolean; frozen: boolean; open: boolean } | null = null;
+    const persona = String((op as any).persona_type || '').toUpperCase();
+    if (auditId && (persona === 'MANAGERIAL' || persona === 'OPS_MGMT')) {
+      try { scope = await readScopeFlags(supabaseAdmin, auditId); } catch { scope = null; }
+    }
+
     if (!audit) {
       audit = {
         id: auditId || 'unlinked_audit',
@@ -89,7 +97,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       };
     }
 
-    return res.status(200).json({ op, audit, quad_completions: quadCompletions });
+    return res.status(200).json({ op, audit, quad_completions: quadCompletions, scope });
   } catch (err: any) {
     console.error('VERIFY_CODE_INTERNAL_ERROR:', err?.code || 'unknown');
     return res.status(500).json({ error: 'Internal server error.' });
