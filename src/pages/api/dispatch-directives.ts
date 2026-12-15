@@ -2,6 +2,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import sgMail from '@sendgrid/mail';
 import { createClient } from '@supabase/supabase-js';
 import { randomInt } from 'crypto';
+import { applyScopeMode } from '@/lib/quadScopeMode';
 
 const SENDGRID_KEY = process.env.BMR_SENDGRID_KEY || process.env.SENDGRID_API_KEY;
 sgMail.setApiKey(SENDGRID_KEY as string);
@@ -144,7 +145,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(403).json({ error: 'Forbidden' });
   }
 
-  const { emails, parentAuditId, flowType } = req.body ?? {};
+  const { emails, parentAuditId, flowType, scopeMode } = req.body ?? {};
   const groupId = parentAuditId;
   const BASE_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://bmradvisory.co';
   const FROM_EMAIL = process.env.SENDGRID_FROM_EMAIL || 'hello@bmradvisory.co';
@@ -171,6 +172,22 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const roles = Object.entries(emails);
     if (roles.length === 0 || roles.length > 4) {
       return res.status(400).json({ error: 'INVALID REQUEST' });
+    }
+
+    // Who provides the scope numbers. Only the batch send passes this; other callers leave it out.
+    if (scopeMode !== undefined && scopeMode !== null) {
+      if (scopeMode !== 'CLIENT' && scopeMode !== 'BMR') {
+        return res.status(400).json({ error: 'INVALID REQUEST' });
+      }
+      const applied = await applyScopeMode(supabaseAdmin, parentAuditId, scopeMode);
+      if (!applied.ok) {
+        return res.status(409).json({
+          error: 'SCOPE MODE CONFLICT',
+          message: applied.reason === 'FROZEN'
+            ? 'The scope for this audit is frozen.'
+            : 'BMR has already entered scope numbers for this audit. Choose BMR provides, or clear them first.',
+        });
+      }
     }
 
     const emailPromises: Promise<any>[] = [];
