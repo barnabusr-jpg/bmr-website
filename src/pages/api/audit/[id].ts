@@ -2,6 +2,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { createClient } from '@supabase/supabase-js';
 import { isUuidString } from '@/lib/submitGuards';
 import { rateLimitOk } from '@/lib/routeGuards';
+import { summarizeFocusAreas } from '@/lib/pulseAnswerSummary';
 
 const supabaseAdmin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -9,7 +10,8 @@ const supabaseAdmin = createClient(
 );
 
 // The only fields the client results page shows. Nothing else is ever returned
-// (no pulse-check answers, no emails, no operator data).
+// (no emails, no operator data). The pulse-check answers are never returned as stored; only the
+// short focus_areas summary below (the weakest areas with the person's own answer wording) is added.
 const FIELDS = [
   'id', 'created_at', 'updated_at', 'compiled_at', 'org_name', 'sector', 'sector_multiplier',
   'status', 'decay_pct', 'ai_spend', 'roi_pct', 'fractures', 'anomalies', 'is_released', 'is_locked',
@@ -58,6 +60,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       out.ai_spend = INTAKE_AI_SPEND;
       out.roi_pct = INTAKE_ROI_PCT;
     }
+
+    out.focus_areas = summarizeFocusAreas(row.raw_responses);
 
     return res.status(200).json({ audit: out });
   } catch (err: any) {
