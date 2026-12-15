@@ -2,6 +2,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { createClient } from '@supabase/supabase-js';
 import { calcCapstone, summarize, toStorable, feeAsMonthsOfCost, carryForwardCosts, type ActivityResult } from '@/lib/capstoneCalc';
 import { parseCapstoneBody, isUuid } from '@/lib/capstoneInput';
+import { labelAdminLines } from '@/lib/capstoneSource';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
@@ -81,7 +82,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
 
     const { data: latest, error: readErr } = await supabaseAdmin
-      .from('audit_capstone').select('id, version, frozen_at, activities').eq('audit_id', auditId)
+      .from('audit_capstone').select('id, version, frozen_at, activities, scope_source').eq('audit_id', auditId)
       .order('version', { ascending: false }).limit(1).maybeSingle();
     if (readErr) throw readErr;
     if (latest?.frozen_at) {
@@ -91,10 +92,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     // Keep a line's earlier cost when its people and hours are unchanged and no salary was re-entered.
     const storable = toStorable(summarize(carryForwardCosts(calc.activities, latest?.activities as ActivityResult[] | undefined)));
 
-    const lines = storable.activities.map((a) => ({ ...a, source: 'provided by BMR' }));
+    // Each line keeps its client label only when its people and hours were not changed.
+    const { lines, rowSource } = labelAdminLines(storable.activities, latest?.activities as any[] | undefined, (latest as any)?.scope_source);
     const fields = {
       scope_label: scopeLabel,
-      scope_source: 'provided by BMR',
+      scope_source: rowSource,
       activities: lines,
       total_hours_low: storable.totalHoursPerYear?.low ?? null,
       total_hours_likely: storable.totalHoursPerYear?.likely ?? null,

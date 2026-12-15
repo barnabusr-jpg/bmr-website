@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo, useRef, useCallback, type FormEvent } from 'react';
 import ForensicDiagnosticWizard from '../../components/ForensicDiagnosticWizard';
 import ForensicCommandCockpit from '../../components/ForensicCommandCockpit';
+import QuadScopeForm from '../../components/QuadScopeForm';
 import { GovernanceSupplementView } from '../../components/GovernanceSupplementView';
 import {
   ShieldAlert, ArrowRight, Users, CheckCircle, Mail, Loader2, Lock,
@@ -154,7 +155,9 @@ async function checkIsAdmin(): Promise<boolean> {
 }
 
 export default function ForensicEngineRoot() {
-  const [viewState, setViewState] = useState<'INTAKE' | 'HUB' | 'WIZARD' | 'COCKPIT' | 'THANK_YOU'>('HUB');
+  const [viewState, setViewState] = useState<'INTAKE' | 'HUB' | 'SCOPE' | 'WIZARD' | 'COCKPIT' | 'THANK_YOU'>('HUB');
+  // Who provides the scope numbers for this audit. BMR is the default; the choice is sent with the batch send.
+  const [scopeMode, setScopeMode] = useState<'BMR' | 'CLIENT'>('BMR');
   const [hasSynced, setHasSynced] = useState(false);
   const [dossierTab, setDossierTab] = useState<'METRICS' | 'REMEDIATION' | 'INSPECTORATE'>('METRICS');
   const [companyName, setCompanyName] = useState('');
@@ -171,6 +174,7 @@ export default function ForensicEngineRoot() {
   const didBootRef = useRef(false);
   const completedParticipantRef = useRef<Set<string>>(new Set());
   const accessCodeRef = useRef<string | null>(null);
+  const scopeSubmittedRef = useRef<boolean>(false);
   const isAdminRef = useRef(false);
 
   const [emails, setEmails] = useState<Record<PersonaKey, string>>(FRESH_EMPTY_EMAILS);
@@ -348,7 +352,11 @@ export default function ForensicEngineRoot() {
           responses: Object.keys(fetchedResponses).length > 0 ? fetchedResponses : (prev?.responses || {})
         }));
 
-        setViewState('WIZARD');
+        // Operations Manager only, and only when BMR chose "client provides" and nothing is saved yet.
+        const sc = verified?.scope;
+        scopeSubmittedRef.current = !!sc?.submitted;
+        const needsScope = roleParam === 'OPS_MGMT' && !!sc && sc.mode === 'CLIENT' && !!sc.open && !sc.frozen && !!(accessCodeRef.current || codeParam);
+        setViewState(needsScope ? 'SCOPE' : 'WIZARD');
         setHasSynced(true);
         return;
       }
@@ -718,7 +726,8 @@ export default function ForensicEngineRoot() {
           emails: currentEmails,
           parentAuditId: targetAudit,
           isNudge: false,
-          flowType: 'quad_node'
+          flowType: 'quad_node',
+          scopeMode
         })
       });
 
@@ -1102,6 +1111,19 @@ export default function ForensicEngineRoot() {
                 </div>
 
                 <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
+                  <label className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-bold flex flex-col gap-1 w-full sm:w-auto">
+                    Who provides the scope numbers
+                    <select
+                      value={scopeMode}
+                      onChange={(e) => setScopeMode(e.target.value === 'CLIENT' ? 'CLIENT' : 'BMR')}
+                      disabled={isDispatchingBatch}
+                      className="border border-slate-300 rounded px-2 py-2 text-xs font-sans normal-case tracking-normal text-slate-900 bg-white"
+                      aria-label="Who provides the scope numbers"
+                    >
+                      <option value="BMR">BMR provides</option>
+                      <option value="CLIENT">Client provides (Operations Manager form)</option>
+                    </select>
+                  </label>
                   <button
                     type="button"
                     onClick={handleDispatchBatchEmails}
@@ -1132,6 +1154,17 @@ export default function ForensicEngineRoot() {
             );
           })()}
         </div>
+      )}
+
+      {/* SCOPE NUMBERS (Operations Manager only, when the client provides them) */}
+      {viewState === 'SCOPE' && (
+        <QuadScopeForm
+          auditId={cleanUuid(activeAuditId || activeAuditIdRef.current) || ''}
+          accessCode={accessCodeRef.current || ''}
+          companyName={triangulation?.companyName || companyName}
+          replacing={!!scopeSubmittedRef.current}
+          onDone={() => setViewState('WIZARD')}
+        />
       )}
 
       {/* DIAGNOSTIC WIZARD VIEW */}
