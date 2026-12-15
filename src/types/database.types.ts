@@ -39,4 +39,9 @@ export interface AuditRecord {
   fractures?: AnomalyNode[] | null;
   anomalies?: AnomalyNode[] | null;
   raw_responses?: Record<string, unknown>[] | null;
+  focus_areas?: {
+    items: { node_id: string; weight: number; answer: string }[];
+    gap_count: number;
+    answered: number;
+  } | null;
 }
