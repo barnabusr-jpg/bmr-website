@@ -3,10 +3,10 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { useRouter } from "next/router";
 import { useSearchParams } from "next/navigation";
-import { Lock, Unlock, Activity } from "lucide-react";
+import { Unlock, Activity } from "lucide-react";
 import { AuditRecord } from "@/types/database.types";
 import { isFiniteNumber } from "@/utils/auditGuards";
-import { formatBMRCurrency } from "@/utils/formatters";
+import { supabase } from "@/lib/supabaseClient";
 
 interface UnifiedResultsPortalProps {
   auditId?: string;
@@ -17,13 +17,6 @@ interface DisplayAnomaly {
   description: string;
   severity: string;
   directive: string;
-}
-
-interface LossTickerProps { 
-  diagnosticCompletedAt?: string; 
-  exposure: number;
-  anomalies: Array<{ severity: string }>;
-  isArchived: boolean; 
 }
 
 const SECTOR_MULTIPLIERS: Record<string, number> = {
@@ -46,62 +39,28 @@ const DIMENSION_TITLES: Record<string, { label: string; description: string }> =
   NODE_03_AVS_03: { label: "Emergency Playbooks", description: "Clear, step-by-step playbooks to guide teams when an automated workflow fails or produces questionable output." }
 };
 
-function RealTimeLossTicker({ diagnosticCompletedAt, exposure, anomalies, isArchived }: LossTickerProps) {
-  const frozenLossRef = useRef<number | null>(null);
-  const [elapsedSeconds, setElapsedSeconds] = useState<number>(0);
+// Hypothetical running figure. Shown only in the admin workshop view, never to clients.
+// The yearly rate is stated next to it; there is no speed-up and no made-up fallback figure.
+function HypotheticalTicker({ startedAt, yearlyRate }: { startedAt?: string; yearlyRate: number }) {
   const anchorTimeRef = useRef<number>(Date.now());
-
-  const severityVelocityMultiplier = useMemo(() => {
-    let multiplier = 1.0;
-    if (!anomalies || !Array.isArray(anomalies)) return multiplier;
-    anomalies.forEach(anomaly => {
-      const severity = anomaly?.severity?.toUpperCase() || "";
-      if (severity === "CRITICAL" || severity === "HIGH" || severity === "HIGH PRIORITY") multiplier += 0.25;
-      else if (severity === "MEDIUM" || severity === "MEDIUM PRIORITY") multiplier += 0.15;
-    });
-    return Math.min(multiplier, 1.5);
-  }, [anomalies]);
+  const [elapsedSeconds, setElapsedSeconds] = useState<number>(0);
 
   useEffect(() => {
-    if (isArchived) return;
-    const parsed = diagnosticCompletedAt ? Date.parse(diagnosticCompletedAt) : Number.NaN;
-    if (!Number.isNaN(parsed) && parsed > 0 && parsed < Date.now()) {
-      anchorTimeRef.current = parsed;
-      setElapsedSeconds(Math.max(0, (Date.now() - parsed) / 1000));
-    } else {
-      anchorTimeRef.current = Date.now();
-      setElapsedSeconds(0);
-    }
-
+    const parsed = startedAt ? Date.parse(startedAt) : Number.NaN;
+    anchorTimeRef.current = !Number.isNaN(parsed) && parsed > 0 && parsed < Date.now() ? parsed : Date.now();
+    setElapsedSeconds(Math.max(0, (Date.now() - anchorTimeRef.current) / 1000));
     const interval = setInterval(() => {
       setElapsedSeconds(Math.max(0, (Date.now() - anchorTimeRef.current) / 1000));
     }, 250);
-
     return () => clearInterval(interval);
-  }, [diagnosticCompletedAt, isArchived]);
+  }, [startedAt]);
 
-  const safeExposure = useMemo(() => {
-    const parsed = Number(exposure);
-    return isFiniteNumber(parsed) && parsed > 0 ? parsed : 462528;
-  }, [exposure]);
-
-  let dynamicAccumulatedLoss = (safeExposure / 31536000) * elapsedSeconds * severityVelocityMultiplier;
-  if (dynamicAccumulatedLoss <= 0 && elapsedSeconds > 0) dynamicAccumulatedLoss = 0.05 + elapsedSeconds * 0.01;
-
-  if (isArchived) {
-    if (frozenLossRef.current === null) frozenLossRef.current = dynamicAccumulatedLoss;
-    dynamicAccumulatedLoss = frozenLossRef.current;
-  } else {
-    frozenLossRef.current = null;
-  }
+  if (!isFiniteNumber(yearlyRate) || yearlyRate <= 0) return null;
+  const accumulated = (yearlyRate / 31536000) * elapsedSeconds;
 
   return (
-    <div className="font-mono font-bold mt-2 tracking-tight tabular-nums text-red-700 leading-none block break-keep text-4xl md:text-5xl">
-      {"$" +
-        dynamicAccumulatedLoss.toLocaleString(undefined, {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2,
-        })}
+    <div className="font-mono font-bold tracking-tight tabular-nums text-amber-800 leading-none text-3xl">
+      {"$" + accumulated.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
     </div>
   );
 }
@@ -112,6 +71,7 @@ export default function UnifiedResultsPortal({ auditId }: UnifiedResultsPortalPr
 
   const resolvedId = auditId || (typeof router?.query?.id === "string" ? router.query.id : null);
 
+  // Values in the web address are used only for the admin workshop view (see isWorkshop below).
   const live_sync = searchParams?.get("live_sync");
   const decay = searchParams?.get("decay");
   const querySpend = searchParams?.get("spend");
@@ -121,26 +81,35 @@ export default function UnifiedResultsPortal({ auditId }: UnifiedResultsPortalPr
 
   const [audit, setAudit] = useState<AuditRecord | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isAdmin, setIsAdmin] = useState(false);
 
-  // Freeze the initial diagnostic intake metrics so real-time updates do not mutate baseline
-  const intakeBaselineRef = useRef<{ decay: number; spend: number; fte: number }>({
-    decay: 24,
-    spend: 1.2,
-    fte: 6,
-  });
-
-  const [hasCapturedBaseline, setHasCapturedBaseline] = useState(false);
-
+  // Only a signed-in admin can switch on the workshop view. Anyone else opening the same address
+  // sees the normal client page and nothing from the address is used.
   useEffect(() => {
-    if (audit && !hasCapturedBaseline) {
-      intakeBaselineRef.current = {
-        decay: audit.decay_pct ?? 24,
-        spend: audit.ai_spend ?? 1.2,
-        fte: (audit.roi_pct && audit.roi_pct > 0) ? audit.roi_pct : 6,
-      };
-      setHasCapturedBaseline(true);
-    }
-  }, [audit, hasCapturedBaseline]);
+    if (live_sync !== "true") return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const { data } = await supabase.auth.getSession();
+        const token = data?.session?.access_token;
+        if (!token) return;
+        const res = await fetch("/api/admin/whoami", {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: "no-store",
+        });
+        if (!res.ok) return;
+        const body = await res.json();
+        if (!cancelled && body?.admin === true) setIsAdmin(true);
+      } catch {
+        /* not an admin view */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [live_sync]);
+
+  const isWorkshop = isAdmin && live_sync === "true";
 
   useEffect(() => {
     if (!resolvedId) return;
@@ -195,160 +164,73 @@ export default function UnifiedResultsPortal({ auditId }: UnifiedResultsPortalPr
     return Boolean((audit as any)?.is_released) || st === "LOCKED" || Boolean((audit as any)?.is_locked);
   }, [audit?.status, (audit as any)?.is_released, (audit as any)?.is_locked]);
 
-  // Decoupled Metrics: Workshop sliders do not overwrite diagnostic metrics until released/locked
-  const dbDecay = useMemo(() => {
-    if (isResultsReleased && live_sync === "true" && decay) {
-      const parsed = parseInt(decay, 10);
-      return isFiniteNumber(parsed) ? parsed : 24;
-    }
-    // While in diagnostic baseline (unreleased), preserve initial intake value
-    if (!isResultsReleased) {
-      return intakeBaselineRef.current.decay;
-    }
-    return audit?.decay_pct ?? intakeBaselineRef.current.decay;
-  }, [isResultsReleased, live_sync, decay, audit?.decay_pct, hasCapturedBaseline]);
+  const isPaidGateUnlocked = useMemo(() => audit?.status?.toUpperCase() === "PAID", [audit?.status]);
 
-  const spend = useMemo(() => {
-    if (isResultsReleased && live_sync === "true" && querySpend) {
-      const parsed = parseFloat(querySpend);
-      return isFiniteNumber(parsed) ? parsed : 1.2;
-    }
-    // While in diagnostic baseline (unreleased), preserve initial intake value
-    if (!isResultsReleased) {
-      return intakeBaselineRef.current.spend;
-    }
-    return audit?.ai_spend ?? intakeBaselineRef.current.spend;
-  }, [isResultsReleased, live_sync, querySpend, audit?.ai_spend, hasCapturedBaseline]);
+  // The readiness score is the saved pulse-check score. It is not adjustable from the address.
+  const readiness = useMemo<number | null>(() => {
+    const d = audit?.decay_pct;
+    if (!isFiniteNumber(d)) return null;
+    return Math.max(0, Math.min(100, Math.round(100 - d)));
+  }, [audit?.decay_pct]);
 
-  const fte = useMemo(() => {
-    if (isResultsReleased && live_sync === "true" && queryFte) {
-      const parsed = parseInt(queryFte, 10);
-      if (isFiniteNumber(parsed) && parsed > 0) return parsed;
-    }
-    // While in diagnostic baseline (unreleased), preserve initial intake value
-    if (!isResultsReleased) {
-      return intakeBaselineRef.current.fte;
-    }
-    return (audit?.roi_pct && audit.roi_pct > 0) ? audit.roi_pct : intakeBaselineRef.current.fte;
-  }, [isResultsReleased, live_sync, queryFte, audit?.roi_pct, hasCapturedBaseline]);
+  const focus = audit?.focus_areas ?? null;
 
-  const isPaidGateUnlocked = useMemo(() => audit?.status?.toUpperCase() === 'PAID', [audit?.status]);
-
-  const metrics = useMemo(() => {
-    const toSafeNumber = (val: unknown, fallback: number): number => {
-      if (isFiniteNumber(val)) return val;
-      if (typeof val === "string") {
-        const parsed = Number(val);
-        if (isFiniteNumber(parsed)) return parsed;
-      }
-      return fallback;
+  // Admin workshop view only: hypothetical figures from the values in the address (or the saved
+  // slider values). Clients never see these.
+  const workshop = useMemo(() => {
+    if (!isWorkshop) return null;
+    const num = (v: string | null | undefined) => {
+      if (v == null || v === "") return Number.NaN;
+      return Number(v);
     };
+    const decayQ = num(decay);
+    const spendQ = num(querySpend);
+    const fteQ = num(queryFte);
+    const taxQ = num(tax);
 
-    const safeSpend = Math.max(0, toSafeNumber(spend, 1.2));
-    const safeDecay = Math.max(0, toSafeNumber(dbDecay, 24));
-    const safeFteCount = Math.max(1, toSafeNumber(fte, 6));
+    const decayPct = isFiniteNumber(decayQ) ? decayQ : isFiniteNumber(audit?.decay_pct) ? (audit?.decay_pct as number) : null;
+    const spendM = isFiniteNumber(spendQ) && spendQ > 0 ? spendQ : isFiniteNumber(audit?.ai_spend) && (audit?.ai_spend as number) > 0 ? (audit?.ai_spend as number) : null;
+    const people = isFiniteNumber(fteQ) && fteQ > 0 ? Math.round(fteQ) : audit?.roi_pct && audit.roi_pct > 0 ? audit.roi_pct : null;
+    if (decayPct == null || spendM == null || people == null) return null;
 
-    const selectedSectorKey = (querySector ?? audit?.sector ?? "SERVICES")
-      .toUpperCase()
-      .trim()
-      .replace(/\s+/g, "_");
-
-    const auditSectorMult = toSafeNumber(audit?.sector_multiplier, 1.0);
-    const activeSectorMultiplier =
-      auditSectorMult > 0 && auditSectorMult !== 1.0
-        ? auditSectorMult
-        : SECTOR_MULTIPLIERS[selectedSectorKey] ||
-          SECTOR_MULTIPLIERS.DEFAULT ||
-          1.28;
+    const sectorKey = (querySector ?? audit?.sector ?? "SERVICES").toUpperCase().trim().replace(/\s+/g, "_");
+    const auditMult = isFiniteNumber(audit?.sector_multiplier) ? (audit?.sector_multiplier as number) : 1.0;
+    const multiplier =
+      auditMult > 0 && auditMult !== 1.0 ? auditMult : SECTOR_MULTIPLIERS[sectorKey] || SECTOR_MULTIPLIERS.DEFAULT;
 
     const fullyLoadedCost = 160000 * 1.3;
-    const baseLaborTaxPool = (safeDecay / 100) * 0.5 * (safeFteCount * fullyLoadedCost);
+    let laborPool = (decayPct / 100) * 0.5 * (people * fullyLoadedCost);
+    if (isFiniteNumber(taxQ)) laborPool = taxQ < 1000 ? taxQ * 1000000 : taxQ;
+    const exposure = Math.round(0.22 * (decayPct / 25) * (spendM * 1000000) * multiplier);
 
-    let totalLaborTaxPool = baseLaborTaxPool;
-    let totalExposure = Math.round(0.22 * (safeDecay / 25) * (safeSpend * 1000000) * activeSectorMultiplier);
-
-    if (isResultsReleased && live_sync === "true" && tax) {
-      const parsedTax = parseFloat(tax);
-      if (isFiniteNumber(parsedTax)) {
-        totalLaborTaxPool = parsedTax < 1000 ? parsedTax * 1000000 : parsedTax;
-        totalExposure = Math.round(0.22 * (safeDecay / 25) * (safeSpend * 1000000) * activeSectorMultiplier);
-      }
-    }
-
-    return {
-      fteCount: safeFteCount,
-      activeSectorMultiplier,
-      totalLaborTaxPool,
-      internalReworkTax: totalLaborTaxPool * 0.60,
-      operationalDragTax: totalLaborTaxPool * 0.40,
-      exposure: totalExposure,
-    };
-  }, [
-    dbDecay, 
-    spend, 
-    fte,
-    audit?.sector, 
-    audit?.sector_multiplier, 
-    querySector, 
-    isResultsReleased, 
-    live_sync, 
-    tax
-  ]);
+    return { decayPct, spendM, people, multiplier, laborPool, exposure, yearly: exposure + laborPool };
+  }, [isWorkshop, decay, querySpend, queryFte, tax, querySector, audit?.decay_pct, audit?.ai_spend, audit?.roi_pct, audit?.sector, audit?.sector_multiplier]);
 
   const accentColorClass = isResultsReleased ? "text-red-700" : "text-emerald-700";
   const borderAccentClass = isResultsReleased ? "border-red-700" : "border-slate-900";
+  const barColorClass = isResultsReleased ? "bg-red-700" : "bg-emerald-700";
 
-  const genericAnomalies: DisplayAnomaly[] = useMemo(() => {
-    return [
-      { 
-        id: `Data Safety Rules // Impact $${(metrics.totalLaborTaxPool * 0.35).toLocaleString(undefined, { maximumFractionDigits: 0 })}`, 
-        description: "Baseline evaluation complete. Outside vendor data rules and safety verification controls are held under evaluation protocol.", 
-        severity: "High Priority", 
-        directive: "Compile your SteerCo Funding Dossier and book an executive briefing to reveal full remediation steps." 
-      },
-      { 
-        id: `Vendor Change Response // Impact $${(metrics.totalLaborTaxPool * 0.28).toLocaleString(undefined, { maximumFractionDigits: 0 })}`, 
-        description: "Baseline evaluation complete. System response mechanisms for outside vendor API changes are held under evaluation protocol.", 
-        severity: "High Priority", 
-        directive: "Compile your SteerCo Funding Dossier and book an executive briefing to reveal full remediation steps." 
-      },
-      { 
-        id: `Staff Memory Dependency // Impact $${(metrics.totalLaborTaxPool * 0.22).toLocaleString(undefined, { maximumFractionDigits: 0 })}`, 
-        description: "Baseline evaluation complete. Daily operational reliance on employee memory for broken system hand-offs is held under evaluation protocol.", 
-        severity: "Medium Priority", 
-        directive: "Compile your SteerCo Funding Dossier and book an executive briefing to reveal full remediation steps." 
-      },
-      { 
-        id: `Emergency Playbooks // Impact $${(metrics.totalLaborTaxPool * 0.15).toLocaleString(undefined, { maximumFractionDigits: 0 })}`, 
-        description: "Baseline evaluation complete. Automated fallback guides and team playbooks for workflow failures are held under evaluation protocol.", 
-        severity: "Medium Priority", 
-        directive: "Compile your SteerCo Funding Dossier and book an executive briefing to reveal full remediation steps." 
-      }
-    ];
-  }, [metrics.totalLaborTaxPool]);
-
-  const activeAnomaliesList = useMemo<DisplayAnomaly[]>(() => {
+  // Cards below the hero. Paid audits with real findings show those; everyone else sees the
+  // areas where their own pulse-check answers pointed to a gap.
+  const paidFindings = useMemo<DisplayAnomaly[]>(() => {
     const rawAnomalies = audit?.anomalies && audit.anomalies.length > 0 ? audit.anomalies : audit?.fractures;
-    
-    if (isPaidGateUnlocked && rawAnomalies && rawAnomalies.length > 0) {
-      return rawAnomalies.map((anom) => {
-        const key = anom.node_id ?? anom.dimension_node_id ?? anom.id;
-        const mappedDimension = key ? DIMENSION_TITLES[key] : undefined;
-        let displaySeverity = "Action Required";
-        const rawSev = anom.severity?.toUpperCase();
-        if (rawSev === "CRITICAL" || rawSev === "HIGH" || rawSev === "HIGH PRIORITY") displaySeverity = "High Priority";
-        else if (rawSev === "MEDIUM" || rawSev === "MEDIUM PRIORITY") displaySeverity = "Medium Priority";
+    if (!isPaidGateUnlocked || !rawAnomalies || rawAnomalies.length === 0) return [];
+    return rawAnomalies.map((anom) => {
+      const key = anom.node_id ?? anom.dimension_node_id ?? anom.id;
+      const mappedDimension = key ? DIMENSION_TITLES[key] : undefined;
+      let displaySeverity = "Action Required";
+      const rawSev = anom.severity?.toUpperCase();
+      if (rawSev === "CRITICAL" || rawSev === "HIGH" || rawSev === "HIGH PRIORITY") displaySeverity = "High Priority";
+      else if (rawSev === "MEDIUM" || rawSev === "MEDIUM PRIORITY") displaySeverity = "Medium Priority";
 
-        return {
-          id: mappedDimension?.label ? `${mappedDimension.label} // Impact Area` : (anom.title || anom.anomaly_id || "Identified Risk Area"),
-          description: anom.description || mappedDimension?.description || anom.impact_narrative || "No description provided.",
-          severity: displaySeverity,
-          directive: anom.remediation_directive || anom.directive || "Remediation specification held in active ledger."
-        };
-      });
-    }
-    return genericAnomalies;
-  }, [isPaidGateUnlocked, audit?.anomalies, audit?.fractures, genericAnomalies]);
+      return {
+        id: mappedDimension?.label ? `${mappedDimension.label} // Impact Area` : (anom.title || anom.anomaly_id || "Identified Risk Area"),
+        description: anom.description || mappedDimension?.description || anom.impact_narrative || "No description provided.",
+        severity: displaySeverity,
+        directive: anom.remediation_directive || anom.directive || "Remediation specification held in active ledger.",
+      };
+    });
+  }, [isPaidGateUnlocked, audit?.anomalies, audit?.fractures]);
 
   if (loading || !audit) {
     return (
@@ -359,14 +241,10 @@ export default function UnifiedResultsPortal({ auditId }: UnifiedResultsPortalPr
     );
   }
 
-  const calculatedExposureSum = metrics.exposure + metrics.totalLaborTaxPool;
-  const safeExposureSum = calculatedExposureSum > 0 ? calculatedExposureSum : 462528;
-
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800 font-sans selection:bg-red-100 selection:text-red-900 overflow-x-hidden text-left antialiased">
       <div className="h-1 bg-slate-950 w-full" />
 
-      {/* HEADER: Clean layout, no grey boxes or SteerCo buttons */}
       <nav className="h-20 bg-white border-b border-slate-200 px-6 md:px-12 flex items-center justify-between shadow-sm">
         <div>
           <div className="text-slate-950 text-xl font-extrabold tracking-tight">
@@ -380,18 +258,62 @@ export default function UnifiedResultsPortal({ auditId }: UnifiedResultsPortalPr
         </div>
       </nav>
 
-      {/* MAIN BODY */}
       <main className="max-w-7xl mx-auto pt-8 md:pt-12 px-6 md:px-12 pb-24 space-y-10">
+        {/* ADMIN WORKSHOP VIEW: hypothetical figures, signed-in admin only */}
+        {isWorkshop && (
+          <div className="border-2 border-dashed border-amber-600 bg-amber-50 p-6 space-y-4">
+            <span className="text-amber-800 font-mono text-xs font-bold uppercase tracking-wider block">
+              // WORKSHOP VIEW // ADMIN ONLY // HYPOTHETICAL FIGURES, NOT SHOWN TO CLIENTS
+            </span>
+            {workshop ? (
+              <>
+                <p className="text-xs text-slate-700 font-sans leading-relaxed max-w-4xl">
+                  Assumptions used: ${workshop.spendM}M annual software spend, {workshop.people} people, readiness
+                  score {Math.round(100 - workshop.decayPct)}%, sector multiplier {workshop.multiplier}. These come from
+                  the values in the link or the saved slider values. They were not provided by the client.
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                  <div>
+                    <span className="text-xs text-slate-600 font-medium block">Process waste and rework (hypothetical, per year)</span>
+                    <span className="font-mono font-bold text-slate-950 text-lg">
+                      ${workshop.laborPool.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-xs text-slate-600 font-medium block">Risk exposure (hypothetical, per year)</span>
+                    <span className="font-mono font-bold text-slate-950 text-lg">
+                      ${workshop.exposure.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-xs text-slate-600 font-medium block">
+                      Running figure at ${Math.round(workshop.yearly).toLocaleString()} per year (hypothetical)
+                    </span>
+                    <HypotheticalTicker
+                      startedAt={audit.compiled_at || audit.created_at || undefined}
+                      yearlyRate={workshop.yearly}
+                    />
+                  </div>
+                </div>
+              </>
+            ) : (
+              <p className="text-xs text-slate-700 font-sans">
+                Not enough values in the link or on the audit to show hypothetical figures.
+              </p>
+            )}
+          </div>
+        )}
+
         <div className="border-l-2 border-slate-300 pl-4 py-1 space-y-1">
           <span className="text-slate-500 font-mono text-xs font-bold block">// METHODOLOGY & CALCULATION INPUTS</span>
           <p className="text-slate-700 font-sans text-xs leading-relaxed max-w-4xl">
-            {isResultsReleased
-              ? `These operational metrics are actively calibrated to your team's real-world footprint of $${spend}M in annual software allocations across ${metrics.fteCount} FTE resources.`
-              : `This diagnostic uses standard industry baselines calibrated to your captured AI Readiness Score of ${100 - dbDecay}%. Specific workforce calibration parameters assume default inputs of $${spend}M annual software allocations across ${metrics.fteCount} FTE resources.`}
+            This directional score is calculated from your answers to the ten pulse-check questions. It shows where
+            your answers point first. It does not include dollar estimates; those are produced only in the later
+            stages, from inputs gathered there.
           </p>
         </div>
 
-        {/* HERO EXECUTIVE CARD: Flips to Executive Summary once calibrated & locked */}
+        {/* HERO: readiness score */}
         <div className={`bg-white text-slate-950 p-8 md:p-12 border-l-8 md:border-l-[12px] grid grid-cols-1 md:grid-cols-12 gap-8 items-center border-y border-r border-slate-200 shadow-sm ${borderAccentClass}`}>
           <div className="md:col-span-7 flex flex-col justify-between space-y-6">
             <div>
@@ -405,187 +327,188 @@ export default function UnifiedResultsPortal({ auditId }: UnifiedResultsPortalPr
                 Prepared for: {audit?.org_name || "Evaluation Client System"}
               </p>
             </div>
-            
+
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-6 border-t border-slate-100 text-left">
               <div className="flex flex-col justify-between">
                 <span className="text-xs text-slate-500 font-medium">AI Readiness Score</span>
                 <p className="text-sm font-bold mt-1 text-slate-950">
-                  Readiness: <span className={`${accentColorClass} text-base`}>{100 - dbDecay}%</span>
+                  Readiness:{" "}
+                  <span className={`${accentColorClass} text-base`}>{readiness === null ? "Not available" : `${readiness}%`}</span>
                 </p>
               </div>
 
               <div className="flex flex-col justify-between">
-                <span className="text-xs text-slate-500 font-medium">Process Waste & Rework</span>
+                <span className="text-xs text-slate-500 font-medium">Areas where your answers show a gap</span>
                 <p className="text-sm font-bold mt-1 text-slate-950">
-                  Liability: <span className="font-mono text-slate-950">${metrics.totalLaborTaxPool.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
+                  {focus ? (
+                    <>
+                      <span className="font-mono">{focus.gap_count}</span> of <span className="font-mono">{focus.answered}</span>
+                    </>
+                  ) : (
+                    "Not available"
+                  )}
                 </p>
               </div>
 
               <div className="flex flex-col justify-between">
-                <span className="text-xs text-slate-500 font-medium">Total Risk Exposure</span>
-                <p className="text-sm font-bold mt-1 text-slate-950">
-                  Total Risk: <span className="font-mono text-slate-950">${safeExposureSum.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
-                </p>
+                <span className="text-xs text-slate-500 font-medium">Basis</span>
+                <p className="text-sm font-bold mt-1 text-slate-950">10-question pulse check</p>
               </div>
             </div>
           </div>
-          
+
           <div className="hidden md:block md:col-span-1 justify-self-center h-full w-[1px] bg-slate-200" />
-          
+
           <div className="md:col-span-4 flex flex-col justify-center items-start md:items-end text-left md:text-right pt-4 md:pt-0 min-w-[240px] shrink-0">
-            <span className="text-xs font-mono font-bold text-slate-500 block uppercase tracking-wider">Estimated Ongoing Capital Loss</span>
-            <RealTimeLossTicker 
-              diagnosticCompletedAt={audit?.compiled_at || audit?.created_at || (audit as any)?.updated_at || undefined} 
-              exposure={safeExposureSum} 
-              anomalies={activeAnomaliesList}
-              isArchived={audit?.status?.toUpperCase() === 'ARCHIVED'}
-            />
+            <span className="text-xs font-mono font-bold text-slate-500 block uppercase tracking-wider">AI Readiness Score</span>
+            <div className={`font-mono font-black text-5xl md:text-6xl mt-2 leading-none ${accentColorClass}`}>
+              {readiness === null ? "--" : `${readiness}%`}
+            </div>
+            <div className="w-full h-2 bg-slate-200 mt-4" aria-hidden="true">
+              <div className={`h-2 ${barColorClass}`} style={{ width: `${readiness ?? 0}%` }} />
+            </div>
             <span className="text-xs text-slate-500 block font-mono mt-2">
-              {audit?.status?.toUpperCase() === 'ARCHIVED' ? "Assessment archived" : "Accumulated financial loss since assessment completed"}
+              Directional score from your pulse check answers
             </span>
           </div>
         </div>
 
-        {/* METRICS SPLIT CARDS */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-white border border-slate-200 p-8 md:p-12 flex flex-col items-center justify-center text-center space-y-2 rounded-sm shadow-sm">
-            <div className="text-4xl md:text-5xl font-black text-slate-950 font-mono tracking-tight">${metrics.internalReworkTax.toLocaleString(undefined, { maximumFractionDigits: 0 })}</div>
-            <span className="text-xs font-bold text-slate-500 tracking-wider uppercase block">Wasted Engineering & Fix Hours</span>
-          </div>
-          <div className="bg-white border border-slate-200 p-8 md:p-12 flex flex-col items-center justify-center text-center space-y-2 shadow-sm rounded-sm">
-            <div className={`text-4xl md:text-5xl font-black font-mono tracking-tight ${accentColorClass}`}>${metrics.operationalDragTax.toLocaleString(undefined, { maximumFractionDigits: 0 })}</div>
-            <span className="text-xs font-bold text-slate-500 tracking-wider uppercase block">Testing & Validation Fatigue</span>
-          </div>
-        </div>
-
-        {/* ANOMALIES MATRIX */}
+        {/* FINDINGS */}
         <div className="pt-4 text-left">
-          <div className="border-b border-slate-200 pb-4 mb-6">
-            <span className="text-xs font-mono font-bold text-slate-500 block uppercase tracking-wider">// HIGH-RISK OPERATIONAL AREAS</span>
-            <h3 className="text-2xl font-black tracking-tight mt-1 text-slate-950 uppercase">Key Findings & Integration Risks</h3>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {activeAnomaliesList.map((frac, index) => (
-              <div 
-                key={frac.id || index} 
-                className={`border p-6 rounded-sm flex flex-col justify-between relative min-h-[260px] shadow-sm transition-all ${
-                  isPaidGateUnlocked ? 'border-red-300 bg-red-50/50' : 'border-slate-200 bg-white'
-                }`}
-              >
-                <div className="flex justify-between items-center border-b border-slate-100 pb-3 font-mono">
-                  <span className="text-xs text-slate-500 font-bold uppercase">Finding #{index + 1}</span>
-                  <span className={`text-xs px-2.5 py-0.5 font-bold uppercase flex items-center gap-1.5 border rounded-sm ${
-                    isPaidGateUnlocked ? 'bg-red-100 text-red-700 border-red-200' : 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                  }`}>
-                    {isPaidGateUnlocked ? <Unlock size={12} /> : <Lock size={12} />} 
-                    {isPaidGateUnlocked ? frac.severity : "Gate Cleared"}
-                  </span>
-                </div>
-                <div className="my-4 space-y-2">
-                  <h4 className="text-base font-bold text-slate-950">{String(frac.id || 'Identified Risk Area')}</h4>
-                  <p className="text-xs text-slate-600 leading-relaxed font-normal">{frac.description}</p>
-                </div>
-                <div className="border-t border-slate-100 pt-3">
-                  <div className="text-xs text-slate-500 font-bold uppercase mb-1">Recommended Action:</div>
-                  <div className="text-xs text-slate-800 font-medium">{frac.directive}</div>
-                </div>
+          {paidFindings.length > 0 ? (
+            <>
+              <div className="border-b border-slate-200 pb-4 mb-6">
+                <span className="text-xs font-mono font-bold text-slate-500 block uppercase tracking-wider">// HIGH-RISK OPERATIONAL AREAS</span>
+                <h3 className="text-2xl font-black tracking-tight mt-1 text-slate-950 uppercase">Key Findings & Integration Risks</h3>
               </div>
-            ))}
-          </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {paidFindings.map((frac, index) => (
+                  <div
+                    key={frac.id || index}
+                    className="border border-red-300 bg-red-50/50 p-6 rounded-sm flex flex-col justify-between relative min-h-[260px] shadow-sm"
+                  >
+                    <div className="flex justify-between items-center border-b border-slate-100 pb-3 font-mono">
+                      <span className="text-xs text-slate-500 font-bold uppercase">Finding #{index + 1}</span>
+                      <span className="text-xs px-2.5 py-0.5 font-bold uppercase flex items-center gap-1.5 border rounded-sm bg-red-100 text-red-700 border-red-200">
+                        <Unlock size={12} /> {frac.severity}
+                      </span>
+                    </div>
+                    <div className="my-4 space-y-2">
+                      <h4 className="text-base font-bold text-slate-950">{String(frac.id || "Identified Risk Area")}</h4>
+                      <p className="text-xs text-slate-600 leading-relaxed font-normal">{frac.description}</p>
+                    </div>
+                    <div className="border-t border-slate-100 pt-3">
+                      <div className="text-xs text-slate-500 font-bold uppercase mb-1">Recommended Action:</div>
+                      <div className="text-xs text-slate-800 font-medium">{frac.directive}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="border-b border-slate-200 pb-4 mb-6">
+                <span className="text-xs font-mono font-bold text-slate-500 block uppercase tracking-wider">// WHERE YOUR ANSWERS POINT FIRST</span>
+                <h3 className="text-2xl font-black tracking-tight mt-1 text-slate-950 uppercase">Weakest Areas From Your Answers</h3>
+              </div>
+
+              {focus && focus.items.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {focus.items.map((item, index) => {
+                    const dim = DIMENSION_TITLES[item.node_id];
+                    return (
+                      <div
+                        key={item.node_id}
+                        className="border border-slate-200 bg-white p-6 rounded-sm flex flex-col justify-between relative min-h-[240px] shadow-sm"
+                      >
+                        <div className="flex justify-between items-center border-b border-slate-100 pb-3 font-mono">
+                          <span className="text-xs text-slate-500 font-bold uppercase">Area #{index + 1}</span>
+                        </div>
+                        <div className="my-4 space-y-2">
+                          <h4 className="text-base font-bold text-slate-950">{dim?.label || "Operational area"}</h4>
+                          <p className="text-xs text-slate-600 leading-relaxed font-normal">{dim?.description}</p>
+                          <p className="text-xs text-slate-800 leading-relaxed font-normal">
+                            <span className="font-bold">Your answer:</span> {item.answer}
+                          </p>
+                        </div>
+                        <div className="border-t border-slate-100 pt-3">
+                          <div className="text-xs text-slate-500 font-bold uppercase mb-1">Next step:</div>
+                          <div className="text-xs text-slate-800 font-medium">
+                            This area is examined with more people in the next stage.
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="border border-slate-200 bg-white p-6 rounded-sm shadow-sm text-sm text-slate-700">
+                  {focus
+                    ? "None of your answers described missing or informal controls in the ten areas reviewed. The next stages test this with more people."
+                    : "Your area-by-area summary is not available for this report."}
+                </div>
+              )}
+            </>
+          )}
         </div>
 
-        {/* ENGAGEMENT ROADMAP & FORENSIC MILESTONES */}
+        {/* ENGAGEMENT ROADMAP */}
         <div className="mt-12 border border-slate-200 bg-white p-8 rounded-sm shadow-sm font-sans">
           <div className="border-b border-slate-200 pb-4 mb-6">
             <span className="text-red-700 font-mono text-xs font-bold tracking-widest uppercase block mb-1">
-              // ENGAGEMENT ROADMAP & FORENSIC MILESTONES
+              // HOW THE DIAGNOSTIC PROCEEDS
             </span>
-            <h3 className="text-2xl font-black uppercase text-slate-950">
-              HOW YOUR DIAGNOSTIC VERDICT IS PROCESSED
-            </h3>
+            <h3 className="text-2xl font-black uppercase text-slate-950">THE THREE STAGES</h3>
           </div>
 
           <p className="text-sm text-slate-700 leading-relaxed mb-8">
-            Next, we convert your directional score into a comprehensive enterprise baseline by gathering input from key roles and preparing your final, board-ready <strong>Statement of Work (SOW)</strong>.
+            Your pulse check is the first of three stages. Each later stage adds more people and more questions, so the
+            directional score on this page can be tested against how your teams actually work.
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 font-mono text-xs mb-8">
-            <div className="border border-slate-200 bg-slate-50 p-5 rounded-sm flex flex-col justify-between space-y-3 relative">
+            <div className="border border-slate-200 bg-slate-50 p-5 rounded-sm flex flex-col justify-between space-y-3">
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-emerald-700 font-bold block">// STAGE 01 // COMPLETE</span>
                   <span className="bg-emerald-100 text-emerald-800 text-[9px] font-bold px-2 py-0.5 rounded-xs">CURRENT</span>
                 </div>
-                <h4 className="font-bold text-slate-950 uppercase text-sm font-sans">
-                  Initial Pulse Check (Directional Diagnostic Baseline)
-                </h4>
+                <h4 className="font-bold text-slate-950 uppercase text-sm font-sans">Pulse Check</h4>
                 <p className="text-slate-600 font-sans mt-2 text-xs leading-normal">
-                  Converts your start state into directional baselining (e.g., <strong>$118K waste</strong>, <strong>81% readiness</strong>) and identifies the top operational flags that must be validated next.
+                  Ten questions about how your organization handles outside data, vendor changes, alerts and failures.
+                  It gives a directional readiness score and shows where your answers point first.
                 </p>
               </div>
               <div className="pt-3 border-t border-slate-200 text-[10px] text-slate-500 uppercase font-mono">
-                OUTPUT: DIRECTIONAL DIAGNOSTIC BASELINE (PRELIMINARY LEDGER)
+                OUTPUT: DIRECTIONAL READINESS SCORE
               </div>
             </div>
 
             <div className="border border-slate-200 bg-slate-50 p-5 rounded-sm flex flex-col justify-between space-y-3">
               <div>
                 <span className="text-red-700 font-bold block mb-2">// STAGE 02 // NEXT STEP</span>
-                <h4 className="font-bold text-slate-950 uppercase text-sm font-sans">
-                  Triangulation (3-Track Survey → Workforce Scale Lock-In)
-                </h4>
+                <h4 className="font-bold text-slate-950 uppercase text-sm font-sans">Triangulation</h4>
                 <p className="text-slate-600 font-sans mt-2 text-xs leading-normal">
-                  Conducts a 3-person survey across <strong>Executive</strong>, <strong>Managerial</strong>, and <strong>Technical</strong> tracks to lock workforce scale and software run-rates (e.g., <strong>$3.2M spend</strong> / <strong>35 FTEs</strong>).
-                </p>
-                <p className="text-slate-600 font-sans mt-2 text-[11px] leading-normal">
-                  <strong>Why numbers evolve:</strong> Stage 02 turns baseline assumptions into calibrated run-rate reality.
+                  Three stakeholders (Executive, Managerial and Technical) each answer questions, 30 in total, so the
+                  pulse check answers can be compared across roles.
                 </p>
               </div>
               <div className="pt-3 border-t border-slate-200 text-[10px] text-slate-500 uppercase font-mono">
-                OUTPUT: TRIANGULATED RUN-RATE METRICS LEDGER
+                OUTPUT: THREE-ROLE COMPARISON
               </div>
             </div>
 
             <div className="border border-slate-200 bg-slate-50 p-5 rounded-sm flex flex-col justify-between space-y-3">
               <div>
-                <span className="text-slate-500 font-bold block mb-2">// STAGE 03 // FINAL VERDICT</span>
-                <h4 className="font-bold text-slate-950 uppercase text-sm font-sans">
-                  QuadNode Forensic Cockpit (4-Persona Quad-Calibrated Analysis)
-                </h4>
+                <span className="text-slate-500 font-bold block mb-2">// STAGE 03 // FINAL STAGE</span>
+                <h4 className="font-bold text-slate-950 uppercase text-sm font-sans">Quad Node</h4>
                 <p className="text-slate-600 font-sans mt-2 text-xs leading-normal">
-                  Expands into the 4-persona matrix by adding the <strong>System User</strong> track alongside Executive, Tech Mgmt, and Ops Mgmt—then produces the Final Diagnostic Verdict.
-                </p>
-                <p className="text-slate-600 font-sans mt-2 text-[11px] leading-normal">
-                  <strong>Includes:</strong> peer variance benchmarking, true burn rate, cross-persona disconnects, and governance thresholds (circuit-breakers) that unlock the Final Active SOW.
+                  Four tracks (Executive, Technical Management, Operations Management and Frontline) answer 90
+                  questions, each asked once, to produce the final diagnostic findings.
                 </p>
               </div>
               <div className="pt-3 border-t border-slate-200 text-[10px] text-slate-500 uppercase font-mono">
-                OUTPUT: FINAL ACTIVE SOW + VERIFICATION CERTIFICATE
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-slate-50 border border-slate-200 p-5 rounded-sm mb-8">
-            <span className="text-red-700 font-mono text-xs font-bold uppercase tracking-wider block mb-3">
-              // FINAL QUADNODE DELIVERABLES INCLUDED UPON COMPLETION:
-            </span>
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 font-mono text-[11px] text-slate-700">
-              <div className="bg-white p-3 border border-slate-200">
-                <strong className="text-slate-950 block mb-1">1. Sector Variance Index</strong>
-                Re-indexes AI readiness vs. peer sector benchmarks (e.g., <em>Score 56</em> vs. <em>Benchmark 76</em>).
-              </div>
-              <div className="bg-white p-3 border border-slate-200">
-                <strong className="text-slate-950 block mb-1">2. True Financial Burn Rate</strong>
-                Quantifies annual capacity waste, weekly burn rate, and a recovery ROI multiplier.
-              </div>
-              <div className="bg-white p-3 border border-slate-200">
-                <strong className="text-slate-950 block mb-1">3. Cross-Persona Alignment Matrix</strong>
-                Pins down exact disconnects across Executive, Tech Mgmt, Ops Mgmt, and System User layers.
-              </div>
-              <div className="bg-white p-3 border border-slate-200">
-                <strong className="text-slate-950 block mb-1">4. Governance & Compliance Supplement</strong>
-                Generates circuit-breaker thresholds: DLP exposure ceilings, API schema mutation gates, and max drift tolerance.
+                OUTPUT: FINAL DIAGNOSTIC FINDINGS
               </div>
             </div>
           </div>
@@ -593,17 +516,12 @@ export default function UnifiedResultsPortal({ auditId }: UnifiedResultsPortalPr
           <div className="bg-slate-950 text-white p-6 rounded-sm flex flex-col md:flex-row items-center justify-between gap-6 border-l-4 border-red-700">
             <div className="space-y-1">
               <span className="text-red-500 font-mono text-[10px] font-bold uppercase tracking-wider block">
-                // STAGE 01 COMPLETE — ADMIN PROCEEDS TO TRIANGULATION
+                // STAGE 01 COMPLETE
               </span>
-              <h4 className="font-bold text-lg uppercase tracking-tight text-white">
-                NEXT: THREE-TRACK TRIANGULATION (ADMIN-TRIGGERED)
-              </h4>
+              <h4 className="font-bold text-lg uppercase tracking-tight text-white">NEXT: TRIANGULATION</h4>
               <p className="text-slate-400 text-xs font-sans">
-                Your report is queued for Stage 02 calibration. After admin approval, QuadNode will expand into the 4-persona cockpit and unlock the Final Active SOW.
+                The next stage is arranged with BMR. Nothing further is needed from you on this page.
               </p>
-            </div>
-            <div className="text-xs text-slate-300 font-mono text-left md:text-right shrink-0">
-              No action required by the user.
             </div>
           </div>
         </div>
