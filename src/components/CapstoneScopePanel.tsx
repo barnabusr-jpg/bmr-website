@@ -136,9 +136,12 @@ export default function CapstoneScopePanel({ auditId, adminFetch }: { auditId: s
         <span className="text-[10px] font-mono tracking-wider text-slate-500 font-bold uppercase block">// CAPSTONE_SCOPE_AND_INPUTS (ADMIN ONLY)</span>
         <h3 className="text-xl font-bold tracking-tight text-slate-900 mt-0.5">TIME SPENT ON REWORK AND RE-CHECKING AI OUTPUT</h3>
         <p className="text-xs text-slate-500 mt-1">
-          Entered here by BMR, labeled &quot;provided by BMR&quot;. Salary is optional, used once for the calculation, and not stored.
+          Each line is labeled with who provided it: the client (Operations Manager form) or BMR. Changing a client&apos;s people or hours relabels that line as BMR. Salary is optional, used once for the calculation, and not stored.
           {" "}{loadMsg}{saved?.frozen ? " This version is released and frozen." : ""}
         </p>
+        {saved?.scopeSource && (
+          <p className="text-[11px] font-mono text-slate-700 mt-1" data-testid="scope-source">Scope source: {saved.scopeSource}</p>
+        )}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -193,7 +196,7 @@ export default function CapstoneScopePanel({ auditId, adminFetch }: { auditId: s
           <table className="w-full text-xs">
             <thead>
               <tr className="text-left text-[10px] font-mono uppercase text-slate-500">
-                <th className="py-1">Activity</th><th>People</th><th>Hours per year (low / likely / high)</th><th>Cost per year (low / likely / high)</th>
+                <th className="py-1">Activity</th><th>People</th><th>Hours per year (low / likely / high)</th><th>Cost per year (low / likely / high)</th><th>Source</th>
               </tr>
             </thead>
             <tbody>
@@ -206,6 +209,7 @@ export default function CapstoneScopePanel({ auditId, adminFetch }: { auditId: s
                     {a.costPerYear ? `${money(a.costPerYear.low)} / ${money(a.costPerYear.likely)} / ${money(a.costPerYear.high)}` : a.status === "PROVIDED" ? "No salary given" : "Not provided"}
                     {a.costNote && <div className="text-[10px] text-slate-500">Cost {a.costNote}</div>}
                   </td>
+                  <td className="text-[11px]">{a.source || (a.status === "PROVIDED" ? "provided by BMR" : "")}</td>
                 </tr>
               ))}
             </tbody>
