@@ -48,11 +48,12 @@ function cleanUpdates(input: any): Record<string, unknown> | null {
         if (typeof value !== 'string' || !ALLOWED_STATUS.includes(value)) return null;
         out[key] = value;
         break;
-      case 'ai_spend':
-        if (typeof value !== 'number' || !Number.isFinite(value) || value < 0.1 || value > 25) return null;
-        out[key] = value;
-        break;
       case 'roi_pct':
+        // Team size for the client illustration. null clears it (unlock).
+        if (value === null) {
+          out[key] = null;
+          break;
+        }
         if (typeof value !== 'number' || !Number.isInteger(value) || value < 1 || value > 250) return null;
         out[key] = value;
         break;
