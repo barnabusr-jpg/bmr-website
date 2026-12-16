@@ -12,20 +12,6 @@ import { AdminDownloadSampleDossierButton } from "@/components/AdminDownloadSamp
 import { buildTriangulationSow } from "@/lib/triangulationSow";
 import CapstoneScopePanel from "@/components/CapstoneScopePanel";
 
-const SECTOR_MULTIPLIERS: Record<string, number> = {
-  FINANCE: 1.35,
-  FINANCIAL_SERVICES: 1.35,
-  COMPLIANCE: 1.35,
-  HEALTHCARE: 1.40,
-  LIABILITY: 1.40,
-  INDUSTRIAL: 1.15,
-  MANUFACTURING: 1.15,
-  OPERATIONS: 1.15,
-  SERVICES: 1.20,
-  LABOR: 1.20,
-  DEFAULT: 1.28
-};
-
 const BMR_IP_SUITE = {
   directives: [
     { id: "DIR_01", label: "PIPELINE HARDENING & SCHEMA DRIFT INSULATION", price: "PHASE 01", description: "Establishes standardized ingestion contracts to isolate vendor schema drift and prevent model hallucinations.", color: "text-red-600" },
@@ -52,6 +38,7 @@ export default function AdminDashboard() {
   const [nodeDetails, setNodeDetails] = useState<any[]>([]);
   
   const [isUpdating, setIsUpdating] = useState(false);
+  const [teamSizeDraft, setTeamSizeDraft] = useState<Record<string, string>>({});
   const [selectedAudit, setSelectedAudit] = useState<any>(null);
   const [emails, setEmails] = useState({ exec: "", mgr: "", tech: "" });
 
@@ -100,21 +87,7 @@ export default function AdminDashboard() {
       .range(startRange, endRange);
 
     if (!error && audits) {
-      setData(prev => {
-        return audits.map(newAudit => {
-          const spendTimerKey = `${newAudit.id}-ai_spend`;
-          const fteTimerKey = `${newAudit.id}-roi_pct`;
-          const isUserActivelySliding = debounceTimersRef.current[spendTimerKey] || debounceTimersRef.current[fteTimerKey];
-          
-          if (isUserActivelySliding) {
-            const currentMatch = prev.find(p => p.id === newAudit.id);
-            if (currentMatch) {
-              return { ...newAudit, ai_spend: currentMatch.ai_spend, roi_pct: currentMatch.roi_pct };
-            }
-          }
-          return newAudit;
-        });
-      });
+      setData(audits);
       setTotalCount(count || 0);
     }
   }, [statusFilter, searchTerm, currentPage, isUpdating]);
@@ -370,37 +343,35 @@ export default function AdminDashboard() {
     }
   };
 
-  const handleLiveSliderChange = async (auditId: string, field: "ai_spend" | "roi_pct", value: number) => {
-    setData(prev => prev.map(item => item.id === auditId ? { ...item, [field]: value } : item));
-
-    const targetTimerKey = `${auditId}-${field}`;
-    if (debounceTimersRef.current[targetTimerKey]) {
-      clearTimeout(debounceTimersRef.current[targetTimerKey]);
+  // Team size for the illustration on the client results page.
+  // Locking saves the number (roi_pct); the client page picks it up on its next refresh.
+  // Unlocking clears it (null) and the client page goes back to the per-worker line.
+  const handleTeamSizeLock = async (auditId: string, value: number | null) => {
+    if (value !== null && (!Number.isInteger(value) || value < 1 || value > 250)) {
+      alert("Enter a whole number of people from 1 to 250.");
+      return;
     }
-
-    debounceTimersRef.current[targetTimerKey] = setTimeout(async () => {
-      try {
-        const res = await adminFetch("/api/admin/update-audit", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            auditId,
-            updates: { [field]: value },
-          }),
-        });
-
-        if (!res.ok) {
-          const errData = await res.json().catch(() => ({}));
-          throw new Error(errData.error || `Slider update failed (${res.status})`);
-        }
-
-        delete debounceTimersRef.current[targetTimerKey];
-        await fetchLedger();
-      } catch (err) {
-        console.error("Live slider sync error:", err);
-        delete debounceTimersRef.current[targetTimerKey];
+    setIsUpdating(true);
+    try {
+      const res = await adminFetch("/api/admin/update-audit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ auditId, updates: { roi_pct: value } }),
+      });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || `Update failed (${res.status})`);
       }
-    }, 120);
+      setData(prev => prev.map(item => item.id === auditId ? { ...item, roi_pct: value } : item));
+      if (value === null) {
+        setTeamSizeDraft(prev => { const next = { ...prev }; delete next[auditId]; return next; });
+      }
+    } catch (err: any) {
+      console.error("Team size lock error:", err);
+      alert(err.message || "Could not save the team size.");
+    } finally {
+      setIsUpdating(false);
+    }
   };
 
   const handleOpenPrintDossier = async (e: React.MouseEvent, auditId: string) => {
@@ -664,17 +635,12 @@ export default function AdminDashboard() {
                   const dbDecay = audit.decay_pct || 24;
                   const sfi = audit.sfi_score ?? dbDecay;
                   const realFractures = audit.fractures || [];
-                  const spend = parseFloat(audit.ai_spend) || 1.2;
-                  const fte = audit.roi_pct ? audit.roi_pct : Math.round((spend * 1000000) / 200000) || 6;
-                  
-                  const laborMultiplier = 0.5;
-                  const laborTax = (dbDecay / 100) * laborMultiplier * (fte * 160000 * 1.3);
-                  
-                  const rawSectorKey = String(audit.sector || 'SERVICES').toUpperCase().trim().replace(/\s+/g, '_');
-                  const sectorInflationMultiplier = SECTOR_MULTIPLIERS[rawSectorKey] || SECTOR_MULTIPLIERS.DEFAULT;
-
-                  const exposure = (0.22 * (dbDecay / 25) * (spend * 1000000)) * sectorInflationMultiplier;
-                  const totalLeakage = laborTax + exposure;
+                  const lockedTeamSize: number | null = typeof audit.roi_pct === "number" && audit.roi_pct > 0 ? audit.roi_pct : null;
+                  const teamSizeText = teamSizeDraft[audit.id] ?? (lockedTeamSize !== null ? String(lockedTeamSize) : "");
+                  const teamSizeNum = /^\d+$/.test(teamSizeText.trim()) ? parseInt(teamSizeText.trim(), 10) : NaN;
+                  const teamSizeValid = Number.isInteger(teamSizeNum) && teamSizeNum >= 1 && teamSizeNum <= 250;
+                  const previewHours = teamSizeValid ? Math.round((teamSizeNum * 6.4 * 52) / 10) * 10 : null;
+                  const previewJobs = teamSizeValid ? Math.round(((teamSizeNum * 6.4 * 52) / 2080) * 10) / 10 : null;
 
                   let playbookHeadline = "Standard Pre-Automation Baseline";
                   let playbookNarrative = "Operational alignment metrics indicate standard system readiness. Interface parameters match baseline stability thresholds required for automation.";
@@ -806,35 +772,49 @@ export default function AdminDashboard() {
                             })}
                           </div>
 
-                          <div className="border border-slate-200 bg-white p-6 rounded-lg shadow-sm mb-6 space-y-4">
-                            <span className="text-[10px] text-slate-500 font-bold font-mono tracking-wider uppercase block">// REAL-TIME PRESENTATION CALIBRATION STRIPS</span>
-                            
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                              <div className="space-y-2">
-                                <div className="flex justify-between text-xs font-mono">
-                                  <span className="text-slate-500">ANNUAL SYSTEM SOFTWARE SPEND:</span>
-                                  <span className="text-slate-900 font-bold">${spend.toFixed(1)}M</span>
-                                </div>
-                                <input 
-                                  type="range" min="0.1" max="25.0" step="0.1" value={spend}
-                                  disabled={cleanStatus === "ARCHIVED"}
-                                  onChange={(e) => handleLiveSliderChange(audit.id, "ai_spend", parseFloat(e.target.value))}
-                                  className="w-full accent-slate-900 bg-slate-200 h-1.5 cursor-pointer disabled:opacity-40 rounded"
-                                />
-                              </div>
-
-                              <div className="space-y-2">
-                                <div className="flex justify-between text-xs font-mono">
-                                  <span className="text-slate-500">IMPACTED WORKFORCE SCALE (FTES):</span>
-                                  <span className="text-slate-900 font-bold">{fte} PEOPLE</span>
-                                </div>
-                                <input 
-                                  type="range" min="1" max="250" step="1" value={fte}
-                                  disabled={cleanStatus === "ARCHIVED"}
-                                  onChange={(e) => handleLiveSliderChange(audit.id, "roi_pct", parseInt(e.target.value))}
-                                  className="w-full accent-slate-900 bg-slate-200 h-1.5 cursor-pointer disabled:opacity-40 rounded"
-                                />
-                              </div>
+                          <div className="border border-slate-200 bg-white p-6 rounded-lg shadow-sm mb-6 space-y-3">
+                            <span className="text-[10px] text-slate-500 font-bold font-mono tracking-wider uppercase block">// TEAM SIZE FOR THE CLIENT ILLUSTRATION</span>
+                            <p className="text-xs text-slate-600 leading-relaxed">
+                              Enter the number of people in scope, then lock it in. The client's results page shows an illustration of the survey average (6.4 hours a week per person) for this team size. It is not a measurement of this company.
+                            </p>
+                            <div className="flex flex-wrap items-center gap-3">
+                              <input
+                                type="number" inputMode="numeric" min={1} max={250} step={1}
+                                value={teamSizeText}
+                                disabled={cleanStatus === "ARCHIVED" || isUpdating}
+                                onChange={(e) => setTeamSizeDraft(prev => ({ ...prev, [audit.id]: e.target.value }))}
+                                placeholder="People"
+                                aria-label="Team size for the illustration"
+                                className="w-28 border border-slate-300 p-2 text-sm font-mono text-slate-900 rounded focus:border-slate-900 outline-none disabled:opacity-40"
+                              />
+                              <button
+                                type="button"
+                                disabled={!teamSizeValid || isUpdating || cleanStatus === "ARCHIVED"}
+                                onClick={(e) => { e.stopPropagation(); handleTeamSizeLock(audit.id, teamSizeNum); }}
+                                className="bg-slate-900 text-white px-4 py-2 text-xs uppercase tracking-wider font-bold rounded hover:bg-slate-800 transition-colors cursor-pointer disabled:opacity-30"
+                              >
+                                {lockedTeamSize !== null ? "Update locked number" : "Lock in for client"}
+                              </button>
+                              {lockedTeamSize !== null && (
+                                <button
+                                  type="button"
+                                  disabled={isUpdating || cleanStatus === "ARCHIVED"}
+                                  onClick={(e) => { e.stopPropagation(); handleTeamSizeLock(audit.id, null); }}
+                                  className="bg-white border border-slate-300 text-slate-900 px-4 py-2 text-xs uppercase tracking-wider font-bold rounded hover:bg-slate-50 transition-colors cursor-pointer disabled:opacity-30"
+                                >
+                                  Unlock
+                                </button>
+                              )}
+                            </div>
+                            <div className="text-xs font-mono text-slate-600" aria-live="polite">
+                              {previewHours !== null
+                                ? `Preview: About ${previewHours.toLocaleString("en-US")} hours a year (${teamSizeNum} ${teamSizeNum === 1 ? "person" : "people"} × 6.4 hours × 52 weeks), about ${previewJobs} full-time jobs.`
+                                : "Preview: enter a whole number from 1 to 250."}
+                            </div>
+                            <div className="text-xs font-mono">
+                              {lockedTeamSize !== null
+                                ? <span className="text-emerald-700 font-bold">LOCKED at {lockedTeamSize} people. The client sees the number.</span>
+                                : <span className="text-slate-500">NOT LOCKED. The client sees the per-worker line only.</span>}
                             </div>
                           </div>
 
@@ -1051,10 +1031,7 @@ export default function AdminDashboard() {
                                   type="button" 
                                   onClick={(e) => { 
                                     e.stopPropagation(); 
-                                    const urlSafeLeakage = Math.round(totalLeakage);
-                                    const urlSafeLaborTax = Math.round(laborTax);
-                                    const activeSector = encodeURIComponent(audit.sector || 'SERVICES');
-                                    window.open(`/results/${audit.id}?live_sync=true&decay=${sfi}&spend=${spend}&fte=${fte}&leakage=${urlSafeLeakage}&tax=${urlSafeLaborTax}&sector=${activeSector}`, '_blank'); 
+                                    window.open(`/results/${audit.id}`, '_blank');
                                   }} 
                                   className="w-full bg-white border border-slate-300 text-slate-900 px-6 py-3 font-bold uppercase text-xs tracking-wider hover:bg-slate-50 transition-colors flex items-center justify-center gap-2 rounded shadow-sm cursor-pointer"
                                 >
