@@ -91,17 +91,16 @@ const CHOICE_INSULATION_SCORE: Record<string, number> = {
 interface NodeTelemetryEvaluation {
   status: GateStatus;
   source: 'RESPONSE_DERIVED' | 'METHODOLOGY_BASELINE';
-  insulationPct: number;
+  insulationPct: number | null;   // null when no answers are recorded for the track
+  answeredCount: number;
+  gapCount: number;               // answers marked C or D
   observedPattern: string;
 }
 
 function evaluateNodeFromResponses(
   rawResponses: Record<string, any>,
   isComplete: boolean,
-  fallbackWeight: number,
-  readinessValue: number,
-  nodeKey: 'NODE_01' | 'NODE_02' | 'NODE_03' | 'NODE_04',
-  defaultPattern: string
+  nodeKey: 'NODE_01' | 'NODE_02' | 'NODE_03' | 'NODE_04'
 ): NodeTelemetryEvaluation {
   const targetMatches = (targetNode?: string): boolean => {
     const t = String(targetNode || '').toUpperCase();
@@ -136,36 +135,17 @@ function evaluateNodeFromResponses(
 
   const noQuadLetters = matchedAnswers.length === 0;
 
-  // Marker-only completion: stakeholder completed the track, derive status from completion + readiness
-  if (noQuadLetters && isComplete) {
-    const derived = Math.round(readinessValue * fallbackWeight);
-    const insulationPct = Math.min(100, Math.max(55, derived));
-
-    let status: GateStatus = 'ACTION_REQUIRED';
-    if (insulationPct >= AUTONOMOUS_ASSURANCE_THRESHOLD) {
-      status = 'VERIFIED';
-    } else if (insulationPct >= 45) {
-      status = nodeKey === 'NODE_04' ? 'MONITORED' : 'ACTION_REQUIRED';
-    }
-
-    return {
-      status,
-      source: 'RESPONSE_DERIVED',
-      insulationPct,
-      observedPattern:
-        nodeKey === 'NODE_04'
-          ? 'Stakeholder track verified; runtime human-in-the-loop staging active pending threshold gate.'
-          : 'Stakeholder track verified; control plane telemetry calibrated against organizational readiness baseline.',
-    };
-  }
-
-  // Incomplete track with no recorded responses: return baseline control-gap state
-  if (noQuadLetters && !isComplete) {
+  // No answers recorded for this track: nothing is estimated. The status stays a control gap.
+  if (noQuadLetters) {
     return {
       status: nodeKey === 'NODE_04' ? 'MONITORED' : 'DISCREPANCY',
       source: 'METHODOLOGY_BASELINE',
-      insulationPct: Math.max(15, Math.min(95, Math.round(readinessValue * fallbackWeight))),
-      observedPattern: defaultPattern,
+      insulationPct: null,
+      answeredCount: 0,
+      gapCount: 0,
+      observedPattern: isComplete
+        ? 'This track is marked complete, but no answers are recorded.'
+        : 'No answers are recorded for this track.',
     };
   }
 
@@ -182,7 +162,7 @@ function evaluateNodeFromResponses(
     .filter((a) => a.choice === 'B')
     .map((a) => a.subarea);
 
-  let observedPattern = defaultPattern;
+  let observedPattern = '';
   if (severeSubareas.length > 0) {
     const highlighted = Array.from(new Set(severeSubareas)).slice(0, 2).join(', ');
     observedPattern = `High drift exposure detected across ${highlighted} (${severeSubareas.length} of ${matchedAnswers.length} controls uninsulated).`;
@@ -206,6 +186,8 @@ function evaluateNodeFromResponses(
     status,
     source: 'RESPONSE_DERIVED',
     insulationPct,
+    answeredCount: matchedAnswers.length,
+    gapCount: severeSubareas.length,
     observedPattern,
   };
 }
@@ -233,38 +215,10 @@ export function deriveDynamicDiagnosticSnapshot(input: AdapterInput): Diagnostic
     raw['RUNTIME_SHADOW_QUEUE_ACTIVE'] ?? hasMarker(raw['QUAD_SYS_COMPLETE'])
   );
 
-  const n1 = evaluateNodeFromResponses(
-    raw,
-    node1Complete,
-    0.85,
-    readinessValue,
-    'NODE_01',
-    'Board policy established without runtime telemetry verification.'
-  );
-  const n2 = evaluateNodeFromResponses(
-    raw,
-    node2Complete,
-    0.70,
-    readinessValue,
-    'NODE_02',
-    'Unmonitored schema mutations and sliding API payloads trigger integration friction.'
-  );
-  const n3 = evaluateNodeFromResponses(
-    raw,
-    node3Complete,
-    0.75,
-    readinessValue,
-    'NODE_03',
-    'Alert noise proliferation and verification fatigue.'
-  );
-  const n4 = evaluateNodeFromResponses(
-    raw,
-    node4Complete,
-    0.95,
-    readinessValue,
-    'NODE_04',
-    'Manual triage masking pipeline failure; runtime human-in-the-loop fallback staging.'
-  );
+  const n1 = evaluateNodeFromResponses(raw, node1Complete, 'NODE_01');
+  const n2 = evaluateNodeFromResponses(raw, node2Complete, 'NODE_02');
+  const n3 = evaluateNodeFromResponses(raw, node3Complete, 'NODE_03');
+  const n4 = evaluateNodeFromResponses(raw, node4Complete, 'NODE_04');
 
   const nodeMatrix: NodeEvaluationRecord[] = [
     {
@@ -276,26 +230,32 @@ export function deriveDynamicDiagnosticSnapshot(input: AdapterInput): Diagnostic
       status: n1.status,
       statusSource: n1.source,
       insulationIntegrityPct: n1.insulationPct,
+      answeredCount: n1.answeredCount,
+      gapCount: n1.gapCount,
     },
     {
       nodeKey: 'NODE_02',
       nodeLabel: 'Engineering & Infrastructure (Node 02)',
       observedPattern: n2.observedPattern,
       operationalImpact: 'Downstream serialization failures and silent context contamination across pipelines.',
-      recommendedGate: 'Deploy GraphQL/OpenAPI schema validation gates and microservice circuit breakers.',
+      recommendedGate: 'Specify GraphQL/OpenAPI schema validation gates and microservice circuit breakers.',
       status: n2.status,
       statusSource: n2.source,
       insulationIntegrityPct: n2.insulationPct,
+      answeredCount: n2.answeredCount,
+      gapCount: n2.gapCount,
     },
     {
       nodeKey: 'NODE_03',
       nodeLabel: 'Operations & Management (Node 03)',
       observedPattern: n3.observedPattern,
-      operationalImpact: 'Engineering squads exhaust 25%–40% sprint capacity on repeat manual reconciliations.',
+      operationalImpact: 'Engineering teams can spend time doing manual reconciliations.',
       recommendedGate: 'Enforce Purview sensitivity tagging and dependency isolation runbooks.',
       status: n3.status,
       statusSource: n3.source,
       insulationIntegrityPct: n3.insulationPct,
+      answeredCount: n3.answeredCount,
+      gapCount: n3.gapCount,
     },
     {
       nodeKey: 'NODE_04',
@@ -306,6 +266,8 @@ export function deriveDynamicDiagnosticSnapshot(input: AdapterInput): Diagnostic
       status: n4.status,
       statusSource: n4.source,
       insulationIntegrityPct: n4.insulationPct,
+      answeredCount: n4.answeredCount,
+      gapCount: n4.gapCount,
     },
   ];
 
@@ -313,11 +275,11 @@ export function deriveDynamicDiagnosticSnapshot(input: AdapterInput): Diagnostic
     {
       phase: 'PHASE 01',
       title: 'Pipeline Hardening & Schema Abstraction',
-      scope: 'Deploy strict GraphQL/OpenAPI schema validation gates, microservice adapter decoupling, circuit breakers.',
+      scope: 'Specify strict GraphQL/OpenAPI schema validation gates, microservice adapter decoupling, circuit breakers.',
       deliverables: [
         'OpenAPI/JSON Schema Contract Gate Specifications',
         'Microservice Ingestion Decoupling Layer',
-        'Automated Circuit Breaker Protocol (<18.8% operational drift trip)',
+        'Circuit breaker: set the trip point with your technical team.',
       ],
       timeline: 'Weeks 1 – 3',
       allocation: 'Senior Data Eng + SecOps',
@@ -330,7 +292,7 @@ export function deriveDynamicDiagnosticSnapshot(input: AdapterInput): Diagnostic
       scope: 'Implement Purview/DLP sensitivity tagging, suppress alert fatigue loops, install audit trail logging.',
       deliverables: [
         'Purview/DLP Automated Sensitivity Tagging Pipeline',
-        'Alert Noise Suppression Rulebook (reduces 70% triage loops)',
+        'Alert noise rulebook to reduce repeated triage.',
         'Tamper-Evident Forensic Audit Logging Engine',
       ],
       timeline: 'Weeks 4 – 6',
@@ -393,7 +355,7 @@ export function deriveDynamicDiagnosticSnapshot(input: AdapterInput): Diagnostic
     {
       stage: 'PHASE 01',
       name: 'Human-in-the-Loop Shadow Queue',
-      thresholdTarget: '98%+ verification requirement for all autonomous agent proposals',
+      thresholdTarget: 'Verification level: to be agreed with your team.',
       enforcementRule: 'All AI agent decisions staged to quarantine queue prior to data lake ingestion',
       policyVersion: 'v2026.2-strict',
       activeEnforcement: true,
@@ -401,7 +363,7 @@ export function deriveDynamicDiagnosticSnapshot(input: AdapterInput): Diagnostic
     {
       stage: 'PHASE 02',
       name: 'Confidence-Based Auto-Execution Gate',
-      thresholdTarget: 'Confidence Score >= 0.992 on low-dollar / low-risk transaction units',
+      thresholdTarget: 'Confidence threshold: to be agreed with your team.',
       enforcementRule: 'Automated execution permitted only if schema signature and confidence band align',
       policyVersion: 'v2026.2-strict',
       activeEnforcement: readinessValue >= AUTONOMOUS_ASSURANCE_THRESHOLD,
@@ -409,7 +371,7 @@ export function deriveDynamicDiagnosticSnapshot(input: AdapterInput): Diagnostic
     {
       stage: 'PHASE 03',
       name: 'Verified Autonomous Action (System of Record Writes)',
-      thresholdTarget: 'Zero unmapped schema exceptions over 72-hour rolling verification window',
+      thresholdTarget: 'Verification level: to be agreed with your team.',
       enforcementRule: 'Direct writes permitted exclusively behind isolated circuit-breaker proxies',
       policyVersion: 'v2026.2-strict',
       activeEnforcement: false,
@@ -442,7 +404,7 @@ export function deriveDynamicDiagnosticSnapshot(input: AdapterInput): Diagnostic
       scope: 'ANNUALIZED_SINGLE_YEAR',
       currency: 'USD',
     },
-    hierarchyVerdictText: `Based on assessed verification and workflow control patterns, current alignment indicates an estimated Process Waste Tax impact of approximately $${wasteTaxValue.toLocaleString()} annually (Readiness Index: ${readinessValue}/100).`,
+    hierarchyVerdictText: `Based on the answers recorded for ${companyName}.`,
     activeStabilizationFocus,
     unmanagedDriftImpact,
     nodeMatrix,

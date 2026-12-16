@@ -2,7 +2,6 @@
 import React, { useState } from 'react';
 import { Printer, FileText, Download, Layers, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import {
-  computeRegulatoryAuditItems,
   resolveClientIndustry,
   CLIENT_INDUSTRY_OPTIONS,
   analyzeFrictionProfile,
@@ -39,9 +38,6 @@ interface ForensicCommandCockpitProps {
   completions?: Record<PersonaKey, boolean>;
   responses?: Record<string, any>;
   onSelectSOW?: () => void;
-  complianceScore?: number;
-  annualSalaryLeakage?: number;
-  unhedgedLegalExposure?: number;
   figures?: CockpitFigures;
 }
 
@@ -52,9 +48,6 @@ export default function ForensicCommandCockpit({
   completions,
   responses = {},
   onSelectSOW,
-  complianceScore: flatScore = 62,
-  annualSalaryLeakage: flatLeakage = 114750,
-  unhedgedLegalExposure: flatExposure = 607500,
   figures
 }: ForensicCommandCockpitProps) {
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
@@ -62,13 +55,6 @@ export default function ForensicCommandCockpit({
   const resolvedIndustry = resolveClientIndustry(sector);
   const matchedIndustryOption = CLIENT_INDUSTRY_OPTIONS.find(o => o.value === resolvedIndustry);
   const displayIndustryLabel = matchedIndustryOption?.label || "Cross-Sector Enterprise";
-
-  const score = metrics?.complianceScore ?? flatScore;
-  const leakage = metrics?.annualSalaryLeakage ?? flatLeakage;
-  const exposure = metrics?.unhedgedLegalExposure ?? flatExposure;
-
-  // These three still feed the PDF only. The PDF moves to the saved result in the next step (C6a-2).
-  // Nothing on this screen or in the CSV reads them.
 
   // Figures shown on screen: the saved scope and the Quad answers.
   const evidence = figures?.evidence || null;
@@ -131,63 +117,34 @@ export default function ForensicCommandCockpit({
     try {
       const safeResponses = (responses || {}) as Record<string, any>;
       const cleanCompany = (companyName || 'Target Organization').replace(/_/g, ' ');
-      const roundedReadiness = Math.round(score);
-      const roundedLeakage = Math.round(leakage);
-      const roundedExposure = Math.round(exposure);
 
+      // Node statuses come from the recorded answers only. No dollar figures are passed.
       const snapshot = deriveDynamicDiagnosticSnapshot({
         companyName: cleanCompany,
         sector: String(sector || 'SERVICES'),
         rawResponses: safeResponses,
-        readinessValue: roundedReadiness,
-        wasteTaxValue: roundedLeakage,
-        promiseGapValue: roundedExposure,
+        readinessValue: 0,
+        wasteTaxValue: 0,
+        promiseGapValue: 0,
         activeStabilizationFocus: 'Active Stabilization [Primary focus: containment of repeat operational rework]',
         unmanagedDriftImpact:
           'Without verification gates and workflow stabilization criteria, Phase 02 automation may increase the probability of repeat rework and downstream reporting inconsistency.',
       });
 
-      const regulatoryItems = computeRegulatoryAuditItems({
-        industry: resolvedIndustry,
-        responses: safeResponses,
-        isTierThreeExposure: metrics?.isTierThreeExposure,
-        regulatoryAlertActive: metrics?.regulatoryAlertActive,
-      });
-
-      const readinessGap = Math.max(0, Math.min(100, 100 - roundedReadiness));
-      const dlpCeiling = `$${(Math.round((roundedLeakage * 0.12) / 1000) * 1000 || 18000).toLocaleString()}`;
-      const mutationGate = `${Math.max(1, Math.round(readinessGap / 5))} Mutations / 10k Calls`;
-
       const blob = await generatePdf({
         company: cleanCompany,
         sector: displayIndustryLabel,
-        readinessIndex: roundedReadiness,
-        processWasteTax: roundedLeakage,
-        promiseGapExposure: roundedExposure,
         nodeMatrix: snapshot.nodeMatrix,
-        regulatoryItems: regulatoryItems.map((it) => ({
-          standard: it.standard,
-          clause: it.clause,
-          finding: it.finding,
-          statutoryRemedy: it.statutoryRemedy,
-          remediationPhase: it.remediationPhase,
-        })),
-        governanceGates: {
-          dlpCeiling,
-          mutationGate,
-          driftTolerance: '10.8%',
-          signOffTier: roundedLeakage > 250000 ? 'EXECUTIVE BOARD LEVEL (CISO / CTO)' : 'PLATFORM STEERCO',
-        },
+        evidence: evidence,
+        capstone: capstone,
         directives: [
           {
             title: 'Track 01: Pipeline Hardening & Schema Drift Insulation',
-            price: 'Phase 01 Alignment',
             scope: 'Pre-Automation Data Foundation & Context Isolation',
             businessImpact: 'Prevents model hallucinations and silent pipeline breaks caused by third-party API mutations.',
           },
           {
             title: 'Track 02: Telemetry Decoupling & Oversight Optimization',
-            price: 'Phase 02 Alignment',
             scope: 'Automation Telemetry Control & Validation Fatigue Suppression',
             businessImpact: 'Suppresses alert desensitization and ensures executives only sign off on critical exceptions.',
           },
@@ -284,27 +241,7 @@ export default function ForensicCommandCockpit({
       ["NODE 04: RUNTIME LAYER", "Context handling posture", node04.badgeText, node04.signalText]
     );
 
-    // DYNAMIC CLIENT INDUSTRY REGULATORY AUDIT
-    const regulatoryItems = computeRegulatoryAuditItems({
-      industry: resolvedIndustry,
-      responses: safeResponses,
-      isTierThreeExposure: metrics?.isTierThreeExposure,
-      regulatoryAlertActive: metrics?.regulatoryAlertActive,
-    });
-
-    rows.push(
-      ["", ""],
-      ["CLIENT INDUSTRY REGULATORY COMPLIANCE AUDIT", ""],
-      ["Framework", "Governing Clause / Statutory Basis", "Observed Compliance Finding", "Mandatory SOW Remediation", "Target Phase"]
-    );
-
-    if (regulatoryItems.length === 0) {
-      rows.push(["N/A", "N/A", "No statutory non-compliance violations triggered under current responses.", "Baseline validation maintained.", "N/A"]);
-    } else {
-      regulatoryItems.forEach((it) => {
-        rows.push([it.standard, it.clause, it.finding, it.statutoryRemedy, it.remediationPhase]);
-      });
-    }
+    // The sector regulatory audit is not exported until the hypothetical-figures step (C6b) is done.
 
     // RECORDED DIAGNOSTIC RESPONSES & QUESTION BREAKDOWN
     rows.push(

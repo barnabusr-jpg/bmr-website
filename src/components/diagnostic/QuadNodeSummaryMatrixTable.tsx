@@ -4,7 +4,7 @@ import React from "react";
 import { useDiagnostic } from "@/context/DiagnosticContext";
 import { SECTOR_COPY_REGISTRY } from "@/config/sectorCopyRegistry";
 import { getStatusProvenanceBadge } from "@/lib/playbookExportAdapter";
-import { getInsulationBandConfig, GateStatus } from "@/types/playbookExport";
+import { GateStatus } from "@/types/playbookExport";
 
 export default function QuadNodeSummaryMatrixTable() {
   const { state, getDiagnosticSnapshot } = useDiagnostic();
@@ -35,7 +35,7 @@ export default function QuadNodeSummaryMatrixTable() {
               <th className="p-3.5 border-b border-slate-800 w-1/4">Observed Pattern</th>
               <th className="p-3.5 border-b border-slate-800 w-1/4">Operational Impact ({sectorConfig.label})</th>
               <th className="p-3.5 border-b border-slate-800">Recommended Gate</th>
-              <th className="p-3.5 border-b border-slate-800 text-center w-28">Insulation</th>
+              <th className="p-3.5 border-b border-slate-800 text-center w-28">Answers</th>
               <th className="p-3.5 border-b border-slate-800 text-right w-36">Status & Provenance</th>
             </tr>
           </thead>
@@ -45,7 +45,6 @@ export default function QuadNodeSummaryMatrixTable() {
                 node.status as GateStatus,
                 node.statusSource as "RESPONSE_DERIVED" | "METHODOLOGY_BASELINE"
               );
-              const insulationConfig = getInsulationBandConfig(node.insulationIntegrityPct);
 
               return (
                 <tr key={node.nodeKey} className="hover:bg-slate-50/50 print-avoid-break">
@@ -73,17 +72,13 @@ export default function QuadNodeSummaryMatrixTable() {
                     {node.recommendedGate}
                   </td>
 
-                  {/* INSULATION INTEGRITY METER */}
-                  <td className="p-3.5 align-top text-center font-mono font-bold text-slate-700 whitespace-nowrap">
-                    <div className="inline-flex flex-col items-center gap-1">
-                      <span>{node.insulationIntegrityPct}%</span>
-                      <div className="w-14 h-1.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
-                        <div
-                          className={`h-full ${insulationConfig.twBgClass}`}
-                          style={{ width: `${node.insulationIntegrityPct}%` }}
-                        />
-                      </div>
-                    </div>
+                  {/* ANSWERS RECORDED AND HOW MANY DESCRIBE A GAP */}
+                  <td className="p-3.5 align-top text-center font-mono text-slate-700">
+                    {node.answeredCount ? (
+                      <span>{node.gapCount ?? 0} of {node.answeredCount} describe a gap</span>
+                    ) : (
+                      <span className="text-slate-400">None recorded</span>
+                    )}
                   </td>
 
                   {/* STATUS & PROVENANCE BADGE */}

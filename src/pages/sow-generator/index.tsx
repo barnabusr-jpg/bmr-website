@@ -9,6 +9,7 @@ import {
   CheckCircle, Eye, EyeOff, BarChart2, Shield, Eye as AwareIcon, FileText, Share2
 } from 'lucide-react';
 import { GovernanceSupplementView } from '@/components/GovernanceSupplementView';
+import { computeEvidenceFigures } from '@/lib/cockpitFigures';
 
 interface AnomalyRemediationNode {
   title: string;
@@ -186,9 +187,9 @@ export default function SOWBuilderStandalone() {
       companyName: (diagnosticData.org || 'Target Organization').replace(/_/g, ' '),
       sector: String(diagnosticData.industry || diagnosticData.sector || 'SERVICES'),
       rawResponses,
-      readinessValue: forensicAnalytics.reliabilityIndex,
-      wasteTaxValue: metrics.totalLaborTaxPool,
-      promiseGapValue: metrics.exposure,
+      readinessValue: 0,
+      wasteTaxValue: 0,
+      promiseGapValue: 0,
       activeStabilizationFocus: 'Active Stabilization [Primary focus: containment of repeat operational rework]',
       unmanagedDriftImpact:
         'Without verification gates and workflow stabilization criteria, Phase 02 automation may increase the probability of repeat rework and downstream reporting inconsistency.',
@@ -270,13 +271,11 @@ export default function SOWBuilderStandalone() {
       const blob = await generatePdf({
         company: (diagnosticData.org || 'Target Organization').replace(/_/g, ' '),
         sector: String(diagnosticData.industry || diagnosticData.sector || 'ENTERPRISE CONTROL PLANE'),
-        readinessIndex: forensicAnalytics?.reliabilityIndex,
-        processWasteTax: metrics?.totalLaborTaxPool,
-        promiseGapExposure: metrics?.exposure,
         nodeMatrix: diagnosticSnapshot?.nodeMatrix,
+        evidence: computeEvidenceFigures(diagnosticData.ans),
+        capstone: null,
         directives: filteredRemediations.map((r: AnomalyRemediationNode) => ({
           title: r.title,
-          price: r.investment_tier,
           scope: r.scope,
           businessImpact: r.business_impact,
         })),
@@ -533,8 +532,8 @@ export default function SOWBuilderStandalone() {
 
                 {includeGovernance && (
                   <GovernanceSupplementView 
-                    metrics={metrics}
-                    forensicAnalytics={forensicAnalytics}
+                    evidence={computeEvidenceFigures(diagnosticData?.ans)}
+                    capstone={null}
                     orgName={diagnosticData?.org?.replace(/_/g, ' ')}
                   />
                 )}
