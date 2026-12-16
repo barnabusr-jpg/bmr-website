@@ -307,9 +307,8 @@ export default function UnifiedResultsPortal({ auditId }: UnifiedResultsPortalPr
         <div className="border-l-2 border-slate-300 pl-4 py-1 space-y-1">
           <span className="text-slate-500 font-mono text-xs font-bold block">// METHODOLOGY & CALCULATION INPUTS</span>
           <p className="text-slate-700 font-sans text-xs leading-relaxed max-w-4xl">
-            This directional score is calculated from your answers to the ten pulse-check questions. It shows where
-            your answers point first. It does not include dollar estimates; those are produced only in the later
-            stages, from inputs gathered there.
+            This score is based on your answers to the ten pulse check questions and shows your initial results. It
+            does not include dollar estimates, which are added later using information collected at that stage.
           </p>
         </div>
 
