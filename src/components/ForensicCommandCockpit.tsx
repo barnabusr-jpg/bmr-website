@@ -1,7 +1,6 @@
 "use client";
 import React, { useState } from 'react';
-import { useRouter } from 'next/router';
-import { ShieldCheck, Printer, FileText, Download, TrendingDown, Layers, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { Printer, FileText, Download, Layers, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import {
   computeRegulatoryAuditItems,
   resolveClientIndustry,
@@ -11,6 +10,16 @@ import {
 } from '@/lib/forensicRegulatoryCalculus';
 import { generatePdf } from '@/lib/generatePdf';
 import { deriveDynamicDiagnosticSnapshot } from '@/lib/playbookExportAdapter';
+import { describeScopeSource, type EvidenceFigures } from '@/lib/cockpitFigures';
+import { ACTIVITY_COPY } from '@/lib/capstoneCopy';
+import ScopeLedgerTable from '@/components/ScopeLedgerTable';
+
+// What the cockpit shows comes from the saved scope and the Quad answers, loaded by the page.
+export interface CockpitFigures {
+  status: 'loading' | 'ready' | 'unavailable';
+  capstone: any | null;
+  evidence: EvidenceFigures | null;
+}
 
 export interface ForensicMetricsPayload {
   complianceScore?: number;
@@ -33,9 +42,7 @@ interface ForensicCommandCockpitProps {
   complianceScore?: number;
   annualSalaryLeakage?: number;
   unhedgedLegalExposure?: number;
-  peerWasteTaxBaseline?: number;
-  peerExposureBaseline?: number;
-  peerReadinessBaseline?: number;
+  figures?: CockpitFigures;
 }
 
 export default function ForensicCommandCockpit({
@@ -48,11 +55,8 @@ export default function ForensicCommandCockpit({
   complianceScore: flatScore = 62,
   annualSalaryLeakage: flatLeakage = 114750,
   unhedgedLegalExposure: flatExposure = 607500,
-  peerWasteTaxBaseline = 42500,
-  peerExposureBaseline = 150000,
-  peerReadinessBaseline = 76
+  figures
 }: ForensicCommandCockpitProps) {
-  const router = useRouter();
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
 
   const resolvedIndustry = resolveClientIndustry(sector);
@@ -63,16 +67,21 @@ export default function ForensicCommandCockpit({
   const leakage = metrics?.annualSalaryLeakage ?? flatLeakage;
   const exposure = metrics?.unhedgedLegalExposure ?? flatExposure;
 
-  const taxVariancePct = peerWasteTaxBaseline > 0 
-    ? Math.round(((leakage - peerWasteTaxBaseline) / peerWasteTaxBaseline) * 100) 
-    : 0;
-  const exposureVariancePct = peerExposureBaseline > 0 
-    ? Math.round(((exposure - peerExposureBaseline) / peerExposureBaseline) * 100) 
-    : 0;
-  const readinessVariance = Math.round(score - peerReadinessBaseline);
+  // These three still feed the PDF only. The PDF moves to the saved result in the next step (C6a-2).
+  // Nothing on this screen or in the CSV reads them.
 
-  const wastedHoursPerYr = Math.round(leakage / 85);
-  const weeklyLoss = Math.round(leakage / 52);
+  // Figures shown on screen: the saved scope and the Quad answers.
+  const evidence = figures?.evidence || null;
+  const capstone = figures?.capstone || null;
+  const capLines: any[] = capstone?.result?.activities || [];
+  const totalHours = capstone?.result?.totalHoursPerYear || null;
+  const totalCost = capstone?.result?.totalCostPerYear || null;
+  const scopeSource = describeScopeSource(capLines);
+  const scopeShown = !!totalHours && !!scopeSource;
+  const allLinesCosted = !!capstone && capstone.result?.activitiesWithCost === capstone.result?.activitiesWithHours;
+  const dollars = (n: number) => '$' + Math.round(n).toLocaleString();
+  const hoursText = (n: number) => Math.round(n).toLocaleString();
+  const notLoaded = !figures || figures.status !== 'ready';
 
   // Dynamic friction signal extraction
   const friction = analyzeFrictionProfile(responses || {});
@@ -235,24 +244,45 @@ export default function ForensicCommandCockpit({
       ["OVERALL ASSESSMENT COMPLETION", allDone ? "COMPLETED" : "INCOMPLETE"],
       ["Overall Note", allDone ? "All 4 stakeholder tracks recorded." : "One or more tracks remain pending."],
       ["", ""],
-      ["EXECUTIVE SUMMARY & SFI COMPLIANCE METRICS", ""],
-      ["AI Readiness Index", `${score.toFixed(0)}/100`],
-      ["Readiness Variance vs Sector Benchmark", `${readinessVariance >= 0 ? `+${readinessVariance}` : readinessVariance} pts (Sector Median: ${peerReadinessBaseline})`],
-      ["Process Waste Tax (Annual Leakage)", `$${Math.round(leakage).toLocaleString()}`],
-      ["Waste Tax Variance vs Sector Benchmark", `+${taxVariancePct}% (Sector Median: $${peerWasteTaxBaseline.toLocaleString()})`],
-      ["Total Promise Gap Exposure (Unhedged Liability)", `$${Math.round(exposure).toLocaleString()}`],
-      ["Liability Variance vs Sector Benchmark", `+${exposureVariancePct}% (Sector Median: $${peerExposureBaseline.toLocaleString()})`],
-      ["Estimated Capacity Loss", `~${wastedHoursPerYr.toLocaleString()} Engineering Hours/Yr`],
-      ["Weekly Burn Rate", `$${weeklyLoss.toLocaleString()} / Week`],
-      ["Target Remediation Recovery Multiplier", "3.4x ROI"],
+      ["EVIDENCE SUMMARY", ""],
+      ["Evidence score", evidence ? `${evidence.gaps} of ${evidence.answered} answers describe a gap` : "Not available"],
+      ["Evidence quality: audited records", evidence ? `${evidence.quality.audited} of ${evidence.quality.total}` : "Not available"],
+      ["Evidence quality: dashboards", evidence ? `${evidence.quality.dashboards} of ${evidence.quality.total}` : "Not available"],
+      ["Evidence quality: informal knowledge", evidence ? `${evidence.quality.informal} of ${evidence.quality.total}` : "Not available"],
+      ["Evidence quality: no visibility", evidence ? `${evidence.quality.none} of ${evidence.quality.total}` : "Not available"],
+      ["", ""],
+      ["TIME SPENT ON REWORK AND RE-CHECKING AI OUTPUT", ""],
+    ];
+    if (scopeShown && totalHours) {
+      rows.push(
+        ["Source", scopeSource || ""],
+        ["Total hours per year (low / likely / high)", `${hoursText(totalHours.low)} / ${hoursText(totalHours.likely)} / ${hoursText(totalHours.high)}`],
+        ["Total cost per year (low / likely / high)", totalCost ? `${dollars(totalCost.low)} / ${dollars(totalCost.likely)} / ${dollars(totalCost.high)}` : "No salary given"],
+        ["Activity", "People", "Hours per year (low / likely / high)", "Cost per year", "Source"]
+      );
+      ACTIVITY_COPY.forEach((c) => {
+        const l = capLines.find((x) => x.key === c.key);
+        if (!l || l.status !== 'PROVIDED') { rows.push([c.label, "Not provided", "", "", ""]); return; }
+        rows.push([
+          c.label,
+          String(l.people),
+          l.hoursPerYear ? `${hoursText(l.hoursPerYear.low)} / ${hoursText(l.hoursPerYear.likely)} / ${hoursText(l.hoursPerYear.high)}` : "",
+          l.costPerYear ? `${dollars(l.costPerYear.low)} / ${dollars(l.costPerYear.likely)} / ${dollars(l.costPerYear.high)}` : "No salary given",
+          l.source || "provided by BMR",
+        ]);
+      });
+    } else {
+      rows.push(["Not calculated", "Scope numbers are missing for this audit."]);
+    }
+    rows.push(
       ["", ""],
       ["CROSS-LAYER SYSTEMIC TRIANGULATION MATRIX", ""],
       ["Structural Plane", "Vector Scope", "Status", "Observed Signals"],
       ["NODE 01: EXECUTIVE LAYER", "Governance evidence posture", node01.badgeText, node01.signalText],
       ["NODE 02: ENGINEERING LAYER", "Pipeline integrity posture", node02.badgeText, node02.signalText],
       ["NODE 03: OPERATIONS LAYER", "Workflow & alert health posture", node03.badgeText, node03.signalText],
-      ["NODE 04: RUNTIME LAYER", "Context handling posture", node04.badgeText, node04.signalText],
-    ];
+      ["NODE 04: RUNTIME LAYER", "Context handling posture", node04.badgeText, node04.signalText]
+    );
 
     // DYNAMIC CLIENT INDUSTRY REGULATORY AUDIT
     const regulatoryItems = computeRegulatoryAuditItems({
@@ -358,84 +388,102 @@ export default function ForensicCommandCockpit({
             <FileText size={13} /> Final SOW
           </button>
 
-          <button
-            type="button"
-            onClick={() => {
-              const company = encodeURIComponent(companyName || 'Target Organization');
-              router.push(`/certificate?org=${company}`);
-            }}
-            className="w-full sm:w-auto bg-emerald-700 text-white text-xs font-mono font-bold px-4 py-2.5 uppercase tracking-wider hover:bg-emerald-800 transition-colors cursor-pointer rounded-md shadow-sm flex items-center justify-center gap-1.5 whitespace-nowrap"
-          >
-            <ShieldCheck size={14} /> Certificate
-          </button>
         </div>
       </div>
 
-      {/* KPI METRIC CARDS */}
+      {/* THREE CARDS: evidence score, time spent (saved scope), evidence quality */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="border border-slate-200 bg-slate-50 p-6 rounded-md space-y-2">
-          <span className="text-[10px] font-mono text-slate-500 font-bold uppercase block">
-            AI Readiness Index
-          </span>
-          <div className="text-3xl font-extrabold text-slate-900">
-            {score.toFixed(0)}<span className="text-base font-normal text-slate-500">/100</span>
-          </div>
-          <div className={`text-xs font-mono font-bold pt-1 ${readinessVariance >= 0 ? 'text-emerald-700' : 'text-amber-700'}`}>
-            {readinessVariance >= 0 ? `+${readinessVariance}` : readinessVariance} Variance vs Sector Benchmark ({peerReadinessBaseline})
-          </div>
+        <div className="border border-slate-200 bg-slate-50 p-6 rounded-md space-y-2" data-testid="card-evidence-score">
+          <span className="text-[10px] font-mono text-slate-500 font-bold uppercase block">Evidence score</span>
+          {evidence ? (
+            <>
+              <div className="text-3xl font-extrabold text-slate-900">
+                {evidence.gaps} <span className="text-base font-normal text-slate-500">of {evidence.answered} answers describe a gap</span>
+              </div>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                These answers show where controls are missing or only informal across all four tracks. There is no sector comparison.
+              </p>
+              <div className="text-[10px] font-mono font-bold text-emerald-700 pt-1 uppercase">SOURCE: the four stakeholder tracks</div>
+            </>
+          ) : (
+            <>
+              <div className="text-xl font-bold text-slate-500">{notLoaded && figures?.status !== 'unavailable' ? 'Loading' : 'Not available'}</div>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                {figures?.status === 'unavailable' ? 'The figures could not be loaded.' : 'No stakeholder answers are recorded for this audit yet.'}
+              </p>
+            </>
+          )}
         </div>
 
-        <div className="border border-slate-200 bg-slate-50 p-6 rounded-md space-y-2">
-          <span className="text-[10px] font-mono text-slate-500 font-bold uppercase block">
-            Process Waste Tax
-          </span>
-          <div className="text-3xl font-extrabold text-slate-900">
-            ${Math.round(leakage).toLocaleString()}
-          </div>
-          <div className="text-xs font-mono font-bold text-red-700 pt-1">
-            +{taxVariancePct}% Higher Overhead vs Sector Baseline (${peerWasteTaxBaseline.toLocaleString()})
-          </div>
+        <div className="border border-slate-200 bg-slate-50 p-6 rounded-md space-y-2" data-testid="card-time-spent">
+          <span className="text-[10px] font-mono text-slate-500 font-bold uppercase block">Time spent on rework and re-checking AI output</span>
+          {scopeShown && totalHours ? (
+            <>
+              <div className="text-3xl font-extrabold text-slate-900">
+                {hoursText(totalHours.likely)} <span className="text-base font-normal text-slate-500">hrs / year (likely)</span>
+              </div>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Range: {hoursText(totalHours.low)} to {hoursText(totalHours.high)} hours.{' '}
+                {totalCost
+                  ? (allLinesCosted
+                      ? `Likely cost: ${dollars(totalCost.likely)}.`
+                      : `Likely cost: ${dollars(totalCost.likely)} for the lines with a salary. The other lines do not show a salary, so no cost is listed for them.`)
+                  : 'No salary was provided, so no cost is shown.'}
+              </p>
+              <div className="text-[10px] font-mono font-bold text-emerald-700 pt-1 uppercase">SOURCE: {scopeSource}</div>
+            </>
+          ) : (
+            <>
+              <div className="text-xl font-bold text-slate-500">{figures?.status === 'unavailable' ? 'Not available' : notLoaded ? 'Loading' : 'Not calculated'}</div>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                {figures?.status === 'ready'
+                  ? 'Scope numbers are missing for this audit. Please enter them in the Capstone panel on the dashboard or ask the Ops Manager to fill out the form.'
+                  : figures?.status === 'unavailable' ? 'The figures could not be loaded.' : ''}
+              </p>
+            </>
+          )}
         </div>
 
-        <div className="border border-slate-200 bg-slate-50 p-6 rounded-md space-y-2">
-          <span className="text-[10px] font-mono text-slate-500 font-bold uppercase block">
-            Total Promise Gap™ Exposure
-          </span>
-          <div className="text-3xl font-extrabold text-slate-900">
-            ${Math.round(exposure).toLocaleString()}
-          </div>
-          <div className="text-xs font-mono font-bold text-red-700 pt-1">
-            +{exposureVariancePct}% Risk Exposure vs Sector Median (${peerExposureBaseline.toLocaleString()})
-          </div>
+        <div className="border border-slate-200 bg-slate-50 p-6 rounded-md space-y-2" data-testid="card-evidence-quality">
+          <span className="text-[10px] font-mono text-slate-500 font-bold uppercase block">Evidence quality</span>
+          {evidence && evidence.quality.total > 0 ? (
+            <>
+              <div className="text-3xl font-extrabold text-slate-900">
+                {evidence.quality.audited} <span className="text-base font-normal text-slate-500">of {evidence.quality.total} rest on audited records</span>
+              </div>
+              <div className="flex h-2.5 rounded overflow-hidden my-2" aria-hidden="true">
+                <span style={{ width: `${(evidence.quality.audited / evidence.quality.total) * 100}%` }} className="bg-emerald-600" />
+                <span style={{ width: `${(evidence.quality.dashboards / evidence.quality.total) * 100}%` }} className="bg-blue-600" />
+                <span style={{ width: `${(evidence.quality.informal / evidence.quality.total) * 100}%` }} className="bg-amber-600" />
+                <span style={{ width: `${(evidence.quality.none / evidence.quality.total) * 100}%` }} className="bg-red-600" />
+              </div>
+              <ul className="text-[11px] text-slate-600 leading-relaxed space-y-0.5">
+                <li><span className="inline-block w-2 h-2 rounded-full bg-emerald-600 mr-1.5" />Audited records {evidence.quality.audited}</li>
+                <li><span className="inline-block w-2 h-2 rounded-full bg-blue-600 mr-1.5" />Dashboards {evidence.quality.dashboards}</li>
+                <li><span className="inline-block w-2 h-2 rounded-full bg-amber-600 mr-1.5" />Informal knowledge {evidence.quality.informal}</li>
+                <li><span className="inline-block w-2 h-2 rounded-full bg-red-600 mr-1.5" />No visibility {evidence.quality.none}</li>
+              </ul>
+            </>
+          ) : (
+            <>
+              <div className="text-xl font-bold text-slate-500">{notLoaded && figures?.status !== 'unavailable' ? 'Loading' : 'Not available'}</div>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                {figures?.status === 'unavailable' ? 'The figures could not be loaded.' : 'No stakeholder answers are recorded for this audit yet.'}
+              </p>
+            </>
+          )}
         </div>
       </div>
 
-      {/* DETAILED FINANCIAL LEAKAGE BREAKDOWN */}
-      <div className="border border-slate-200 bg-slate-50/50 p-6 rounded-lg space-y-4">
-        <div className="flex items-center gap-2 border-b border-slate-200 pb-3">
-          <TrendingDown size={18} className="text-amber-600" />
-          <h3 className="text-xs font-mono font-bold text-slate-900 uppercase tracking-wider">
-            Operational Waste & Capacity Loss Breakdown
+      {/* SCOPE ENTERED FOR THIS AUDIT */}
+      {scopeShown && (
+        <div className="border border-slate-200 bg-white rounded-lg p-6 space-y-3">
+          <h3 className="text-xs font-mono font-bold text-slate-900 uppercase tracking-wider border-b border-slate-200 pb-3">
+            Scope entered for this audit
           </h3>
+          <ScopeLedgerTable capstone={capstone} />
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 font-mono text-xs">
-          <div className="bg-white p-4 border border-slate-200 rounded">
-            <span className="text-slate-500 block uppercase mb-1">Annual Capacity Waste</span>
-            <span className="text-base font-bold text-slate-900">~{wastedHoursPerYr.toLocaleString()} Hours/Yr</span>
-            <p className="text-[11px] font-sans text-slate-600 mt-1">Exhausted on schema drift, alert fatigue & manual intervention.</p>
-          </div>
-          <div className="bg-white p-4 border border-slate-200 rounded">
-            <span className="text-slate-500 block uppercase mb-1">Weekly Burn Rate</span>
-            <span className="text-base font-bold text-slate-900">${weeklyLoss.toLocaleString()} / Week</span>
-            <p className="text-[11px] font-sans text-slate-600 mt-1">Unhedged engineering operational spend prior to AI stabilization.</p>
-          </div>
-          <div className="bg-white p-4 border border-slate-200 rounded">
-            <span className="text-slate-500 block uppercase mb-1">Target Recovery Multiplier</span>
-            <span className="text-base font-bold text-emerald-700">3.4x ROI</span>
-            <p className="text-[11px] font-sans text-slate-600 mt-1">Projected efficiency reclaim upon Phase 01 pipeline hardening.</p>
-          </div>
-        </div>
-      </div>
+      )}
 
       {/* CROSS-LAYER SYSTEMIC TRIANGULATION MATRIX */}
       <div className="border border-slate-200 bg-white rounded-lg p-6 space-y-4">
