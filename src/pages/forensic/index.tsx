@@ -15,7 +15,6 @@ import { supabase } from '../../lib/supabaseClient';
 import { compressToEncodedURIComponent } from 'lz-string';
 import { calculateForensicMetrics } from '../../lib/forensicCalculus';
 import {
-  computeRegulatoryAuditItems,
   resolveClientIndustry,
   CLIENT_INDUSTRY_OPTIONS,
   type ClientIndustry
@@ -24,8 +23,6 @@ import {
 // Diagnostic Dossier Components & Context
 import { DiagnosticProvider } from '../../context/DiagnosticContext';
 import HeaderScopeBlock from '../../components/diagnostic/HeaderScopeBlock';
-import MetricRelationshipHierarchyLine from '../../components/diagnostic/MetricRelationshipHierarchyLine';
-import BoardExecutiveBriefingBlock from '../../components/diagnostic/BoardExecutiveBriefingBlock';
 import QuadNodeSummaryMatrixTable from '../../components/diagnostic/QuadNodeSummaryMatrixTable';
 
 type FunnelPillar = 'IGF' | 'AVS' | 'HAI';
@@ -840,21 +837,6 @@ export default function ForensicEngineRoot() {
     };
   }, [triangulation]);
 
-  const governanceMetrics = useMemo(() => ({
-    totalLaborTaxPool: alignedCockpitMetrics.annualSalaryLeakage,
-    exposure: alignedCockpitMetrics.unhedgedLegalExposure,
-    decay: 24,
-    spend: 1.2
-  }), [alignedCockpitMetrics]);
-
-  const governanceAnalytics = useMemo(() => ({
-    reliabilityIndex: alignedCockpitMetrics.complianceScore,
-    dominantBasis: "TECHNICAL_DEBT",
-    dominantDriver: "PIPELINE_DRIFT",
-    dominantVisibility: "PARTIAL",
-    sampleSize: 10000
-  }), [alignedCockpitMetrics.complianceScore]);
-
   const diagnosticProviderSector = useMemo(() => {
     if (!triangulation) return 'SERVICES' as const;
     if (triangulation.industry === 'HEALTHCARE_LIFE_SCIENCES') return 'HEALTHCARE' as const;
@@ -1252,8 +1234,8 @@ export default function ForensicEngineRoot() {
 
           <div className="mx-10 my-8">
             <GovernanceSupplementView
-              metrics={governanceMetrics}
-              forensicAnalytics={governanceAnalytics}
+              evidence={cockpitFigures.evidence}
+              capstone={cockpitFigures.capstone}
               orgName={triangulation.companyName.replace(/_/g, ' ')}
             />
           </div>
@@ -1289,7 +1271,7 @@ export default function ForensicEngineRoot() {
                   onClick={() => setDossierTab('INSPECTORATE')}
                   className={`px-4 py-2 transition-colors cursor-pointer rounded-sm ${dossierTab === 'INSPECTORATE' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
                 >
-                  03 // Deployment Gate Specifications
+                  03 // Control Matrix
                 </button>
               </div>
             </div>
@@ -1360,7 +1342,7 @@ export default function ForensicEngineRoot() {
                           Pipeline Hardening & Schema Abstraction
                         </td>
                         <td className="p-4 text-slate-600 leading-relaxed">
-                          Deploy strict OpenAPI schema validation gates and microservice circuit breakers across {companyName.replace(/_/g, ' ')} core systems.
+                          Specify strict OpenAPI schema validation gates and microservice circuit breakers across {companyName.replace(/_/g, ' ')} core systems.
                         </td>
                         <td className="p-4 font-mono text-slate-700 whitespace-nowrap">Weeks 1 – 3</td>
                         <td className="p-4 font-mono text-slate-700 whitespace-nowrap">Senior Data Eng + SecOps</td>
@@ -1406,75 +1388,7 @@ export default function ForensicEngineRoot() {
                   </table>
                 </div>
 
-                {/* Dynamic Client Industry Regulatory Non-Compliance Standards Audit */}
-                {(() => {
-                  const resolvedInd = triangulation.industry;
-                  const matchedOption = CLIENT_INDUSTRY_OPTIONS.find(o => o.value === resolvedInd);
-                  const activeIndustryTitle = matchedOption?.label || "CROSS-SECTOR ENTERPRISE";
-
-                  const dynamicAuditItems = computeRegulatoryAuditItems({
-                    industry: resolvedInd,
-                    responses: triangulation.responses,
-                    isTierThreeExposure: alignedCockpitMetrics.isTierThreeExposure,
-                    regulatoryAlertActive: alignedCockpitMetrics.regulatoryAlertActive,
-                  });
-
-                  return (
-                    <div className="border border-slate-200 bg-slate-50 p-6 rounded-md font-sans">
-                      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-4 pb-3 border-b border-slate-200">
-                        <div>
-                          <span className="font-mono text-xs text-slate-900 block font-bold uppercase tracking-wider">
-                            // Regulatory Non-Compliance Standards Audit
-                          </span>
-                          <span className="text-[11px] font-mono text-slate-500 uppercase tracking-tight block mt-0.5">
-                            CLIENT INDUSTRY VERTICAL: {activeIndustryTitle.toUpperCase()} | TARGET: {companyName.replace(/_/g, ' ')}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-[10px] font-mono text-red-700 bg-red-100 border border-red-200 px-2.5 py-1 rounded font-bold uppercase tracking-wider flex items-center gap-1">
-                            <AlertTriangle size={12} /> {alignedCockpitMetrics.isTierThreeExposure ? 'TIER 3 STATUTORY RISK' : 'ACTIVE FIDUCIARY DEFICIENCIES'}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="space-y-3 font-mono text-xs">
-                        {dynamicAuditItems.length === 0 ? (
-                          <div className="text-slate-500 font-sans italic p-4 bg-white border border-slate-200 rounded">
-                            No critical statutory non-compliance violations detected based on current assessment responses.
-                          </div>
-                        ) : (
-                          dynamicAuditItems.map((item) => (
-                            <div key={item.id} className="bg-white border border-slate-200 p-4 rounded-md flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                              <div className="space-y-1 flex-1">
-                                <div className="flex items-center gap-2 flex-wrap">
-                                  <span className="inline-block bg-red-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider">
-                                    NON-COMPLIANT
-                                  </span>
-                                  <span className="text-slate-900 font-bold tracking-tight">
-                                    {item.standard}
-                                  </span>
-                                  <span className="text-slate-400 text-[11px]">
-                                    // {item.clause}
-                                  </span>
-                                </div>
-                                <p className="text-slate-600 font-sans text-xs pt-1 leading-relaxed">
-                                  {item.finding}
-                                </p>
-                              </div>
-
-                              <div className="md:text-right shrink-0 bg-slate-50 border border-slate-200 px-3.5 py-2 rounded text-[11px] font-sans text-slate-700 w-full md:w-auto">
-                                <span className="font-mono text-[9px] font-bold text-slate-500 uppercase block mb-0.5 md:text-right">
-                                  {item.remediationPhase} REMEDY GATE
-                                </span>
-                                <span className="font-medium text-slate-900">{item.statutoryRemedy}</span>
-                              </div>
-                            </div>
-                          ))
-                        )}
-                      </div>
-                    </div>
-                  );
-                })()}
+                {/* The sector regulatory audit is hidden until the hypothetical-figures step (C6b) is done. */}
 
                 <div className="bg-slate-900 text-white p-6 rounded-md space-y-3 font-sans no-print">
                   <div>
@@ -1518,16 +1432,11 @@ export default function ForensicEngineRoot() {
                 initialOverrides={{
                   organizationName: triangulation.companyName,
                   sector: diagnosticProviderSector,
-                  readinessScoreOverride: alignedCockpitMetrics.complianceScore,
-                  processWasteTaxOverride: alignedCockpitMetrics.annualSalaryLeakage,
-                  promiseGapExposureOverride: alignedCockpitMetrics.unhedgedLegalExposure,
                   rawResponses: triangulation.responses
                 }}
               >
                 <div className="space-y-8 font-sans">
                   <HeaderScopeBlock />
-                  <MetricRelationshipHierarchyLine />
-                  <BoardExecutiveBriefingBlock />
                   <QuadNodeSummaryMatrixTable />
                 </div>
               </DiagnosticProvider>
