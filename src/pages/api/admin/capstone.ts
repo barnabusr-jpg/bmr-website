@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 import { calcCapstone, summarize, toStorable, feeAsMonthsOfCost, carryForwardCosts, type ActivityResult } from '@/lib/capstoneCalc';
 import { parseCapstoneBody, isUuid } from '@/lib/capstoneInput';
 import { labelAdminLines } from '@/lib/capstoneSource';
+import { computeEvidenceFigures } from '@/lib/cockpitFigures';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
@@ -64,7 +65,14 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         .from('audit_capstone').select('*').eq('audit_id', auditId)
         .order('version', { ascending: false }).limit(1).maybeSingle();
       if (error) throw error;
-      return res.status(200).json({ capstone: data ? shape(data) : null });
+      // Answer-based figures for the cockpit, worked out here so every screen and export reads the same numbers.
+      const { data: auditRow, error: auditErr } = await supabaseAdmin
+        .from('audits').select('raw_responses').eq('id', auditId).maybeSingle();
+      if (auditErr) throw auditErr;
+      return res.status(200).json({
+        capstone: data ? shape(data) : null,
+        evidence: computeEvidenceFigures(auditRow?.raw_responses),
+      });
     }
 
     // POST: validate, calculate, save. Salary is used here only and is never stored or logged.
