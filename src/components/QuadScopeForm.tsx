@@ -74,12 +74,12 @@ export default function QuadScopeForm({
         <span className="text-[10px] font-mono tracking-wider text-slate-500 font-bold uppercase block">BEFORE YOUR QUESTIONS</span>
         <h2 className="text-2xl font-extrabold tracking-tight">How AI problems cost your team time</h2>
         <p className="text-sm text-slate-600 leading-relaxed">
-          {companyName ? companyName + ": " : ""}Rough figures are fine. Leave any line blank if you don&apos;t know.
-          We only ask for numbers of people and hours per week. We do not ask for salaries, names or any personal details.
+          {companyName ? companyName + ": " : ""}Rough figures are fine. Leave any line blank if you are not sure.
+          We only ask for the number of people and hours per week. We do not ask for salaries, names, or other personal details.
         </p>
         {replacing && (
           <p className="text-sm text-slate-700 bg-slate-50 border border-slate-200 rounded p-3" data-testid="scope-replacing">
-            You already saved figures. Saving again replaces them. Choose Keep my saved figures to leave them as they are.
+            You already have figures saved. If you save again, your previous figures will be replaced. Choose &apos;Keep my saved figures&apos; to keep them as they are.
           </p>
         )}
       </div>
@@ -90,18 +90,19 @@ export default function QuadScopeForm({
             <div>
               <div className="text-sm font-bold">{c.label}</div>
               <p className="text-xs leading-relaxed text-slate-600 mt-1">{c.prompt}</p>
+              <p className="text-xs text-slate-500 mt-1">Hours are per person, per week.</p>
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              <label className="text-[11px] text-slate-600 block space-y-1">People (0 if none)
+              <label className="text-[11px] text-slate-600 flex flex-col justify-end gap-1">People (0 if none)
                 <input className={input} inputMode="numeric" value={rows[i].people} onChange={(e) => setRow(i, { people: e.target.value })} aria-label={c.label + " people"} />
               </label>
-              <label className="text-[11px] text-slate-600 block space-y-1">Hours per person per week, low
+              <label className="text-[11px] text-slate-600 flex flex-col justify-end gap-1">Hours per week: low
                 <input className={input} inputMode="decimal" value={rows[i].low} onChange={(e) => setRow(i, { low: e.target.value })} aria-label={c.label + " hours low"} />
               </label>
-              <label className="text-[11px] text-slate-600 block space-y-1">Likely
+              <label className="text-[11px] text-slate-600 flex flex-col justify-end gap-1">Likely
                 <input className={input} inputMode="decimal" value={rows[i].likely} onChange={(e) => setRow(i, { likely: e.target.value })} aria-label={c.label + " hours likely"} />
               </label>
-              <label className="text-[11px] text-slate-600 block space-y-1">High
+              <label className="text-[11px] text-slate-600 flex flex-col justify-end gap-1">High
                 <input className={input} inputMode="decimal" value={rows[i].high} onChange={(e) => setRow(i, { high: e.target.value })} aria-label={c.label + " hours high"} />
               </label>
             </div>

@@ -1112,16 +1112,16 @@ export default function ForensicEngineRoot() {
 
                 <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
                   <label className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-bold flex flex-col gap-1 w-full sm:w-auto">
-                    Who provides the scope numbers
+                    Who provides the scope numbers?
                     <select
                       value={scopeMode}
                       onChange={(e) => setScopeMode(e.target.value === 'CLIENT' ? 'CLIENT' : 'BMR')}
                       disabled={isDispatchingBatch}
                       className="border border-slate-300 rounded px-2 py-2 text-xs font-sans normal-case tracking-normal text-slate-900 bg-white"
-                      aria-label="Who provides the scope numbers"
+                      aria-label="Who provides the scope numbers?"
                     >
                       <option value="BMR">BMR provides</option>
-                      <option value="CLIENT">Client provides (Operations Manager form)</option>
+                      <option value="CLIENT">Client provides (on the Operations Manager form)</option>
                     </select>
                   </label>
                   <button
