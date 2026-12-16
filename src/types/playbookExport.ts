@@ -62,7 +62,9 @@ export interface NodeEvaluationRecord {
   recommendedGate: string;
   status: GateStatus;
   statusSource: 'RESPONSE_DERIVED' | 'METHODOLOGY_BASELINE';
-  insulationIntegrityPct: number;
+  insulationIntegrityPct: number | null;   // null when no answers are recorded for the track
+  answeredCount?: number;                   // answers recorded for the track
+  gapCount?: number;                        // answers marked C or D
 }
 
 export interface ComplianceAuditRecord {
