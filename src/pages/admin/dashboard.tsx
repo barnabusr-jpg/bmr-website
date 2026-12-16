@@ -785,7 +785,7 @@ export default function AdminDashboard() {
                                 onChange={(e) => setTeamSizeDraft(prev => ({ ...prev, [audit.id]: e.target.value }))}
                                 placeholder="People"
                                 aria-label="Team size for the illustration"
-                                className="w-28 border border-slate-300 p-2 text-sm font-mono text-slate-900 rounded focus:border-slate-900 outline-none disabled:opacity-40"
+                                className="w-28 bg-white text-slate-900 placeholder:text-slate-400 border border-slate-300 p-2 text-sm font-mono rounded focus:border-slate-900 outline-none disabled:opacity-40 [color-scheme:light]"
                               />
                               <button
                                 type="button"
@@ -813,7 +813,9 @@ export default function AdminDashboard() {
                             </div>
                             <div className="text-xs font-mono">
                               {lockedTeamSize !== null
-                                ? <span className="text-emerald-700 font-bold">LOCKED at {lockedTeamSize} people. The client sees the number.</span>
+                                ? (teamSizeValid && teamSizeNum !== lockedTeamSize
+                                    ? <span className="text-amber-700 font-bold">LOCKED at {lockedTeamSize}. The number you typed is not saved yet. Click Update locked number.</span>
+                                    : <span className="text-emerald-700 font-bold">LOCKED at {lockedTeamSize} {lockedTeamSize === 1 ? "person" : "people"}. The client sees the number.</span>)
                                 : <span className="text-slate-500">NOT LOCKED. The client sees the per-worker line only.</span>}
                             </div>
                           </div>
