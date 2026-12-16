@@ -3,39 +3,31 @@ import {
   GateStatus,
 } from '@/types/playbookExport';
 import { getStatusProvenanceBadge } from '@/lib/playbookExportAdapter';
+import { ACTIVITY_COPY } from '@/lib/capstoneCopy';
+import { describeScopeSource } from '@/lib/cockpitFigures';
+import { STARTING_POINTS, buildStartingPoints, startingPointInputFrom } from '@/lib/startingPoints';
 
 export interface SOWDirectivePayload {
   title: string;
-  price: string;
+  price?: string;            // no longer printed
   scope: string;
   businessImpact?: string;
 }
 
-export interface PdfRegulatoryAuditRow {
-  standard: string;
-  clause: string;
-  finding: string;
-  statutoryRemedy: string;
-  remediationPhase: string;
-}
-
-export interface PdfGovernanceGates {
-  dlpCeiling: string;
-  mutationGate: string;
-  driftTolerance: string;
-  signOffTier: string;
+// Counts taken from the Quad answers (see lib/cockpitFigures.ts).
+export interface PdfEvidence {
+  answered: number;
+  gaps: number;
+  quality: { audited: number; dashboards: number; informal: number; none: number; total: number };
 }
 
 export interface GenerateSOWPdfInput {
   company: string;
   sector?: string;
-  readinessIndex?: number;
-  processWasteTax?: number;
-  promiseGapExposure?: number;
   nodeMatrix?: NodeEvaluationRecord[];
   directives: SOWDirectivePayload[];
-  regulatoryItems?: PdfRegulatoryAuditRow[];
-  governanceGates?: PdfGovernanceGates;
+  evidence?: PdfEvidence | null;   // from the Quad answers
+  capstone?: any | null;           // the saved scope, as returned by /api/admin/capstone
 }
 
 function escapePdfText(text: string): string {
@@ -88,22 +80,17 @@ export async function generatePdf(input: GenerateSOWPdfInput): Promise<Blob> {
   const sectorLabel = (input.sector || 'ENTERPRISE CONTROL PLANE')
     .replace(/_/g, ' ')
     .toUpperCase();
-  const readiness = Math.round(input.readinessIndex ?? 58);
-  const wasteTax = Math.round(input.processWasteTax ?? 0);
-  const promiseGap = Math.round(input.promiseGapExposure ?? 0);
   const nodes = input.nodeMatrix || [];
   const directives = input.directives || [];
-  const regulatoryItems = input.regulatoryItems || [];
-
-  const readinessGap = Math.max(0, Math.min(100, 100 - readiness));
-  const defaultDlp = `$${(Math.round((wasteTax * 0.12) / 1000) * 1000 || 18000).toLocaleString()}`;
-  const defaultMutation = `${Math.max(1, Math.round(readinessGap / 5))} Mutations / 10k Calls`;
-  const gates: PdfGovernanceGates = input.governanceGates || {
-    dlpCeiling: defaultDlp,
-    mutationGate: defaultMutation,
-    driftTolerance: '10.8%',
-    signOffTier: wasteTax > 250000 ? 'EXECUTIVE BOARD LEVEL (CISO / CTO)' : 'PLATFORM STEERCO',
-  };
+  const evidence = input.evidence || null;
+  const capstone = input.capstone || null;
+  const capLines: any[] = capstone?.result?.activities || [];
+  const totalHours = capstone?.result?.totalHoursPerYear || null;
+  const totalCost = capstone?.result?.totalCostPerYear || null;
+  const scopeSource = describeScopeSource(capLines);
+  const scopeShown = !!totalHours && !!scopeSource;
+  const num = (n: number) => Math.round(n).toLocaleString();
+  const usd = (n: number) => '$' + Math.round(n).toLocaleString();
 
   const pages: string[][] = [];
   let currentPageOps: string[] = [];
@@ -177,31 +164,55 @@ export async function generatePdf(input: GenerateSOWPdfInput): Promise<Blob> {
   y = 702;
 
   // Section 01: Executive Diagnostic & Financial Summary
-  drawText('01 // EXECUTIVE DIAGNOSTIC & FINANCIAL SUMMARY', 45, y, 10, true, [0.06, 0.09, 0.16]);
+  drawText('01 // EXECUTIVE DIAGNOSTIC SUMMARY', 45, y, 10, true, [0.06, 0.09, 0.16]);
   y -= 12;
 
   const cardW = 166;
-  const cardH = 52;
+  const cardH = 74;
   const cardY = y - cardH;
+  const grey: [number, number, number] = [0.39, 0.45, 0.55];
+  const ink: [number, number, number] = [0.06, 0.09, 0.16];
+  const body: [number, number, number] = [0.28, 0.33, 0.41];
 
+  // Card 1: evidence score
   drawRect(45, cardY, cardW, cardH, [0.97, 0.98, 0.99], [0.85, 0.88, 0.92]);
-  drawText('AI READINESS INDEX', 55, cardY + 36, 7.5, true, [0.39, 0.45, 0.55]);
-  drawText(
-    `${readiness} / 100`,
-    55,
-    cardY + 14,
-    16,
-    true,
-    readiness >= 70 ? [0.02, 0.47, 0.34] : [0.73, 0.11, 0.11]
-  );
+  drawText('EVIDENCE SCORE', 55, cardY + 60, 7.5, true, grey);
+  if (evidence) {
+    drawText(`${evidence.gaps} of ${evidence.answered}`, 55, cardY + 38, 16, true, ink);
+    drawText('answers describe a gap', 55, cardY + 24, 7.5, false, body);
+    drawText('Source: the four stakeholder tracks', 55, cardY + 8, 6.5, false, grey);
+  } else {
+    drawText('Not available', 55, cardY + 36, 12, true, grey);
+    drawText('No stakeholder answers are recorded.', 55, cardY + 22, 7.5, false, body);
+  }
 
-  drawRect(45 + cardW + 12, cardY, cardW, cardH, [0.97, 0.98, 0.99], [0.85, 0.88, 0.92]);
-  drawText('PROCESS WASTE TAX (ANNUAL)', 55 + cardW + 12, cardY + 36, 7.5, true, [0.39, 0.45, 0.55]);
-  drawText(`$${wasteTax.toLocaleString()}`, 55 + cardW + 12, cardY + 14, 15, true, [0.06, 0.09, 0.16]);
+  // Card 2: time spent (saved scope)
+  const c2x = 45 + cardW + 12;
+  drawRect(c2x, cardY, cardW, cardH, [0.97, 0.98, 0.99], [0.85, 0.88, 0.92]);
+  drawText('TIME SPENT ON REWORK AND', c2x + 10, cardY + 60, 7, true, grey);
+  drawText('RE-CHECKING AI OUTPUT', c2x + 10, cardY + 51, 7, true, grey);
+  if (scopeShown && totalHours) {
+    drawText(`${num(totalHours.likely)} hrs / year (likely)`, c2x + 10, cardY + 36, 11, true, ink);
+    drawText(`Range: ${num(totalHours.low)} to ${num(totalHours.high)} hours.`, c2x + 10, cardY + 24, 7.5, false, body);
+    wrapLines(`Source: ${scopeSource}`, 40).forEach((line, i) => drawText(line, c2x + 10, cardY + 12 - i * 8, 6.5, false, grey));
+  } else {
+    drawText('Not calculated', c2x + 10, cardY + 34, 11, true, grey);
+    drawText('Scope numbers are missing for this audit.', c2x + 10, cardY + 22, 7, false, body);
+  }
 
-  drawRect(45 + (cardW + 12) * 2, cardY, cardW, cardH, [0.99, 0.95, 0.95], [0.98, 0.79, 0.79]);
-  drawText('PROMISE GAP ANNUAL RISK', 55 + (cardW + 12) * 2, cardY + 36, 7.5, true, [0.73, 0.11, 0.11]);
-  drawText(`$${promiseGap.toLocaleString()}`, 55 + (cardW + 12) * 2, cardY + 14, 15, true, [0.73, 0.11, 0.11]);
+  // Card 3: evidence quality
+  const c3x = 45 + (cardW + 12) * 2;
+  drawRect(c3x, cardY, cardW, cardH, [0.97, 0.98, 0.99], [0.85, 0.88, 0.92]);
+  drawText('EVIDENCE QUALITY', c3x + 10, cardY + 60, 7.5, true, grey);
+  if (evidence && evidence.quality.total > 0) {
+    const q = evidence.quality;
+    drawText(`${q.audited} of ${q.total}`, c3x + 10, cardY + 38, 16, true, ink);
+    drawText('rest on audited records', c3x + 10, cardY + 24, 7.5, false, body);
+    drawText(`Dashboards ${q.dashboards}  Informal ${q.informal}  No visibility ${q.none}`, c3x + 10, cardY + 10, 6.2, false, grey);
+  } else {
+    drawText('Not available', c3x + 10, cardY + 36, 12, true, grey);
+    drawText('No stakeholder answers are recorded.', c3x + 10, cardY + 22, 7.5, false, body);
+  }
 
   y = cardY - 22;
 
@@ -214,7 +225,7 @@ export async function generatePdf(input: GenerateSOWPdfInput): Promise<Blob> {
     drawRect(45, y - 16, 522, 20, [0.06, 0.09, 0.16]);
     drawText('CONTROL PLANE NODE', 52, y - 10, 7.5, true, [1, 1, 1]);
     drawText('OBSERVED PATTERN & RECOMMENDED GATE', 195, y - 10, 7.5, true, [1, 1, 1]);
-    drawText('INSULATION', 435, y - 10, 7.5, true, [1, 1, 1]);
+    drawText('ANSWERS', 437, y - 10, 7.5, true, [1, 1, 1]);
     drawText('STATUS', 495, y - 10, 7.5, true, [1, 1, 1]);
     y -= 20;
 
@@ -249,7 +260,12 @@ export async function generatePdf(input: GenerateSOWPdfInput): Promise<Blob> {
         textCursor -= 9.5;
       });
 
-      drawText(`${node.insulationIntegrityPct}%`, 443, y - 16, 9, true, [0.06, 0.09, 0.16]);
+      if (node.answeredCount) {
+        drawText(`${node.gapCount ?? 0} of ${node.answeredCount}`, 437, y - 16, 8, true, [0.06, 0.09, 0.16]);
+        drawText('are gaps', 437, y - 26, 6.5, false, [0.39, 0.45, 0.55]);
+      } else {
+        drawText('None recorded', 437, y - 16, 7, false, [0.39, 0.45, 0.55]);
+      }
 
       drawRect(486, y - 22, 75, 14, badgeBg, badgeBorder);
       drawText(badge.label, 490, y - 18, 6.5, true, badgeText);
@@ -261,129 +277,96 @@ export async function generatePdf(input: GenerateSOWPdfInput): Promise<Blob> {
     y -= 20;
   }
 
-  // Section 03: Process Waste Tax & Capacity Loss Ledger
-  ensureSpace(140, 'WASTE TAX LEDGER');
-  drawText('03 // PROCESS WASTE TAX & CAPACITY LOSS LEDGER', 45, y, 10, true, [0.06, 0.09, 0.16]);
+  // Section 03: Time spent ledger (the saved scope)
+  ensureSpace(140, 'TIME SPENT LEDGER');
+  drawText('03 // TIME SPENT LEDGER', 45, y, 10, true, ink);
   y -= 16;
 
-  drawRect(45, y - 16, 522, 20, [0.94, 0.96, 0.98], [0.85, 0.88, 0.92]);
-  drawText('COST VECTOR CATEGORY', 52, y - 10, 7.5, true, [0.2, 0.25, 0.33]);
-  drawText('OPERATIONAL FRICTION ROOT CAUSE', 225, y - 10, 7.5, true, [0.2, 0.25, 0.33]);
-  drawText('ANNUAL IMPACT', 490, y - 10, 7.5, true, [0.2, 0.25, 0.33]);
-  y -= 20;
+  if (scopeShown && totalHours) {
+    drawRect(45, y - 16, 522, 20, [0.94, 0.96, 0.98], [0.85, 0.88, 0.92]);
+    drawText('ACTIVITY', 52, y - 10, 7.5, true, [0.2, 0.25, 0.33]);
+    drawText('PEOPLE', 180, y - 10, 7.5, true, [0.2, 0.25, 0.33]);
+    drawText('HOURS / YEAR (LOW / LIKELY / HIGH)', 220, y - 10, 7.5, true, [0.2, 0.25, 0.33]);
+    drawText('COST PER YEAR', 365, y - 10, 7.5, true, [0.2, 0.25, 0.33]);
+    drawText('SOURCE', 480, y - 10, 7.5, true, [0.2, 0.25, 0.33]);
+    y -= 20;
 
-  const ledgerRows = [
-    {
-      vector: 'API Architecture & Pipeline Drift',
-      cause: 'Schema mutations without contract enforcement trigger downstream breaks.',
-      impact: Math.round(wasteTax * 0.45),
-    },
-    {
-      vector: 'Alert Fatigue & Manual Triage',
-      cause: 'Noisy telemetry and unprioritized alerts consume engineering cycles.',
-      impact: Math.round(wasteTax * 0.35),
-    },
-    {
-      vector: 'Governance & Context Drift',
-      cause: 'Unmonitored payload ingestion creates repetitive compliance rework.',
-      impact: Math.round(wasteTax * 0.20),
-    },
-  ];
+    for (const c of ACTIVITY_COPY) {
+      const l = capLines.find((x) => x.key === c.key);
+      const provided = !!l && l.status === 'PROVIDED';
+      const srcLines = provided ? wrapLines(String(l.source || 'provided by BMR'), 17) : [''];
+      const rowH = Math.max(26, srcLines.length * 8 + 12);
+      ensureSpace(rowH + 4, 'TIME SPENT LEDGER');
+      drawRect(45, y - rowH, 522, rowH, [1, 1, 1], [0.88, 0.91, 0.94]);
+      drawText(c.label, 52, y - 16, 8, true, ink);
+      if (provided) {
+        drawText(String(l.people), 180, y - 16, 8, false, body);
+        if (l.hoursPerYear) {
+          drawText(`${num(l.hoursPerYear.low)} / ${num(l.hoursPerYear.likely)} / ${num(l.hoursPerYear.high)} hrs`, 220, y - 16, 7.5, false, body);
+        }
+        drawText(
+          l.costPerYear ? `${usd(l.costPerYear.low)} / ${usd(l.costPerYear.likely)} / ${usd(l.costPerYear.high)}` : 'No salary given',
+          365, y - 16, 7, false, body
+        );
+        srcLines.forEach((line, i) => drawText(line, 480, y - 14 - i * 8, 6.5, false, body));
+      } else {
+        drawText('Not provided', 180, y - 16, 7.5, false, grey);
+      }
+      y -= rowH;
+    }
 
-  for (const row of ledgerRows) {
-    const rowH = 26;
-    ensureSpace(rowH + 4, 'WASTE TAX LEDGER');
-    drawRect(45, y - rowH, 522, rowH, [1, 1, 1], [0.88, 0.91, 0.94]);
-    drawText(row.vector, 52, y - 16, 8, true, [0.06, 0.09, 0.16]);
-    drawText(row.cause, 225, y - 16, 7.5, false, [0.28, 0.33, 0.41]);
-    drawText(`$${row.impact.toLocaleString()}`, 495, y - 16, 8, true, [0.06, 0.09, 0.16]);
-    y -= rowH;
+    drawRect(45, y - 24, 522, 24, [0.97, 0.98, 0.99], [0.75, 0.8, 0.86]);
+    drawText('TOTAL', 52, y - 15, 8, true, ink);
+    drawText(`${num(totalHours.low)} / ${num(totalHours.likely)} / ${num(totalHours.high)} hrs`, 220, y - 15, 7.5, true, ink);
+    drawText(
+      totalCost ? `${usd(totalCost.low)} / ${usd(totalCost.likely)} / ${usd(totalCost.high)}` : 'No salary given',
+      365, y - 15, 7, true, ink
+    );
+    y -= 36;
+  } else {
+    drawRect(45, y - 28, 522, 28, [1, 1, 1], [0.88, 0.91, 0.94]);
+    drawText('Scope numbers are missing for this audit.', 52, y - 17, 8, false, grey);
+    y -= 40;
   }
 
-  // Total Row
-  drawRect(45, y - 24, 522, 24, [0.97, 0.98, 0.99], [0.75, 0.8, 0.86]);
-  drawText('TOTAL CONSOLIDATED PROCESS WASTE TAX', 52, y - 15, 8, true, [0.06, 0.09, 0.16]);
-  drawText(`$${wasteTax.toLocaleString()}`, 492, y - 15, 8.5, true, [0.73, 0.11, 0.11]);
-  y -= 36;
-
   // =========================================================================
-  // PAGE 2: REGULATORY AUDIT + CONTROL PLANE GATES + AUTHORIZED SOW TRACKS
+  // PAGE 2: SUGGESTED STARTING POINTS + AUTHORIZED SOW TRACKS
+  // The sector regulatory audit is not printed until the hypothetical-figures
+  // step (C6b) is done.
   // =========================================================================
-  startNewPage('GOVERNANCE & SOW SPECIFICATION');
+  startNewPage('STARTING POINTS & SOW');
 
-  // Section 04: Client Industry Regulatory Compliance Audit
-  drawText(`04 // REGULATORY NON-COMPLIANCE STANDARDS AUDIT (${sectorLabel})`, 45, y, 10, true, [0.06, 0.09, 0.16]);
+  drawText(`04 // ${STARTING_POINTS.heading.toUpperCase()}`, 45, y, 10, true, ink);
   y -= 14;
+  wrapLines(STARTING_POINTS.intro, 110).forEach((line) => {
+    drawText(line, 45, y, 8, false, body);
+    y -= 10;
+  });
+  y -= 4;
 
-  const effectiveRegItems: PdfRegulatoryAuditRow[] =
-    regulatoryItems.length > 0
-      ? regulatoryItems
-      : [
-          {
-            standard: 'ISO 9001:2015',
-            clause: 'Clause 8.5.1',
-            finding: 'Uncontrolled schema alterations in production messaging queues.',
-            statutoryRemedy: 'Enforce strict schema validation contracts prior to execution.',
-            remediationPhase: 'PHASE 01',
-          },
-          {
-            standard: 'SOC 2 Type II',
-            clause: 'CC7.2 / CC8.1',
-            finding: 'Telemetry saturation and alert desensitization obscure anomaly detection.',
-            statutoryRemedy: 'Deploy sliding-window telemetry filtering & escalation thresholds.',
-            remediationPhase: 'PHASE 02',
-          },
-        ];
-
-  for (const reg of effectiveRegItems) {
-    const findingLines = wrapLines(reg.finding, 86);
-    const remedyLines = wrapLines(`Remedy (${reg.remediationPhase}): ${reg.statutoryRemedy}`, 86);
-    const cardHeight = 20 + (findingLines.length + remedyLines.length) * 9.5;
-    ensureSpace(cardHeight + 6, 'REGULATORY AUDIT');
-
-    drawRect(45, y - cardHeight, 522, cardHeight, [1, 1, 1], [0.88, 0.91, 0.94]);
-    drawRect(52, y - 15, 68, 11, [0.86, 0.15, 0.15]);
-    drawText('NON-COMPLIANT', 55, y - 12, 6, true, [1, 1, 1]);
-    drawText(`${reg.standard} // ${reg.clause}`, 128, y - 13, 8, true, [0.06, 0.09, 0.16]);
-
-    let cursor = y - 24;
-    findingLines.forEach((line) => {
-      drawText(line, 54, cursor, 7.5, false, [0.25, 0.3, 0.38]);
-      cursor -= 9.5;
-    });
-    remedyLines.forEach((line) => {
-      drawText(line, 54, cursor, 7.5, true, [0.06, 0.09, 0.16]);
-      cursor -= 9.5;
-    });
-
-    y -= cardHeight + 6;
-  }
-
-  y -= 10;
-
-  // Section 05: Calibrated Pre-Automation Control Plane Gates
-  ensureSpace(85, 'CONTROL PLANE GATES');
-  drawText(`05 // CALIBRATED CONTROL PLANE GATES (${gates.signOffTier})`, 45, y, 10, true, [0.06, 0.09, 0.16]);
+  const points = buildStartingPoints(startingPointInputFrom(evidence, capstone));
+  const pointLines = points.map((pt) => wrapLines(pt.text, 36));
+  const pointH = 30 + Math.max(...pointLines.map((l) => l.length)) * 9.5;
+  ensureSpace(pointH + 50, 'SUGGESTED STARTING POINTS');
+  const pointY = y - pointH;
+  points.forEach((pt, i) => {
+    const x = 45 + (cardW + 12) * i;
+    drawRect(x, pointY, cardW, pointH, [0.97, 0.98, 0.99], [0.85, 0.88, 0.92]);
+    drawText(pt.title.toUpperCase(), x + 9, pointY + pointH - 14, 7, true, grey);
+    pointLines[i].forEach((line, k) => drawText(line, x + 9, pointY + pointH - 28 - k * 9.5, 7.5, false, ink));
+  });
+  y = pointY - 14;
+  drawText(STARTING_POINTS.signOff, 45, y, 8, true, ink);
   y -= 12;
-
-  const gateCardY = y - 44;
-  drawRect(45, gateCardY, cardW, 44, [0.97, 0.98, 0.99], [0.85, 0.88, 0.92]);
-  drawText('DLP RISK EXPOSURE CEILING', 54, gateCardY + 30, 7, true, [0.39, 0.45, 0.55]);
-  drawText(gates.dlpCeiling, 54, gateCardY + 12, 12, true, [0.06, 0.09, 0.16]);
-
-  drawRect(45 + cardW + 12, gateCardY, cardW, 44, [0.97, 0.98, 0.99], [0.85, 0.88, 0.92]);
-  drawText('API SCHEMA MUTATION GATE', 54 + cardW + 12, gateCardY + 30, 7, true, [0.39, 0.45, 0.55]);
-  drawText(gates.mutationGate, 54 + cardW + 12, gateCardY + 12, 11, true, [0.06, 0.09, 0.16]);
-
-  drawRect(45 + (cardW + 12) * 2, gateCardY, cardW, 44, [0.97, 0.98, 0.99], [0.85, 0.88, 0.92]);
-  drawText('MAX PROCESS DRIFT TOLERANCE', 54 + (cardW + 12) * 2, gateCardY + 30, 7, true, [0.39, 0.45, 0.55]);
-  drawText(`${gates.driftTolerance} (${readinessGap}% Gap)`, 54 + (cardW + 12) * 2, gateCardY + 12, 11, true, [0.06, 0.09, 0.16]);
-
-  y = gateCardY - 18;
+  wrapLines(STARTING_POINTS.failure, 110).forEach((line) => {
+    drawText(line, 45, y, 8, false, body);
+    y -= 10;
+  });
+  y -= 14;
 
   // Section 06: Authorized Statement of Work Remediation Tracks
   ensureSpace(80, 'SOW REMEDIATION TRACKS');
-  drawText('06 // AUTHORIZED STATEMENT OF WORK REMEDIATION TRACKS', 45, y, 10, true, [0.06, 0.09, 0.16]);
+  drawText('05 // AUTHORIZED STATEMENT OF WORK REMEDIATION TRACKS', 45, y, 10, true, [0.06, 0.09, 0.16]);
   y -= 14;
 
   directives.forEach((dir, idx) => {
@@ -394,7 +377,6 @@ export async function generatePdf(input: GenerateSOWPdfInput): Promise<Blob> {
 
     drawRect(45, y - boxH, 522, boxH, [0.98, 0.99, 1], [0.85, 0.88, 0.92]);
     drawText(`0${idx + 1} // ${dir.title}`, 55, y - 14, 9.5, true, [0.06, 0.09, 0.16]);
-    drawText(`[${dir.price.toUpperCase()}]`, 465, y - 14, 8, true, [0.02, 0.47, 0.34]);
 
     let lineY = y - 26;
     scopeLines.forEach((line) => {
