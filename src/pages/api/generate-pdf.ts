@@ -81,41 +81,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     const safeOrgName = escapeHtml(audit.org_name || "Evaluation Client System");
     const dbDecay = audit.decay_pct || 24;
-    const spend = parseFloat(audit.ai_spend) || 1.2;
-    const fteCount = audit.roi_pct
-      ? parseInt(audit.roi_pct, 10)
-      : Math.round((spend * 1000000) / 200000) || 6;
-
-    const historicalAnchorTime = new Date(audit.created_at).getTime();
-    const currentRealTime = Date.now();
-    const elapsedSeconds = Math.max(0, (currentRealTime - historicalAnchorTime) / 1000);
-
-    const sector = audit.sector || "other";
-    const laborMultiplier = sector === "finance" ? 0.5 : sector === "healthcare" ? 0.45 : 0.4;
     const brandHexAccent = "#dc2626";
 
-    const totalLaborTaxPool = (dbDecay / 100) * laborMultiplier * (fteCount * 160000 * 1.3);
-    const exposure = (dbDecay > 60 ? 0.30 : 0.18) * (spend * 1000000) * 1.15;
-    const totalErosion = (exposure / 31536000) * elapsedSeconds;
-
-    const secureAnomalies = [
-      {
-        id: `Finding #1 // Estimated Impact $${(totalLaborTaxPool * 0.35).toLocaleString(undefined, { maximumFractionDigits: 0 })}`,
-        description: "Diagnostic parameters verified. Root cause analytics and integration vectors are compiled and locked under initial intake protocols."
-      },
-      {
-        id: `Finding #2 // Estimated Impact $${(totalLaborTaxPool * 0.28).toLocaleString(undefined, { maximumFractionDigits: 0 })}`,
-        description: "Diagnostic parameters verified. Root cause analytics and integration vectors are compiled and locked under initial intake protocols."
-      },
-      {
-        id: `Finding #3 // Estimated Impact $${(totalLaborTaxPool * 0.22).toLocaleString(undefined, { maximumFractionDigits: 0 })}`,
-        description: "Diagnostic parameters verified. Root cause analytics and integration vectors are compiled and locked under initial intake protocols."
-      },
-      {
-        id: `Finding #4 // Estimated Impact $${(totalLaborTaxPool * 0.15).toLocaleString(undefined, { maximumFractionDigits: 0 })}`,
-        description: "Diagnostic parameters verified. Root cause analytics and integration vectors are compiled and locked under initial intake protocols."
-      }
-    ];
+    // Findings are not itemised or priced here. The full findings come from the later stages.
+    const secureAnomalies = [1, 2, 3, 4].map(() => ({
+      description: "Diagnostic parameters verified. Root cause analytics and integration vectors are compiled and locked under initial intake protocols."
+    }));
 
     const htmlCanvasContent = `
       <!DOCTYPE html>
@@ -206,20 +177,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
                   <div class="cell-label">AI Readiness Gap</div>
                   <div class="cell-value"><span>${100 - dbDecay}%</span> Readiness</div>
                 </div>
-                <div class="metric-cell">
-                  <div class="cell-label">Process Waste Tax</div>
-                  <div class="cell-value"><span>$${totalLaborTaxPool.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span> Liability</div>
-                </div>
-                <div class="metric-cell">
-                  <div class="cell-label">Total Promise Gap™ Exposure</div>
-                  <div class="cell-value"><span>$${exposure.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span> Capital Risk</div>
-                </div>
               </div>
-            </div>
-            <div class="placard-right">
-              <span class="erosion-label">Estimated Loss To Date</span>
-              <div class="erosion-val">$${totalErosion.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
-              <span class="cell-label" style="display:block; margin-top:4px;">Calculated loss since initial assessment</span>
             </div>
           </div>
 
@@ -233,7 +191,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
                   <span>Pending Review</span>
                 </div>
                 <div>
-                  <div class="node-title">${frac.id}</div>
                   <div class="node-desc">${frac.description}</div>
                 </div>
                 <div>

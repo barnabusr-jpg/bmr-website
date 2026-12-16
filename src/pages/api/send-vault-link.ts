@@ -134,6 +134,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
                             </a>
                           </div>
 
+                          <div style="margin: 0 0 24px 0; text-align: center;">
+                            <a href="https://calendly.com/hello-bmradvisory/forensic-briefing" target="_blank" style="background: #ffffff; color: #0f172a; padding: 14px 28px; font-weight: 700; text-decoration: none; display: inline-block; font-size: 14px; border: 2px solid #0f172a; border-radius: 4px;">
+                              Schedule a Conversation
+                            </a>
+                          </div>
+
                           <p style="font-size: 13px; line-height: 1.6; color: #475569; margin: 0 0 8px 0;">
                             Anyone who has the link can see your results. Only share it with people you want to have access.
                           </p>
