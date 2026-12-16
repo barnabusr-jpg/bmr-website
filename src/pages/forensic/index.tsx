@@ -4,6 +4,8 @@ import { useState, useEffect, useMemo, useRef, useCallback, type FormEvent } fro
 import ForensicDiagnosticWizard from '../../components/ForensicDiagnosticWizard';
 import ForensicCommandCockpit from '../../components/ForensicCommandCockpit';
 import QuadScopeForm from '../../components/QuadScopeForm';
+import ScopeLedgerTable from '../../components/ScopeLedgerTable';
+import type { CockpitFigures } from '../../components/ForensicCommandCockpit';
 import { GovernanceSupplementView } from '../../components/GovernanceSupplementView';
 import {
   ShieldAlert, ArrowRight, Users, CheckCircle, Mail, Loader2, Lock,
@@ -169,6 +171,8 @@ export default function ForensicEngineRoot() {
   const [isDispatchingBatch, setIsDispatchingBatch] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [activeAuditId, setActiveAuditId] = useState<string | null>(null);
+  // Saved scope and answer-based figures for the cockpit, read once from the admin-only route.
+  const [cockpitFigures, setCockpitFigures] = useState<CockpitFigures>({ status: 'loading', capstone: null, evidence: null });
 
   const isSyncingRef = useRef(false);
   const didBootRef = useRef(false);
@@ -776,6 +780,33 @@ export default function ForensicEngineRoot() {
     setTimeout(() => { synchronizeEngineDataMatrix(true); }, 0);
   };
 
+  useEffect(() => {
+    if (viewState !== 'COCKPIT') return;
+    const auditId = cleanUuid(activeAuditId || activeAuditIdRef.current);
+    if (!auditId) {
+      setCockpitFigures({ status: 'unavailable', capstone: null, evidence: null });
+      return;
+    }
+    let live = true;
+    setCockpitFigures({ status: 'loading', capstone: null, evidence: null });
+    (async () => {
+      try {
+        const res = await sendWithSession(`/api/admin/capstone?auditId=${encodeURIComponent(auditId)}`);
+        if (!live) return;
+        if (!res.ok) {
+          setCockpitFigures({ status: 'unavailable', capstone: null, evidence: null });
+          return;
+        }
+        const json = await res.json();
+        if (!live) return;
+        setCockpitFigures({ status: 'ready', capstone: json.capstone || null, evidence: json.evidence || null });
+      } catch {
+        if (live) setCockpitFigures({ status: 'unavailable', capstone: null, evidence: null });
+      }
+    })();
+    return () => { live = false; };
+  }, [viewState, activeAuditId]);
+
   const allPersonasComplete = useMemo(() => {
     if (!triangulation?.completions) return false;
     const c = triangulation.completions;
@@ -1216,6 +1247,7 @@ export default function ForensicEngineRoot() {
             completions={triangulation.completions}
             responses={triangulation.responses}
             onSelectSOW={() => setDossierTab('REMEDIATION')}
+            figures={cockpitFigures}
           />
 
           <div className="mx-10 my-8">
@@ -1245,7 +1277,7 @@ export default function ForensicEngineRoot() {
                   onClick={() => setDossierTab('METRICS')}
                   className={`px-4 py-2 transition-colors cursor-pointer rounded-sm ${dossierTab === 'METRICS' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
                 >
-                  01 // Process Waste Tax Ledger
+                  01 // Time Spent Ledger
                 </button>
                 <button
                   onClick={() => setDossierTab('REMEDIATION')}
@@ -1262,51 +1294,27 @@ export default function ForensicEngineRoot() {
               </div>
             </div>
 
-            {/* TAB 01: Process Waste Tax Ledger */}
+            {/* TAB 01: Time Spent Ledger (the saved scope) */}
             {dossierTab === 'METRICS' && (
               <div className="space-y-6">
-                <p className="text-sm text-slate-600 font-sans leading-relaxed">
-                  This framework maps live cross-persona diagnostic responses to identify risk vectors across engineering pipelines for <strong className="text-slate-900 font-bold">{companyName.replace(/_/g, ' ')}</strong>. Below is the itemized cost ledger of your operational waste profile.
-                </p>
-
-                <div className="border border-slate-200 rounded-md overflow-hidden font-mono text-xs">
-                  <table className="w-full text-left">
-                    <thead className="bg-slate-100 text-slate-700 uppercase tracking-wider border-b border-slate-200">
-                      <tr>
-                        <th className="p-4 font-bold">Cost Vector Category</th>
-                        <th className="p-4 font-bold">Operational Friction Root Cause</th>
-                        <th className="p-4 font-bold">Engineering Drag</th>
-                        <th className="p-4 font-bold text-right">Annual Impact</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-200">
-                      <tr>
-                        <td className="p-4 font-bold text-slate-900">API Architecture & Pipeline Drift</td>
-                        <td className="p-4 text-slate-600">Schema mutations without contract testing cause downstream failures.</td>
-                        <td className="p-4 text-amber-700 font-bold">~4,800 Hrs/Yr</td>
-                        <td className="p-4 text-right font-bold text-slate-900">${Math.round(alignedCockpitMetrics.annualSalaryLeakage * 0.45).toLocaleString()}</td>
-                      </tr>
-                      <tr>
-                        <td className="p-4 font-bold text-slate-900">Alert Fatigue & Manual Triage</td>
-                        <td className="p-4 text-slate-600">Noisy telemetry and false positive alerts consume daily engineering cycles.</td>
-                        <td className="p-4 text-amber-700 font-bold">~3,400 Hrs/Yr</td>
-                        <td className="p-4 text-right font-bold text-slate-900">${Math.round(alignedCockpitMetrics.annualSalaryLeakage * 0.35).toLocaleString()}</td>
-                      </tr>
-                      <tr>
-                        <td className="p-4 font-bold text-slate-900">Governance & Context Integrity Drift</td>
-                        <td className="p-4 text-slate-600">Unmonitored prompt and payload ingestion creates repetitive compliance rework.</td>
-                        <td className="p-4 text-amber-700 font-bold">~2,441 Hrs/Yr</td>
-                        <td className="p-4 text-right font-bold text-slate-900">${Math.round(alignedCockpitMetrics.annualSalaryLeakage * 0.20).toLocaleString()}</td>
-                      </tr>
-                    </tbody>
-                    <tfoot className="bg-slate-50 border-t-2 border-slate-300 font-bold">
-                      <tr>
-                        <td colSpan={3} className="p-4 text-slate-900 uppercase">Total Consolidated Process Waste Tax</td>
-                        <td className="p-4 text-right text-red-700 text-sm">${Math.round(alignedCockpitMetrics.annualSalaryLeakage).toLocaleString()}</td>
-                      </tr>
-                    </tfoot>
-                  </table>
-                </div>
+                {cockpitFigures.capstone?.result?.totalHoursPerYear ? (
+                  <>
+                    <p className="text-sm text-slate-600 font-sans leading-relaxed">
+                      Below are the scope figures entered for <strong className="text-slate-900 font-bold">{companyName.replace(/_/g, ' ')}</strong>: people and hours for the four activities, with who provided each line.
+                    </p>
+                    <div className="border border-slate-200 rounded-md overflow-hidden font-mono text-xs">
+                      <ScopeLedgerTable capstone={cockpitFigures.capstone} />
+                    </div>
+                  </>
+                ) : (
+                  <p className="text-sm text-slate-600 font-sans leading-relaxed">
+                    {cockpitFigures.status === 'unavailable'
+                      ? 'The figures could not be loaded.'
+                      : cockpitFigures.status === 'loading'
+                        ? 'Loading'
+                        : 'Scope numbers are missing for this audit. Please enter them in the Capstone panel on the dashboard or ask the Ops Manager to fill out the form.'}
+                  </p>
+                )}
               </div>
             )}
 
