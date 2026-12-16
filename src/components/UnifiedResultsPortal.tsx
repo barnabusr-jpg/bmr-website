@@ -1,12 +1,10 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useMemo } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/router";
-import { useSearchParams } from "next/navigation";
 import { Unlock, Activity } from "lucide-react";
 import { AuditRecord } from "@/types/database.types";
 import { isFiniteNumber } from "@/utils/auditGuards";
-import { supabase } from "@/lib/supabaseClient";
 
 interface UnifiedResultsPortalProps {
   auditId?: string;
@@ -18,13 +16,6 @@ interface DisplayAnomaly {
   severity: string;
   directive: string;
 }
-
-const SECTOR_MULTIPLIERS: Record<string, number> = {
-  FINANCE: 1.35, FINANCIAL_SERVICES: 1.35, COMPLIANCE: 1.35,
-  HEALTHCARE: 1.40, LIABILITY: 1.40, INDUSTRIAL: 1.15,
-  MANUFACTURING: 1.15, OPERATIONS: 1.15, SERVICES: 1.20,
-  LABOR: 1.20, DEFAULT: 1.28
-};
 
 const DIMENSION_TITLES: Record<string, { label: string; description: string }> = {
   NODE_01_AVS_01: { label: "Data Safety Rules", description: "Enforcing verification rules before outside or vendor data enters your AI models." },
@@ -39,77 +30,17 @@ const DIMENSION_TITLES: Record<string, { label: string; description: string }> =
   NODE_03_AVS_03: { label: "Emergency Playbooks", description: "Clear, step-by-step playbooks to guide teams when an automated workflow fails or produces questionable output." }
 };
 
-// Hypothetical running figure. Shown only in the admin workshop view, never to clients.
-// The yearly rate is stated next to it; there is no speed-up and no made-up fallback figure.
-function HypotheticalTicker({ startedAt, yearlyRate }: { startedAt?: string; yearlyRate: number }) {
-  const anchorTimeRef = useRef<number>(Date.now());
-  const [elapsedSeconds, setElapsedSeconds] = useState<number>(0);
-
-  useEffect(() => {
-    const parsed = startedAt ? Date.parse(startedAt) : Number.NaN;
-    anchorTimeRef.current = !Number.isNaN(parsed) && parsed > 0 && parsed < Date.now() ? parsed : Date.now();
-    setElapsedSeconds(Math.max(0, (Date.now() - anchorTimeRef.current) / 1000));
-    const interval = setInterval(() => {
-      setElapsedSeconds(Math.max(0, (Date.now() - anchorTimeRef.current) / 1000));
-    }, 250);
-    return () => clearInterval(interval);
-  }, [startedAt]);
-
-  if (!isFiniteNumber(yearlyRate) || yearlyRate <= 0) return null;
-  const accumulated = (yearlyRate / 31536000) * elapsedSeconds;
-
-  return (
-    <div className="font-mono font-bold tracking-tight tabular-nums text-amber-800 leading-none text-3xl">
-      {"$" + accumulated.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-    </div>
-  );
-}
+const SCHEDULE_URL = "https://calendly.com/hello-bmradvisory/forensic-briefing";
+const SURVEY_HOURS_PER_WEEK = 6.4;
+const WEEKS_PER_YEAR = 52;
+const FULL_TIME_HOURS_PER_YEAR = 2080;
 
 export default function UnifiedResultsPortal({ auditId }: UnifiedResultsPortalProps) {
   const router = useRouter();
-  const searchParams = useSearchParams();
-
   const resolvedId = auditId || (typeof router?.query?.id === "string" ? router.query.id : null);
-
-  // Values in the web address are used only for the admin workshop view (see isWorkshop below).
-  const live_sync = searchParams?.get("live_sync");
-  const decay = searchParams?.get("decay");
-  const querySpend = searchParams?.get("spend");
-  const queryFte = searchParams?.get("fte");
-  const tax = searchParams?.get("tax");
-  const querySector = searchParams?.get("sector");
 
   const [audit, setAudit] = useState<AuditRecord | null>(null);
   const [loading, setLoading] = useState(true);
-  const [isAdmin, setIsAdmin] = useState(false);
-
-  // Only a signed-in admin can switch on the workshop view. Anyone else opening the same address
-  // sees the normal client page and nothing from the address is used.
-  useEffect(() => {
-    if (live_sync !== "true") return;
-    let cancelled = false;
-    (async () => {
-      try {
-        const { data } = await supabase.auth.getSession();
-        const token = data?.session?.access_token;
-        if (!token) return;
-        const res = await fetch("/api/admin/whoami", {
-          headers: { Authorization: `Bearer ${token}` },
-          cache: "no-store",
-        });
-        if (!res.ok) return;
-        const body = await res.json();
-        if (!cancelled && body?.admin === true) setIsAdmin(true);
-      } catch {
-        /* not an admin view */
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [live_sync]);
-
-  const isWorkshop = isAdmin && live_sync === "true";
 
   useEffect(() => {
     if (!resolvedId) return;
@@ -175,36 +106,18 @@ export default function UnifiedResultsPortal({ auditId }: UnifiedResultsPortalPr
 
   const focus = audit?.focus_areas ?? null;
 
-  // Admin workshop view only: hypothetical figures from the values in the address (or the saved
-  // slider values). Clients never see these.
-  const workshop = useMemo(() => {
-    if (!isWorkshop) return null;
-    const num = (v: string | null | undefined) => {
-      if (v == null || v === "") return Number.NaN;
-      return Number(v);
+  // Illustration of the survey average. The number of people is entered by BMR on the admin page and
+  // saved when locked. Until then (null) the page shows the per-worker line only.
+  const illustration = useMemo(() => {
+    const n = audit?.roi_pct;
+    if (!isFiniteNumber(n) || !Number.isInteger(n) || n < 1) return null;
+    const rawHours = n * SURVEY_HOURS_PER_WEEK * WEEKS_PER_YEAR;
+    return {
+      people: n,
+      hours: Math.round(rawHours / 10) * 10,
+      jobs: (rawHours / FULL_TIME_HOURS_PER_YEAR).toFixed(1),
     };
-    const decayQ = num(decay);
-    const spendQ = num(querySpend);
-    const fteQ = num(queryFte);
-    const taxQ = num(tax);
-
-    const decayPct = isFiniteNumber(decayQ) ? decayQ : isFiniteNumber(audit?.decay_pct) ? (audit?.decay_pct as number) : null;
-    const spendM = isFiniteNumber(spendQ) && spendQ > 0 ? spendQ : isFiniteNumber(audit?.ai_spend) && (audit?.ai_spend as number) > 0 ? (audit?.ai_spend as number) : null;
-    const people = isFiniteNumber(fteQ) && fteQ > 0 ? Math.round(fteQ) : audit?.roi_pct && audit.roi_pct > 0 ? audit.roi_pct : null;
-    if (decayPct == null || spendM == null || people == null) return null;
-
-    const sectorKey = (querySector ?? audit?.sector ?? "SERVICES").toUpperCase().trim().replace(/\s+/g, "_");
-    const auditMult = isFiniteNumber(audit?.sector_multiplier) ? (audit?.sector_multiplier as number) : 1.0;
-    const multiplier =
-      auditMult > 0 && auditMult !== 1.0 ? auditMult : SECTOR_MULTIPLIERS[sectorKey] || SECTOR_MULTIPLIERS.DEFAULT;
-
-    const fullyLoadedCost = 160000 * 1.3;
-    let laborPool = (decayPct / 100) * 0.5 * (people * fullyLoadedCost);
-    if (isFiniteNumber(taxQ)) laborPool = taxQ < 1000 ? taxQ * 1000000 : taxQ;
-    const exposure = Math.round(0.22 * (decayPct / 25) * (spendM * 1000000) * multiplier);
-
-    return { decayPct, spendM, people, multiplier, laborPool, exposure, yearly: exposure + laborPool };
-  }, [isWorkshop, decay, querySpend, queryFte, tax, querySector, audit?.decay_pct, audit?.ai_spend, audit?.roi_pct, audit?.sector, audit?.sector_multiplier]);
+  }, [audit?.roi_pct]);
 
   const accentColorClass = isResultsReleased ? "text-red-700" : "text-emerald-700";
   const borderAccentClass = isResultsReleased ? "border-red-700" : "border-slate-900";
@@ -259,51 +172,6 @@ export default function UnifiedResultsPortal({ auditId }: UnifiedResultsPortalPr
       </nav>
 
       <main className="max-w-7xl mx-auto pt-8 md:pt-12 px-6 md:px-12 pb-24 space-y-10">
-        {/* ADMIN WORKSHOP VIEW: hypothetical figures, signed-in admin only */}
-        {isWorkshop && (
-          <div className="border-2 border-dashed border-amber-600 bg-amber-50 p-6 space-y-4">
-            <span className="text-amber-800 font-mono text-xs font-bold uppercase tracking-wider block">
-              // WORKSHOP VIEW // ADMIN ONLY // HYPOTHETICAL FIGURES, NOT SHOWN TO CLIENTS
-            </span>
-            {workshop ? (
-              <>
-                <p className="text-xs text-slate-700 font-sans leading-relaxed max-w-4xl">
-                  Assumptions used: ${workshop.spendM}M annual software spend, {workshop.people} people, readiness
-                  score {Math.round(100 - workshop.decayPct)}%, sector multiplier {workshop.multiplier}. These come from
-                  the values in the link or the saved slider values. They were not provided by the client.
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-                  <div>
-                    <span className="text-xs text-slate-600 font-medium block">Process waste and rework (hypothetical, per year)</span>
-                    <span className="font-mono font-bold text-slate-950 text-lg">
-                      ${workshop.laborPool.toLocaleString(undefined, { maximumFractionDigits: 0 })}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-xs text-slate-600 font-medium block">Risk exposure (hypothetical, per year)</span>
-                    <span className="font-mono font-bold text-slate-950 text-lg">
-                      ${workshop.exposure.toLocaleString(undefined, { maximumFractionDigits: 0 })}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-xs text-slate-600 font-medium block">
-                      Running figure at ${Math.round(workshop.yearly).toLocaleString()} per year (hypothetical)
-                    </span>
-                    <HypotheticalTicker
-                      startedAt={audit.compiled_at || audit.created_at || undefined}
-                      yearlyRate={workshop.yearly}
-                    />
-                  </div>
-                </div>
-              </>
-            ) : (
-              <p className="text-xs text-slate-700 font-sans">
-                Not enough values in the link or on the audit to show hypothetical figures.
-              </p>
-            )}
-          </div>
-        )}
-
         <div className="border-l-2 border-slate-300 pl-4 py-1 space-y-1">
           <span className="text-slate-500 font-mono text-xs font-bold block">// METHODOLOGY & CALCULATION INPUTS</span>
           <p className="text-slate-700 font-sans text-xs leading-relaxed max-w-4xl">
@@ -371,6 +239,70 @@ export default function UnifiedResultsPortal({ auditId }: UnifiedResultsPortalPr
             </span>
           </div>
         </div>
+
+        {/* HOOK: published survey figure, per-worker line, then the locked team illustration */}
+        <section className="bg-white border border-slate-200 shadow-sm p-6 md:p-10 space-y-6" aria-labelledby="survey-hook">
+          <div className="space-y-2 max-w-3xl">
+            <h2 id="survey-hook" className="text-xl md:text-2xl font-black tracking-tight text-slate-950">
+              A survey of 6,000 workers found people spend about 6.4 hours a week checking and fixing AI output.
+            </h2>
+            <p className="text-xs text-slate-500 font-mono">
+              Glean Work AI Institute, 2026. Self-reported. Not a measure of your company.
+            </p>
+          </div>
+
+          <div className={`grid grid-cols-1 ${focus ? "md:grid-cols-3" : "md:grid-cols-2"} gap-4`}>
+            <div className="border border-slate-200 bg-slate-50 p-5 rounded-sm">
+              <div className="font-mono font-black text-3xl text-slate-950">6.4 hrs</div>
+              <p className="text-xs text-slate-600 mt-2">per week, per worker, survey average</p>
+            </div>
+
+            <div className="border border-slate-200 bg-slate-50 p-5 rounded-sm" aria-live="polite">
+              {illustration ? (
+                <>
+                  <div className="font-mono font-black text-3xl text-slate-950">
+                    About {illustration.hours.toLocaleString("en-US")} hours a year
+                  </div>
+                  <p className="text-xs text-slate-600 mt-2">
+                    {illustration.people} {illustration.people === 1 ? "person" : "people"} × 6.4 hours × 52 weeks, about {illustration.jobs} full-time jobs.
+                  </p>
+                  <p className="text-[11px] text-slate-500 mt-3 leading-snug">
+                    An illustration of the survey average, not a measurement of {audit?.org_name || "your company"}. One
+                    full-time job is 2,080 hours per year.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <div className="font-mono font-black text-3xl text-slate-950">Approx 333 hours a year per worker</div>
+                  <p className="text-xs text-slate-600 mt-2">At the survey average: 6.4 hours x 52 weeks.</p>
+                </>
+              )}
+            </div>
+
+            {focus && (
+              <div className="border border-slate-200 bg-slate-50 p-5 rounded-sm">
+                <div className="font-mono font-black text-3xl text-slate-950">
+                  {focus.gap_count} of {focus.answered}
+                </div>
+                <p className="text-xs text-slate-600 mt-2">Areas where your answers show a gap</p>
+              </div>
+            )}
+          </div>
+
+          <p className="text-sm text-slate-800 leading-relaxed max-w-3xl">
+            The pulse check alone cannot show how much of this is happening at {audit?.org_name || "your company"}. To find
+            out, we need to ask the people doing the work. That happens in the next stage.
+          </p>
+
+          <a
+            href={SCHEDULE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center bg-slate-950 text-white px-6 py-3 text-sm font-bold tracking-wide rounded-sm hover:bg-slate-800 transition-colors w-full sm:w-auto"
+          >
+            Schedule a Conversation
+          </a>
+        </section>
 
         {/* FINDINGS */}
         <div className="pt-4 text-left">
@@ -509,18 +441,6 @@ export default function UnifiedResultsPortal({ auditId }: UnifiedResultsPortalPr
               <div className="pt-3 border-t border-slate-200 text-[10px] text-slate-500 uppercase font-mono">
                 OUTPUT: FINAL DIAGNOSTIC FINDINGS
               </div>
-            </div>
-          </div>
-
-          <div className="bg-slate-950 text-white p-6 rounded-sm flex flex-col md:flex-row items-center justify-between gap-6 border-l-4 border-red-700">
-            <div className="space-y-1">
-              <span className="text-red-500 font-mono text-[10px] font-bold uppercase tracking-wider block">
-                // STAGE 01 COMPLETE
-              </span>
-              <h4 className="font-bold text-lg uppercase tracking-tight text-white">NEXT: TRIANGULATION</h4>
-              <p className="text-slate-400 text-xs font-sans">
-                The next stage is arranged with BMR. Nothing further is needed from you on this page.
-              </p>
             </div>
           </div>
         </div>

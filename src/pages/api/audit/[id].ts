@@ -14,13 +14,10 @@ const supabaseAdmin = createClient(
 // short focus_areas summary below (the weakest areas with the person's own answer wording) is added.
 const FIELDS = [
   'id', 'created_at', 'updated_at', 'compiled_at', 'org_name', 'sector', 'sector_multiplier',
-  'status', 'decay_pct', 'ai_spend', 'roi_pct', 'fractures', 'anomalies', 'is_released', 'is_locked',
+  'status', 'decay_pct', 'roi_pct', 'fractures', 'anomalies', 'is_released', 'is_locked',
 ] as const;
 
-// Intake defaults the pulse check writes on every audit. Before release the client must see these,
-// never a figure an admin is still adjusting with the workshop sliders.
-const INTAKE_AI_SPEND = 1.2;
-const INTAKE_ROI_PCT = 6;
+// roi_pct is the team size BMR locked in on the admin page for the illustration (null until locked).
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   res.setHeader('Cache-Control', 'no-store');
@@ -52,13 +49,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const out: Record<string, any> = {};
     for (const f of FIELDS) {
       if (f in row) out[f] = row[f];
-    }
-
-    const status = String(row.status || '').toUpperCase();
-    const released = Boolean(row.is_released) || status === 'LOCKED' || Boolean(row.is_locked);
-    if (!released) {
-      out.ai_spend = INTAKE_AI_SPEND;
-      out.roi_pct = INTAKE_ROI_PCT;
     }
 
     out.focus_areas = summarizeFocusAreas(row.raw_responses);

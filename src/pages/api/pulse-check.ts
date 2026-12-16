@@ -65,8 +65,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     if (!ent?.id) throw new Error('Entity upsert failed to return a valid ID');
 
     // 4. Insert snapshot audit.
-    // roi_pct 6 and ai_spend 1.2 are the intake defaults the results page, dashboard and PDF fall back to.
-    // They are kept for now so nothing visible changes (to be removed with the results page rework).
+    // roi_pct (team size for the illustration) stays empty until BMR locks it in on the admin page.
     const { data: auditData, error: auditErr } = await supabaseAdmin
       .from('audits')
       .insert([
@@ -78,8 +77,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           rework_tax: reworkTax,
           raw_responses: enrichedResponses,
           status: 'COMPLETED',
-          roi_pct: 6,
-          ai_spend: 1.2,
         },
       ])
       .select('id')
