@@ -29,7 +29,7 @@ export const getOrganizationAndServiceJsonLd = () => {
           'https://www.linkedin.com/company/bmr-solutions',
         ],
         'description': sanitizeForJsonLd(
-          'BMR Solutions provides the Pre-Automation Control Plane, auditing Level 2 workflow bridges to convert Process Waste Tax into ledgered risk.'
+          'BMR Solutions provides the Pre-Automation Control Plane, auditing Level 2 workflows to help identify potential Rework Tax.'
         ),
       },
       {
@@ -41,10 +41,10 @@ export const getOrganizationAndServiceJsonLd = () => {
         },
         'serviceType': 'Enterprise AI & Automation Governance',
         'description': sanitizeForJsonLd(
-          'Audits Level 2 workflow bridges so Process Waste Tax becomes ledgered risk before autonomous agents scale—without inline proxies or confidential data access.'
+          'Helps audit Level 2 workflows to identify potential Rework Tax risk before autonomous agents scale, without inline proxies or confidential data access.'
         ),
         'knowsAbout': [
-          'Process Waste Tax Ledger',
+          'Time Spent Ledger',
           'Level 2 Execution Bridge',
           'Zero Security Footprint Diagnostics',
           'Promise Gap', // Clean entity without ™
@@ -83,7 +83,7 @@ export const getAssessmentPageJsonLd = (props: BaseMetadataProps) => {
     'description': sanitizeForJsonLd(props.pageDescription),
     'mainEntity': {
       '@type': 'Action',
-      'name': '10-Question Process Waste Tax Assessment',
+      'name': '10-Question Rework Tax Assessment',
       'target': {
         '@type': 'EntryPoint',
         'urlTemplate': props.canonicalUrl,
@@ -91,7 +91,7 @@ export const getAssessmentPageJsonLd = (props: BaseMetadataProps) => {
       },
       'result': {
         '@type': 'AssessmentReport',
-        'name': 'Process Waste Tax Ledger Assessment',
+        'name': 'Time Spent Ledger Assessment',
       },
     },
   };

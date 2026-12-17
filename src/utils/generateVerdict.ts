@@ -55,7 +55,7 @@ export const generateBMRVerdict = (results: any, companyName: string) => {
   doc.setFontSize(8);
   doc.setTextColor(148, 163, 184);
   doc.text("THIS REPORT IS A CLINICAL AUDIT OF ORGANIZATIONAL FRICTION.", 20, pageHeight - 20);
-  doc.text("NON-ADHERENCE TO HARDENING DIRECTIVES INCREASES LIABILITY EXPONENTIALLY.", 20, pageHeight - 15);
+  doc.text("NOT ACTING ON THESE HARDENING STEPS CAN INCREASE RISK.", 20, pageHeight - 15);
 
   doc.save(`${companyName}_BMR_Forensic_Verdict.pdf`);
 };
