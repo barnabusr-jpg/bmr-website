@@ -17,6 +17,13 @@ function makeCode(): string {
   return `PG-${chars.slice(0, 4)}-${chars.slice(4)}`;
 }
 
+// Optional hand signature, kept in a server setting (CERT_SIGNATURE_DATA_URL, a small PNG as a data: address)
+// and handed only to signed-in admins. It is never part of the public site files.
+function signatureFromEnv(): string | null {
+  const v = process.env.CERT_SIGNATURE_DATA_URL || '';
+  return /^data:image\/(png|svg\+xml);base64,[A-Za-z0-9+/=]+$/.test(v) && v.length < 200000 ? v : null;
+}
+
 async function loadAudit(id: string): Promise<CertAudit | null> {
   const { data, error } = await supabaseAdmin
     .from('audits').select('id, org_name, created_at, raw_responses').eq('id', id).maybeSingle();
@@ -25,7 +32,8 @@ async function loadAudit(id: string): Promise<CertAudit | null> {
 }
 
 // Admin-only.
-//   GET  ?before=<uuid>&after=<uuid>   -> { evaluation, existing }  (does nothing, only checks the rules)
+//   GET  ?code=<code>                  -> { certificate, signature }  (open an issued certificate)
+//   GET  ?before=<uuid>&after=<uuid>   -> { evaluation, existing, signature }  (does nothing, only checks the rules)
 //   POST { before, after }             -> { code }  issues the certificate if the rules are met
 //   POST { revoke: "<code>" }          -> { ok: true }
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
@@ -34,16 +42,25 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
   try {
     if (req.method === 'GET') {
-      const { before, after } = req.query;
+      const { before, after, code } = req.query;
+      if (typeof code === 'string') {
+        const c = code.toUpperCase();
+        if (!/^PG-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(c)) return res.status(400).json({ error: 'Invalid code.' });
+        const { data, error } = await supabaseAdmin
+          .from('certificates').select('code, org_name, issued_at, revoked_at').eq('code', c).maybeSingle();
+        if (error) throw error;
+        if (!data) return res.status(404).json({ error: 'No certificate with that code.' });
+        return res.status(200).json({ certificate: data, signature: signatureFromEnv() });
+      }
       if (typeof before !== 'string' || typeof after !== 'string' || !isUuidString(before) || !isUuidString(after)) {
         return res.status(400).json({ error: 'Provide the ids of the first and later review.' });
       }
       const [b, a] = await Promise.all([loadAudit(before), loadAudit(after)]);
       const evaluation = evaluateCertificate(b, a);
       const { data: existing, error } = await supabaseAdmin
-        .from('certificates').select('code, issued_at, revoked_at').eq('before_audit_id', before).eq('after_audit_id', after).maybeSingle();
+        .from('certificates').select('code, org_name, issued_at, revoked_at').eq('before_audit_id', before).eq('after_audit_id', after).maybeSingle();
       if (error) throw error;
-      return res.status(200).json({ evaluation, existing: existing || null });
+      return res.status(200).json({ evaluation, existing: existing || null, signature: signatureFromEnv() });
     }
 
     if (req.method === 'POST') {
