@@ -245,7 +245,7 @@ export default function CaseRiskBrief() {
                     {active.node === "TECHNICAL" &&
                       "Analysis focuses on data lineage degradation and the failure of ingestion abstraction protocols within automated environments. We identify fractures where architectural optimism overrides documented validation schemas."}
                     {active.node === "MANAGERIAL" &&
-                      "Evaluation identifies the collapse of human supervision gates. We isolate failure patterns within exception handling and tribal knowledge layers to prevent operational bottlenecks before manifestation."}
+                      "This analysis looks at the collapse of human supervision gates. We isolate failure patterns within exception handling and tribal knowledge layers to help reduce operational bottlenecks before they appear."}
                   </p>
 
                   <p className="text-slate-600 text-sm leading-relaxed font-normal">
