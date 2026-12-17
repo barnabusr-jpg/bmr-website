@@ -330,7 +330,7 @@ export async function generatePdf(input: GenerateSOWPdfInput): Promise<Blob> {
   }
 
   // =========================================================================
-  // PAGE 2: SUGGESTED STARTING POINTS + AUTHORIZED SOW TRACKS
+  // PAGE 2: SUGGESTED STARTING POINTS + SOW TRACKS
   // The sector regulatory audit is not printed until the hypothetical-figures
   // step (C6b) is done.
   // =========================================================================
@@ -366,7 +366,7 @@ export async function generatePdf(input: GenerateSOWPdfInput): Promise<Blob> {
 
   // Section 06: Authorized Statement of Work Remediation Tracks
   ensureSpace(80, 'SOW REMEDIATION TRACKS');
-  drawText('05 // AUTHORIZED STATEMENT OF WORK REMEDIATION TRACKS', 45, y, 10, true, [0.06, 0.09, 0.16]);
+  drawText('05 // SUGGESTED WORK TRACKS', 45, y, 10, true, [0.06, 0.09, 0.16]);
   y -= 14;
 
   directives.forEach((dir, idx) => {
