@@ -30,7 +30,7 @@ export const SECTOR_COPY_REGISTRY: Record<SectorKey, SectorConfig> = {
       phase1: {
         OPTION_A: "Deploy non-blocking validation telemetry and audit logging across ledger boundaries.",
         OPTION_B: "Implement verification gates pausing unverified payloads pending administrative review.",
-        OPTION_C: "Enforce strict structural validation thresholds with automated containment and immediate exception routing."
+        OPTION_C: "Set validation thresholds for structured data, with automated containment and prompt routing of exceptions."
       },
       phase2: {
         OPTION_A: "Suppress secondary reconciliation alert loops and publish manual recovery runbooks.",
@@ -40,7 +40,7 @@ export const SECTOR_COPY_REGISTRY: Record<SectorKey, SectorConfig> = {
       phase3: {
         OPTION_A: "Quarterly control plane reassessments prior to major release rollouts.",
         OPTION_B: "Automated continuous verification pipelines with real-time risk index tracking.",
-        OPTION_C: "Board-level steering dashboards with compliance-ready audit reporting artifacts."
+        OPTION_C: "Board-level steering dashboards with reporting artifacts that can support audit and compliance reviews."
       }
     }
   },
@@ -48,16 +48,16 @@ export const SECTOR_COPY_REGISTRY: Record<SectorKey, SectorConfig> = {
     label: "HEALTHCARE AND LIFE SCIENCES SECTOR",
     failureAddOn: "...impacting verification of protected workflows and audit readiness.",
     nodeImpacts: {
-      NODE_01: "Executive oversight lacks runtime telemetry, increasing compliance audit delays.",
+      NODE_01: "Executive oversight lacks runtime telemetry, which can delay compliance audits.",
       NODE_02: "EHR ingestion failures and protocol drift force repetitive manual data cleanup.",
       NODE_03: "Clinical queue alert fatigue leads to delayed resolution and staff burnout.",
-      NODE_04: "Unverified patient data actions operating without mandatory execution boundaries."
+      NODE_04: "Patient data actions that run without defined execution boundaries."
     },
     sowMenu: {
       phase1: {
         OPTION_A: "Deploy non-blocking validation logging across HIPAA and BAA ingestion points.",
         OPTION_B: "Implement verification gates pausing unverified protected data flows pending review.",
-        OPTION_C: "Enforce strict FHIR/HL7 validation thresholds with containment boundaries."
+        OPTION_C: "Set FHIR/HL7 validation thresholds with containment boundaries."
       },
       phase2: {
         OPTION_A: "Suppress secondary clinical alert loops and publish standard recovery runbooks.",
@@ -65,7 +65,7 @@ export const SECTOR_COPY_REGISTRY: Record<SectorKey, SectorConfig> = {
         OPTION_C: "Deploy operational containment workflows for high-variability clinical queues."
       },
       phase3: {
-        OPTION_A: "Quarterly compliance control assessments prior to system updates.",
+        OPTION_A: "Quarterly review of compliance controls before system updates.",
         OPTION_B: "Automated verification pipelines tracking patient data handling controls.",
         OPTION_C: "Executive risk dashboards with HIPAA and BAA aligned reporting artifacts."
       }
@@ -84,7 +84,7 @@ export const SECTOR_COPY_REGISTRY: Record<SectorKey, SectorConfig> = {
       phase1: {
         OPTION_A: "Deploy telemetry monitoring and logging across SCADA and IoT signal boundaries.",
         OPTION_B: "Implement verification gates pausing unmonitored telemetry signals pending review.",
-        OPTION_C: "Enforce strict operational signal thresholds with fail-safe containment rules."
+        OPTION_C: "Set operational signal thresholds with fail-safe containment rules."
       },
       phase2: {
         OPTION_A: "Suppress secondary alarm loops and publish standardized line recovery runbooks.",
@@ -111,7 +111,7 @@ export const SECTOR_COPY_REGISTRY: Record<SectorKey, SectorConfig> = {
       phase1: {
         OPTION_A: "Deploy non-blocking input validation telemetry across client interface portals.",
         OPTION_B: "Implement verification gates pausing unstructured inputs pending lead review.",
-        OPTION_C: "Enforce strict client payload format validation with automated exception routing."
+        OPTION_C: "Set client payload format validation with automated exception routing."
       },
       phase2: {
         OPTION_A: "Suppress secondary service alert loops and publish manual recovery runbooks.",
@@ -120,7 +120,7 @@ export const SECTOR_COPY_REGISTRY: Record<SectorKey, SectorConfig> = {
       },
       phase3: {
         OPTION_A: "Quarterly service delivery control reassessments prior to expansion.",
-        OPTION_B: "Automated verification pipelines tracking SLA compliance risk in real time.",
+        OPTION_B: "Automated verification pipelines that track SLA compliance risk as it develops.",
         OPTION_C: "Executive steering dashboards with SLA and margin efficiency reporting artifacts."
       }
     }
@@ -152,7 +152,7 @@ export const DECISION_STAGE_REGISTRY: Record<DecisionStage, StageModifier> = {
   },
   AUDIT_READINESS: {
     recommendedEmphasis: "Audit Readiness & Governance (Primary focus: establishing verifiable control trails)",
-    riskFramingHeader: "UNMANAGED COMPLIANCE AND AUDIT EXPOSURE",
+    riskFramingHeader: "POSSIBLE COMPLIANCE AND AUDIT GAPS",
     sowPhase1Timeline: "Weeks 1 to 2 (Audit Prep)",
     sowPhase2Timeline: "Weeks 3 to 5 (Trail Logging)",
     sowPhase3Timeline: "Weeks 6 to 7 (Sign-Off)"
