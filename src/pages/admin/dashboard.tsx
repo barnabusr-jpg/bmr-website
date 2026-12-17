@@ -39,6 +39,7 @@ export default function AdminDashboard() {
   
   const [isUpdating, setIsUpdating] = useState(false);
   const [teamSizeDraft, setTeamSizeDraft] = useState<Record<string, string>>({});
+  const [certAfter, setCertAfter] = useState<Record<string, string>>({});
   const [selectedAudit, setSelectedAudit] = useState<any>(null);
   const [emails, setEmails] = useState({ exec: "", mgr: "", tech: "" });
 
@@ -1039,6 +1040,58 @@ export default function AdminDashboard() {
                                 >
                                   <Monitor size={16} /> Open Interactive Report
                                 </button>
+                                {(() => {
+                                  // Certificate of Progress: this audit is the first review; pick the later one.
+                                  const norm = (v: any) => String(v || '').replace(/_/g, ' ').trim().toLowerCase();
+                                  const laterOptions = data.filter(
+                                    (o: any) =>
+                                      o.id !== audit.id &&
+                                      norm(o.org_name) === norm(audit.org_name) &&
+                                      o.created_at && audit.created_at &&
+                                      Date.parse(o.created_at) > Date.parse(audit.created_at)
+                                  );
+                                  const chosen = (certAfter[audit.id] || '').trim();
+                                  const validId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(chosen);
+                                  return (
+                                    <div className="border border-slate-200 bg-white p-3 rounded space-y-2" onClick={(e) => e.stopPropagation()}>
+                                      <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500">
+                                        Certificate of Progress (this audit = first review)
+                                      </div>
+                                      {laterOptions.length > 0 && (
+                                        <select
+                                          value={laterOptions.some((o: any) => o.id === chosen) ? chosen : ''}
+                                          onChange={(e) => setCertAfter({ ...certAfter, [audit.id]: e.target.value })}
+                                          className="w-full bg-white text-slate-900 border border-slate-300 p-2 text-xs rounded [color-scheme:light]"
+                                        >
+                                          <option value="">Pick the later review…</option>
+                                          {laterOptions.map((o: any) => (
+                                            <option key={o.id} value={o.id}>
+                                              {String(o.org_name || '').replace(/_/g, ' ')} - {new Date(o.created_at).toLocaleDateString('en-US')} - {String(o.id).slice(0, 8)}
+                                            </option>
+                                          ))}
+                                        </select>
+                                      )}
+                                      <input
+                                        type="text"
+                                        value={certAfter[audit.id] || ''}
+                                        onChange={(e) => setCertAfter({ ...certAfter, [audit.id]: e.target.value })}
+                                        placeholder={laterOptions.length > 0 ? 'or paste the later audit id' : 'Paste the later audit id'}
+                                        className="w-full bg-white text-slate-900 border border-slate-300 p-2 text-xs font-mono rounded [color-scheme:light] placeholder:text-slate-400"
+                                      />
+                                      <button
+                                        type="button"
+                                        disabled={!validId}
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          window.open(`/certificate?before=${audit.id}&after=${chosen}`, '_blank');
+                                        }}
+                                        className="w-full bg-white border border-slate-300 text-slate-900 px-6 py-3 font-bold uppercase text-xs tracking-wider hover:bg-slate-50 transition-colors flex items-center justify-center gap-2 rounded shadow-sm cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                                      >
+                                        <CheckCircle size={16} /> Check and issue certificate
+                                      </button>
+                                    </div>
+                                  );
+                                })()}
                                 <button
                                   type="button"
                                   onClick={(e) => handleOpenPrintDossier(e, audit.id)}
