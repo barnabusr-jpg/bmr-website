@@ -20,17 +20,17 @@ export const methodologyStepsData: MethodologyStep[] = [
   {
     stepNumber: '01',
     title: 'Quantify Waste',
-    subtitle: 'Process Waste Tax Ledger',
-    canonicalArtifact: 'Process Waste Tax Ledger',
+    subtitle: 'Time Spent Ledger',
+    canonicalArtifact: 'Time Spent Ledger',
     scope: [
       'Repeat rework loops & manual reconciliation counts',
       'Validation fatigue & rubber-stamping risks',
       'Exception churn & schema/API drift overhead',
     ],
     prevention:
-      'Stops unbudgeted operational capacity erosion and financial drag before capital allocation.',
+      'Identify the erosion of unbudgeted operational capacity and the potential financial impact.',
     howToUse:
-      'Import into executive capital allocation reviews to prioritize high-drag workflow remediation.',
+      'Support capital allocations by identifying potential high-rework remediation.',
   },
   {
     stepNumber: '02',
@@ -43,7 +43,7 @@ export const methodologyStepsData: MethodologyStep[] = [
       'Accountable directives linking C-suite policy directly to Level 3 infrastructure',
     ],
     prevention:
-      'Eliminates the Promise Gap™ by ensuring strategy governs runtime database writes.',
+      'Can help you spot potential Promise Gap™ through strategy validation and data guidance before runtime.',
     howToUse:
       'Pass directly to engineering leads to deploy native configuration rules in existing IAM, API gateways, and staging queues.',
   },
@@ -58,7 +58,7 @@ export const methodologyStepsData: MethodologyStep[] = [
       'Continuous workflow drift detection',
     ],
     prevention:
-      'Prevents third-party data liabilities, traffic latency, and custom middleware proxy bloat.',
+      'Supports identification of potential third-party data liability, traffic latency, and bloat from custom middleware proxies.',
     howToUse:
       'Submit to CISO and InfoSec approval committees as verification that no confidential code or data is accessed.',
   },
@@ -72,7 +72,7 @@ export const MethodologySteps: React.FC<MethodologyStepsProps> = ({
     '@type': 'HowTo',
     'name': 'Pre-Automation Control Plane Methodology',
     'description': sanitizeForJsonLd(
-      'BMR Solutions audits Level 2 workflow bridges so Process Waste Tax becomes ledgered risk before autonomous agents scale.'
+      'BMR Solutions helps audit Level 2 workflows to identify potential Rework Tax risk before the autonomous agents scale.'
     ),
     'step': methodologyStepsData.map((step) => ({
       '@type': 'HowToStep',
@@ -85,7 +85,7 @@ export const MethodologySteps: React.FC<MethodologyStepsProps> = ({
         },
         {
           '@type': 'HowToDirection',
-          'text': sanitizeForJsonLd(`Prevention: ${step.prevention}`),
+          'text': sanitizeForJsonLd(`Helps identify: ${step.prevention}`),
         },
         {
           '@type': 'HowToDirection',
@@ -173,7 +173,7 @@ export const MethodologySteps: React.FC<MethodologyStepsProps> = ({
           href={primaryCtaUrl}
           className="inline-flex items-center justify-center px-8 py-4 text-base font-medium text-white bg-slate-900 rounded-xl hover:bg-slate-800 transition-colors shadow-lg"
         >
-          Take the Process Waste Tax Assessment
+          Take the Rework Tax Assessment
         </a>
       </div>
     </section>

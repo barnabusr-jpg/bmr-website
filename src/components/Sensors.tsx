@@ -23,8 +23,8 @@ const SENSORS = [
     id: "SIG-03",
     icon: <Search className="h-5 w-5" />,
     label: "Log Rot Forensic",
-    copy: "Audit trails that lack context are useless for defense. We ensure your logs survive a hostile regulatory review. We analyze audit fidelity to maintain structural integrity over time.",
-    probe: "Pick a random AI decision from the last quarter. Can you prove the logic chain to a regulator today? If you cannot, you have log rot."
+    copy: "Context supports audit trails in defensive reviews. To ensure your logs survive scrutiny, understand what happens behind the scenes.",
+    probe: "Pick a random AI decision from last quarter. Can you walk through the logic chain? If not, you may have log rot."
   },
   {
     id: "SIG-04",
