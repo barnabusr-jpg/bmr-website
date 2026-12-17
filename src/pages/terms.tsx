@@ -41,7 +41,7 @@ export default function TermsOfService() {
               Notice under the Virginia Uniform Trade Secrets Act:
             </p>
             <p className="pl-6 border-l-2 border-slate-300 text-slate-700 font-normal">
-              The BMR Protocol, including but not limited to the 10 Diagnostic Signals, the Process Waste Tax™ methodology, the Promise Gap™ Framework, and evaluation matrices, are the exclusive intellectual property of BMR Solutions, LLC. Unauthorized use, reverse-engineering, reproduction, or redistribution of these proprietary methodologies is strictly prohibited and protected under the laws of the Commonwealth of Virginia.
+              The BMR Protocol, including but not limited to the 10 Diagnostic Signals, the Rework Tax methodology, the Promise Gap™ Framework, and evaluation matrices, are the exclusive intellectual property of BMR Solutions, LLC. Unauthorized use, reverse-engineering, reproduction, or redistribution of these proprietary methodologies is strictly prohibited and protected under the laws of the Commonwealth of Virginia.
             </p>
           </section>
 
