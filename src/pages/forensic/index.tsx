@@ -12,7 +12,6 @@ import {
   FileText, ChevronRight, Copy, Check, Printer, RotateCcw, AlertTriangle, Building2
 } from 'lucide-react';
 import { supabase } from '../../lib/supabaseClient';
-import { compressToEncodedURIComponent } from 'lz-string';
 import { calculateForensicMetrics } from '../../lib/forensicCalculus';
 import {
   resolveClientIndustry,
@@ -845,18 +844,13 @@ export default function ForensicEngineRoot() {
     return 'SERVICES' as const;
   }, [triangulation]);
 
+  // The SOW page opens one audit by its id. The answers are not put in the link; the page reads them
+  // through the admin-only routes, so it only opens for a signed-in admin.
   const sowShareLink = useMemo(() => {
-    if (typeof window === 'undefined' || !triangulation) return '';
-    const payload = {
-      org: triangulation.companyName,
-      pillar: triangulation.pillar,
-      industry: triangulation.industry,
-      ans: triangulation.responses,
-      expires: Date.now() + 86400000
-    };
-    const compressed = compressToEncodedURIComponent(JSON.stringify(payload));
-    return `${window.location.origin}/sow-generator?matrix=${compressed}`;
-  }, [triangulation]);
+    if (typeof window === 'undefined') return '';
+    const auditId = cleanUuid(activeAuditId || activeAuditIdRef.current);
+    return auditId ? `${window.location.origin}/sow-generator?audit=${auditId}` : '';
+  }, [activeAuditId]);
 
   const handleCopySOWLink = async () => {
     try {
@@ -1393,13 +1387,13 @@ export default function ForensicEngineRoot() {
                 <div className="bg-slate-900 text-white p-6 rounded-md space-y-3 font-sans no-print">
                   <div>
                     <span className="text-[10px] font-mono text-emerald-400 block font-bold uppercase tracking-wider">
-                      // Stateless Deployable SOW Link Generator
+                      // Statement of Work page
                     </span>
                     <h5 className="text-sm font-extrabold uppercase mt-0.5">
-                      Shareable Permanent SOW Token Interface
+                      Link to the Statement of Work page
                     </h5>
                     <p className="text-xs text-slate-300 font-normal mt-1 leading-relaxed">
-                      Copy this encrypted token to open or share this exact Statement of Work blueprint independently without requiring database session locks.
+                      This link opens the Statement of Work page for this audit. It only opens when you are signed in as an admin, so it cannot be sent to a client. Send clients the PDF instead.
                     </p>
                   </div>
                   <div className="flex flex-col sm:flex-row items-stretch gap-2 font-mono text-xs">
@@ -1413,6 +1407,7 @@ export default function ForensicEngineRoot() {
                     <button
                       type="button"
                       onClick={handleCopySOWLink}
+                      disabled={!sowShareLink}
                       className={`px-5 py-3 font-mono font-bold uppercase tracking-wider rounded flex items-center justify-center gap-2 transition-colors shrink-0 cursor-pointer ${
                         copiedLink ? 'bg-emerald-600 text-white' : 'bg-emerald-700 text-white hover:bg-emerald-800'
                       }`}

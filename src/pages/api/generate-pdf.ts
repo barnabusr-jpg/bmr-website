@@ -1,12 +1,13 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { createClient } from "@supabase/supabase-js";
+import { isAdminRequest } from "@/lib/routeGuards";
 
 export const config = {
   runtime: "nodejs",
 };
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
 
 function escapeHtml(unsafe: string): string {
   return String(unsafe ?? "")
@@ -17,44 +18,12 @@ function escapeHtml(unsafe: string): string {
     .replace(/'/g, "&#039;");
 }
 
-async function isAuthorizedAdmin(req: NextApiRequest): Promise<boolean> {
-  const authHeader = req.headers.authorization || "";
-  const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
-
-  if (!token || !supabaseUrl || !supabaseAnonKey) {
-    return false;
-  }
-
-  const supabaseAuthClient = createClient(supabaseUrl, supabaseAnonKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-
-  const { data, error } = await supabaseAuthClient.auth.getUser(token);
-  if (error || !data?.user) {
-    return false;
-  }
-
-  const allowlistRaw = process.env.ADMIN_EMAILS || process.env.ADMIN_EMAIL || "";
-  if (allowlistRaw.trim()) {
-    const allowedEmails = allowlistRaw
-      .split(",")
-      .map((e) => e.trim().toLowerCase())
-      .filter(Boolean);
-    const userEmail = (data.user.email || "").toLowerCase();
-    if (!allowedEmails.includes(userEmail)) {
-      return false;
-    }
-  }
-
-  return true;
-}
-
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== "GET") {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const authorized = await isAuthorizedAdmin(req);
+  const authorized = await isAdminRequest(req);
   if (!authorized) {
     return res.status(403).json({ error: "Forbidden // Admin clearance required" });
   }
@@ -65,7 +34,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 
   try {
-    const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+    const supabase = createClient(supabaseUrl, serviceRoleKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
@@ -80,7 +49,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
 
     const safeOrgName = escapeHtml(audit.org_name || "Evaluation Client System");
-    const dbDecay = audit.decay_pct || 24;
+    const hasScore = typeof audit.decay_pct === "number" && Number.isFinite(audit.decay_pct);
+    const readinessText = hasScore ? `${Math.round(100 - audit.decay_pct)}%` : "Not available";
     const brandHexAccent = "#dc2626";
 
     // Findings are not itemised or priced here. The full findings come from the later stages.
@@ -174,8 +144,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
               <div class="org-label">Assessment for: ${safeOrgName}</div>
               <div class="metrics-grid">
                 <div class="metric-cell">
-                  <div class="cell-label">AI Readiness Gap</div>
-                  <div class="cell-value"><span>${100 - dbDecay}%</span> Readiness</div>
+                  <div class="cell-label">AI Readiness</div>
+                  <div class="cell-value"><span>${readinessText}</span></div>
                 </div>
               </div>
             </div>
@@ -210,9 +180,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
             <p style="font-size: 11px; color: #475569; line-height: 1.6; margin-bottom: 12px;">
               To maintain operational safety and prevent new drift as software environments evolve through ongoing code commits and API updates, this architecture requires quarterly reassessments. BMR Solutions verifies gap closure and ensures system compliance on a 90-day recurring cadence.
             </p>
-            <div style="font-family: monospace; font-size: 10px; font-weight: 700; color: #64748b;">
-              Next Reassessment Cycle: Scheduled Q4 2026 // [ T1 + 90 Days ]
-            </div>
           </div>
 
           <div class="footer-text">Confidential Executive Report // BMR Solutions Independent Governance Framework</div>
