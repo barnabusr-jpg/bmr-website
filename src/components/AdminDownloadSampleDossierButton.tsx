@@ -64,7 +64,7 @@ export function AdminDownloadSampleDossierButton({
 
       const link = document.createElement("a");
       link.href = url;
-      link.download = "BMR_Solutions_Sample_Process_Waste_Tax_Dossier.pdf";
+      link.download = "BMR_Solutions_Sample_Dossier.pdf";
       document.body.appendChild(link);
       link.click();
       link.remove();
