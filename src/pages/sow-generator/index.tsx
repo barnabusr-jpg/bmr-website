@@ -127,18 +127,18 @@ export default function SOWBuilderStandalone() {
     entries.push({
       title: "Track 01: Pipeline Hardening & Schema Drift Insulation",
       scope: "Pre-Automation Data Foundation & Context Isolation",
-      business_impact: "Prevents model hallucinations and silent pipeline breaks caused by third-party API mutations.",
-      root_cause_technical: "Unmapped third-party software updates and schema shifts inject unstructured noise directly into internal application interfaces.",
+      business_impact: "Helps reduce incorrect AI results and unnoticed problems when third-party APIs change.",
+      root_cause_technical: "Updates to third-party software or data formats can cause unnoticed slips in your applications.",
       technical_runbook: [
-        "Context Isolation Gate: Deploy interface proxies to sanitize third-party data payloads before model ingestion.",
-        "Ingestion Contracts: Enforce code-level validation rules so automated agents never receive corrupted schemas.",
-        "Integration SLA Enforcement: Contractually mandate breaking-change notification windows in all vendor service agreements."
+        "Isolate external data: Use interface proxies to check data before the AI model uses it.",
+        "Agree data rules: Add code checks to lower the chance that agents get data in the wrong format.",
+        "Vendor change notice: Ask vendors to notify you ahead of time about changes that might break your integrations. Your legal team can help with contract details."
       ],
-      root_cause_operational: "Lack of pre-automation guardrails allows third-party vendor updates to trigger silent workflow breakdowns without structural warning.",
+      root_cause_operational: "Without pre-automation checks, vendor updates can quietly disrupt your workflows.",
       operational_playbook: [
-        "Architecture Governance Board: Establish an internal AI Steering Committee to review third-party schema changes before deployment.",
-        "SLA Contract Updates: Insert mandatory breaking-change notification requirements into Master Service Agreements.",
-        "Capacity Reallocation: Mandate reallocating 15% of operational sprint metrics strictly to platform insulation."
+        "Review group: Set up a team to review third-party schema changes prior to deployment.",
+        "Vendor agreements: Work with your legal team to add change-notice provisions in vendor agreements.",
+        "Talk with your technical team to decide how much sprint time to set aside for platform insulation."
       ],
       investment_tier: "Phase 01 Alignment"
     });
@@ -146,18 +146,18 @@ export default function SOWBuilderStandalone() {
     entries.push({
       title: "Track 02: Telemetry Decoupling & Oversight Optimization",
       scope: "Automation Telemetry Control & Validation Fatigue Suppression",
-      business_impact: "Suppresses alert desensitization and ensures executives only sign off on critical exceptions.",
-      root_cause_technical: "Unfiltered operational alert noise floods monitoring channels, desensitizing infrastructure responses and masking critical signals.",
+      business_impact: "Aims to reduce alert fatigue and help executives focus on the most important issues.",
+      root_cause_technical: "Too many low-value alerts hide important ones and slow the team's response.",
       technical_runbook: [
-        "Telemetry Noise Suppression: Configure sliding window aggregation rules to silence repeating background traces and eliminate alert exhaustion.",
-        "Human-in-the-Loop Thresholds: Define explicit escalation boundaries where automated workflows pause and request managerial sign-off.",
-        "Systemic Noise Audits: Implement automatic filtering hooks to continuously prune legacy tracking rule sets."
+        "Reduce alert noise: Group repeated background alerts within a set time so important alerts are not missed.",
+        "Escalation points: Set up points where automated workflows pause for managerial approval.",
+        "Regular alert clean-up: Check and remove old alert rules from time to time."
       ],
-      root_cause_operational: "Engineering staff exhaust manual labor cycles firefighting unprioritized operational alerts, driving burnout and response lag.",
+      root_cause_operational: "Spending time on low-priority alerts can wear out engineers and slow their response.",
       operational_playbook: [
-        "Actionable Alert Standards: Enforce strict actionable-alert guidelines across all executive and operational dashboards.",
-        "On-Call Rotation Redesign: Restructure internal escalation rotation thresholds to eliminate team burnout patterns.",
-        "Eliminate Tribal Workflows: Replace undocumented firefighting loops with version-controlled operational runbooks."
+        "Alert standards: Create guidelines so dashboard alerts are useful and actionable.",
+        "On-call rotation: Review escalation steps and on-call schedules to help reduce team burnout.",
+        "Written runbooks: Swap out undocumented troubleshooting steps for version-controlled runbooks."
       ],
       investment_tier: "Phase 02 Alignment"
     });
