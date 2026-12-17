@@ -224,7 +224,7 @@ export function DiagnosticProvider({ children, initialOverrides }: DiagnosticPro
         name: "Executive Governance",
         observedPattern: "Board policy established without runtime telemetry verification.",
         operationalImpact: sectorConfig.nodeImpacts.NODE_01,
-        recommendedGate: "Enforce runtime telemetry verification before scaling automation.",
+        recommendedGate: "Consider runtime telemetry verification before scaling automation.",
         status: "DISCREPANCY"
       },
       {
@@ -232,7 +232,7 @@ export function DiagnosticProvider({ children, initialOverrides }: DiagnosticPro
         name: "Engineering and Delivery",
         observedPattern: "Data format shifts occurring without format checks.",
         operationalImpact: sectorConfig.nodeImpacts.NODE_02,
-        recommendedGate: "Deploy strict input verification rules at system boundaries.",
+        recommendedGate: "Consider input verification rules at system boundaries.",
         status: "ELEVATED_FRICTION"
       },
       {
@@ -248,7 +248,7 @@ export function DiagnosticProvider({ children, initialOverrides }: DiagnosticPro
         name: "Runtime Execution",
         observedPattern: "Unmonitored data ingestion active at operator level.",
         operationalImpact: sectorConfig.nodeImpacts.NODE_04,
-        recommendedGate: "Establish mandatory verification gates before live execution.",
+        recommendedGate: "Consider verification gates before live execution.",
         status: "VERIFIED"
       }
     ];
