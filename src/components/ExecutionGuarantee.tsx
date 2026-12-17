@@ -18,10 +18,10 @@ export const ExecutionGuarantee: React.FC<ExecutionGuaranteeProps> = ({
       'name': 'BMR Solutions',
     },
     'description': sanitizeForJsonLd(
-      'Audits Level 2 workflow bridges to convert Process Waste Tax into ledgered risk before autonomous agents scale.'
+      'Helps audit Level 2 workflows to identify potential Rework Tax risk before autonomous agents scale.'
     ),
     'knowsAbout': [
-      'Process Waste Tax Ledger',
+      'Time Spent Ledger',
       'Level 2 Execution Bridge',
       'Zero Security Footprint Diagnostics',
       'Promise Gap', // Clean entity without ™
@@ -45,7 +45,7 @@ export const ExecutionGuarantee: React.FC<ExecutionGuaranteeProps> = ({
           href={ctaUrl}
           className="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-slate-900 bg-teal-400 rounded-lg hover:bg-teal-300 transition-colors"
         >
-          Take the Process Waste Tax Assessment
+          Take the Rework Tax Assessment
         </a>
       </div>
     </div>

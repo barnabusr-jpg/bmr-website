@@ -141,12 +141,12 @@ export default function ForensicCommandCockpit({
           {
             title: 'Track 01: Pipeline Hardening & Schema Drift Insulation',
             scope: 'Pre-Automation Data Foundation & Context Isolation',
-            businessImpact: 'Prevents model hallucinations and silent pipeline breaks caused by third-party API mutations.',
+            businessImpact: 'Helps reduce incorrect AI results and unnoticed problems when third-party APIs change.',
           },
           {
             title: 'Track 02: Telemetry Decoupling & Oversight Optimization',
             scope: 'Automation Telemetry Control & Validation Fatigue Suppression',
-            businessImpact: 'Suppresses alert desensitization and ensures executives only sign off on critical exceptions.',
+            businessImpact: 'Aims to reduce alert fatigue and help executives focus on the most important issues.',
           },
         ],
       });

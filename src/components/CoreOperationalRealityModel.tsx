@@ -83,7 +83,7 @@ export const CoreOperationalRealityModel: React.FC<ComparisonGridProps> = ({
           href={primaryCtaUrl}
           className="inline-flex items-center justify-center px-8 py-4 text-base font-medium text-white bg-slate-900 rounded-xl hover:bg-slate-800 transition-colors shadow-lg"
         >
-          Take the Process Waste Tax Assessment
+          Take the Rework Tax Assessment
         </a>
       </div>
     </section>
