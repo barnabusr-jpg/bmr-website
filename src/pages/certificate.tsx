@@ -1,10 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import Head from 'next/head';
 import { supabase } from '@/lib/supabaseClient';
+import { VerificationCertificateView } from '../components/VerificationCertificateView';
 
-// Admin-only. Checks whether two saved audits meet the rules, and issues the certificate when you approve.
-// Open as /certificate?before=<first audit id>&after=<later audit id>.
+// Admin-only, the whole certificate process in one place. Nothing here is public.
+//   /certificate?before=<first audit id>&after=<later audit id>   check the rules, approve, view, print
+//   /certificate?code=PG-XXXX-XXXX                                 open an issued certificate (also how you check one)
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const CODE_RE = /^PG-[A-Z2-9]{4}-[A-Z2-9]{4}$/;
 
 async function send(url: string, init?: RequestInit) {
   let token: string | undefined;
@@ -21,20 +24,56 @@ async function send(url: string, init?: RequestInit) {
   });
 }
 
+interface IssuedCert {
+  code: string;
+  org_name: string;
+  issued_at: string;
+  revoked_at: string | null;
+}
+
 export default function CertificateAdminPage() {
   const [ids, setIds] = useState<{ before: string; after: string }>({ before: '', after: '' });
   const [needsSignIn, setNeedsSignIn] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [evaluation, setEvaluation] = useState<any>(null);
-  const [code, setCode] = useState<string | null>(null);
-  const [revoked, setRevoked] = useState(false);
+  const [cert, setCert] = useState<IssuedCert | null>(null);
+  const [signature, setSignature] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [lookup, setLookup] = useState('');
+
+  async function load(before: string, after: string, code: string) {
+    if (CODE_RE.test(code)) {
+      const res = await send(`/api/admin/certificate?code=${code}`);
+      const body = await res.json().catch(() => null);
+      if (!res.ok || !body?.certificate) {
+        setError(body?.error || 'That certificate could not be loaded.');
+        return;
+      }
+      setCert(body.certificate);
+      setSignature(body.signature || null);
+      return;
+    }
+    if (!UUID_RE.test(before) || !UUID_RE.test(after)) {
+      setError('Open this page with the ids of the first and later review, or with a certificate code.');
+      return;
+    }
+    const res = await send(`/api/admin/certificate?before=${before}&after=${after}`);
+    const body = res.ok ? await res.json() : null;
+    if (!body) {
+      setError('That check could not be loaded.');
+      return;
+    }
+    setEvaluation(body.evaluation);
+    setSignature(body.signature || null);
+    setCert(body.existing || null);
+  }
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const before = params.get('before') || '';
     const after = params.get('after') || '';
+    const code = (params.get('code') || '').toUpperCase();
     setIds({ before, after });
     let cancelled = false;
     (async () => {
@@ -44,21 +83,9 @@ export default function CertificateAdminPage() {
           if (!cancelled) setNeedsSignIn(true);
           return;
         }
-        if (!UUID_RE.test(before) || !UUID_RE.test(after)) {
-          if (!cancelled) setError('Open this page with the ids of the first review and the later review.');
-          return;
-        }
-        const res = await send(`/api/admin/certificate?before=${before}&after=${after}`);
-        const body = res.ok ? await res.json() : null;
-        if (cancelled) return;
-        if (!body) return setError('That check could not be loaded.');
-        setEvaluation(body.evaluation);
-        if (body.existing?.code) {
-          setCode(body.existing.code);
-          setRevoked(!!body.existing.revoked_at);
-        }
+        if (!cancelled) await load(before, after, code);
       } catch {
-        if (!cancelled) setError('That check could not be loaded.');
+        if (!cancelled) setError('That page could not be loaded.');
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -66,6 +93,7 @@ export default function CertificateAdminPage() {
     return () => {
       cancelled = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   async function issue() {
@@ -78,7 +106,7 @@ export default function CertificateAdminPage() {
         body: JSON.stringify(ids),
       });
       const body = await res.json().catch(() => ({}));
-      if (res.ok && body.code) setCode(body.code);
+      if (res.ok && body.code) await load('', '', body.code);
       else setError(Array.isArray(body.reasons) ? body.reasons.join(' ') : body.error || 'Could not issue the certificate.');
     } finally {
       setBusy(false);
@@ -86,42 +114,64 @@ export default function CertificateAdminPage() {
   }
 
   async function revoke() {
-    if (!code) return;
+    if (!cert) return;
+    if (!window.confirm('Revoke this certificate? It will be marked as no longer valid.')) return;
     setBusy(true);
     setError('');
     try {
       const res = await send('/api/admin/certificate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ revoke: code }),
+        body: JSON.stringify({ revoke: cert.code }),
       });
-      if (res.ok) setRevoked(true);
+      if (res.ok) setCert({ ...cert, revoked_at: new Date().toISOString() });
       else setError('Could not revoke the certificate.');
     } finally {
       setBusy(false);
     }
   }
 
-  const link = code && typeof window !== 'undefined' ? `${window.location.origin}/certificate/${code}` : '';
+  const noIds = !UUID_RE.test(ids.before) && !CODE_RE.test((typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('code') || '' : '').toUpperCase());
 
   return (
     <main className="min-h-screen bg-slate-100 py-12 px-4">
       <Head>
-        <title>Certificate approval</title>
+        <title>Certificate</title>
         <meta name="robots" content="noindex,nofollow" />
       </Head>
-      <div className="max-w-2xl mx-auto space-y-4">
+      <div className="max-w-5xl mx-auto space-y-4">
         {loading && !needsSignIn && !error && <div className="text-sm text-slate-500">Loading…</div>}
         {needsSignIn && (
           <div className="bg-white border border-slate-200 rounded-lg p-6 text-sm text-slate-700">
             Admin sign-in required. Sign in at /admin/dashboard, then reopen this page.
           </div>
         )}
-        {error && !needsSignIn && (
-          <div className="bg-white border border-red-200 rounded-lg p-4 text-sm text-red-800">{error}</div>
+        {error && !needsSignIn && <div className="bg-white border border-red-200 rounded-lg p-4 text-sm text-red-800 no-print">{error}</div>}
+
+        {!needsSignIn && !loading && noIds && !cert && (
+          <form
+            className="bg-white border border-slate-200 rounded-lg p-4 flex gap-2 items-center no-print"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const c = lookup.trim().toUpperCase();
+              if (CODE_RE.test(c)) window.location.href = `/certificate?code=${c}`;
+              else setError('Codes look like PG-AB3K-7MNQ.');
+            }}
+          >
+            <input
+              value={lookup}
+              onChange={(e) => setLookup(e.target.value)}
+              placeholder="Certificate code, for example PG-AB3K-7MNQ"
+              className="flex-1 bg-white text-slate-900 border border-slate-300 p-2 text-xs font-mono rounded [color-scheme:light] placeholder:text-slate-400"
+            />
+            <button type="submit" className="bg-slate-900 text-white text-xs font-mono font-bold px-4 py-2 rounded-md cursor-pointer">
+              Open
+            </button>
+          </form>
         )}
-        {evaluation && (
-          <div className="bg-white border border-slate-200 rounded-lg p-6 space-y-4 text-sm text-slate-800">
+
+        {evaluation && !cert && (
+          <div className="bg-white border border-slate-200 rounded-lg p-6 space-y-4 text-sm text-slate-800 no-print">
             <h1 className="text-lg font-bold">Certificate of Progress: {evaluation.orgName || 'organization'}</h1>
             <div className="grid grid-cols-2 gap-3 text-xs font-mono">
               <div className="border border-slate-200 rounded p-3">
@@ -134,7 +184,17 @@ export default function CertificateAdminPage() {
               </div>
             </div>
             {evaluation.eligible ? (
-              <p className="text-emerald-800">The later review meets the rules: fewer gaps, and a lower share of gaps.</p>
+              <>
+                <p className="text-emerald-800">The later review meets the rules: fewer gaps, and a lower share of gaps.</p>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={issue}
+                  className="bg-slate-900 text-white text-xs font-mono font-bold px-5 py-2 rounded-md hover:bg-slate-800 disabled:opacity-50 cursor-pointer"
+                >
+                  Approve and issue certificate
+                </button>
+              </>
             ) : (
               <ul className="list-disc pl-5 text-amber-800 space-y-1">
                 {evaluation.reasons.map((r: string) => (
@@ -142,39 +202,46 @@ export default function CertificateAdminPage() {
                 ))}
               </ul>
             )}
-            {!code && evaluation.eligible && (
-              <button
-                type="button"
-                disabled={busy}
-                onClick={issue}
-                className="bg-slate-900 text-white text-xs font-mono font-bold px-5 py-2 rounded-md hover:bg-slate-800 disabled:opacity-50 cursor-pointer"
-              >
-                Approve and issue certificate
-              </button>
-            )}
-            {code && (
-              <div className="space-y-2 border-t border-slate-200 pt-4">
-                <p>
-                  Certificate code: <span className="font-mono font-bold">{code}</span> {revoked && <strong className="text-red-700">(revoked)</strong>}
-                </p>
-                {!revoked && link && (
-                  <p>
-                    Link for the client: <a className="underline break-all" href={link}>{link}</a>
-                  </p>
+          </div>
+        )}
+
+        {cert && (
+          <>
+            <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-lg border border-slate-200 shadow-sm no-print">
+              <span className="text-xs font-mono font-bold text-slate-600">
+                {cert.code}
+                {cert.revoked_at && <span className="ml-2 text-red-700">REVOKED</span>}
+              </span>
+              <div className="flex gap-2">
+                {!cert.revoked_at && (
+                  <button
+                    type="button"
+                    onClick={() => window.print()}
+                    className="bg-slate-900 text-white text-xs font-mono font-bold px-5 py-2 rounded-md hover:bg-slate-800 cursor-pointer"
+                  >
+                    Print or save as PDF
+                  </button>
                 )}
-                {!revoked && (
+                {!cert.revoked_at && (
                   <button
                     type="button"
                     disabled={busy}
                     onClick={revoke}
                     className="border border-red-300 text-red-800 text-xs font-mono font-bold px-4 py-2 rounded-md hover:bg-red-50 disabled:opacity-50 cursor-pointer"
                   >
-                    Revoke this certificate
+                    Revoke
                   </button>
                 )}
               </div>
+            </div>
+            {cert.revoked_at ? (
+              <div className="bg-white border border-slate-200 rounded-lg p-6 text-sm text-slate-700">
+                This certificate was revoked and is no longer valid.
+              </div>
+            ) : (
+              <VerificationCertificateView orgName={cert.org_name} issuedAt={cert.issued_at} code={cert.code} signature={signature} />
             )}
-          </div>
+          </>
         )}
       </div>
     </main>
