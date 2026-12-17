@@ -45,7 +45,7 @@ export default function Methodology() {
     <>
       <Head>
         <title>Pre-Automation Control Plane Methodology | BMR Solutions</title>
-        <meta name="description" content="Architectural guardrails prioritizing time to reliability over time to market. Triage Level 2 interfaces and calculate Process Waste Tax." />
+        <meta name="description" content="Architectural guardrails that prioritize time to reliability over time to market. Triage Level 2 interfaces and estimate Rework Tax in hours." />
         <link rel="canonical" href="https://bmradvisory.co/methodology" />
         <meta property="og:title" content="Pre-Automation Control Plane Methodology | BMR Solutions" />
         <meta property="og:description" content="Architectural guardrails prioritizing time to reliability over time to market." />
@@ -129,7 +129,7 @@ export default function Methodology() {
                   <h3 className="text-lg font-black uppercase text-slate-950">GUARD IT</h3>
                   <span className="text-xs font-bold text-slate-700 block uppercase">Programmatic Governance</span>
                   <p className="text-xs text-slate-600 font-sans leading-relaxed">
-                    Specify Non-Human Identity (NHI) roles and define hard infrastructure-level API proxy limits. Natural language instructions cannot enforce corporate policy.
+                    Specify Non-Human Identity (NHI) roles and set infrastructure-level API proxy limits. Natural language instructions alone cannot enforce corporate policy.
                   </p>
                   <div className="bg-slate-50 p-3 border-l-2 border-red-700 text-[11px] font-sans text-slate-800">
                     Rule: Mandate hardcoded proxy specifications that physically block unauthorized actions.
@@ -143,7 +143,7 @@ export default function Methodology() {
               {/* PILLAR 4 */}
               <div className="border border-slate-200 bg-white p-6 space-y-3 relative rounded-sm shadow-sm flex flex-col justify-between">
                 <div className="space-y-3">
-                  <span className="text-slate-500 font-bold text-xs block">// 04 // CAPITAL EXPOSURE SAFETY GATE</span>
+                  <span className="text-slate-500 font-bold text-xs block">// 04 // HIGH-IMPACT REVIEW GATE</span>
                   <h3 className="text-lg font-black uppercase text-slate-950">STAGE IT</h3>
                   <span className="text-xs font-bold text-slate-700 block uppercase">Graduated Autonomy</span>
                   <p className="text-xs text-slate-600 font-sans leading-relaxed">
@@ -188,7 +188,7 @@ export default function Methodology() {
           <div className="mt-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 font-mono text-xs">
             <div className="bg-slate-100 p-4 border border-slate-200">
               <span className="text-red-700 font-bold block mb-1">// FINANCIAL SERVICES</span>
-              <p className="text-slate-600 font-sans text-xs">Quantifying capital loss and model governance friction.</p>
+              <p className="text-slate-600 font-sans text-xs">Identifying where time and capacity are lost, and where model governance creates friction.</p>
             </div>
             <div className="bg-slate-100 p-4 border border-slate-200">
               <span className="text-red-700 font-bold block mb-1">// HEALTHCARE AND LIFE SCIENCES</span>
@@ -196,7 +196,7 @@ export default function Methodology() {
             </div>
             <div className="bg-slate-100 p-4 border border-slate-200">
               <span className="text-red-700 font-bold block mb-1">// INDUSTRIAL AND SUPPLY CHAIN</span>
-              <p className="text-slate-600 font-sans text-xs">Eliminating operational downtime and unmapped bottlenecks.</p>
+              <p className="text-slate-600 font-sans text-xs">Helping reduce operational downtime and unmapped bottlenecks.</p>
             </div>
             <div className="bg-slate-100 p-4 border border-slate-200">
               <span className="text-red-700 font-bold block mb-1">// SERVICES AND ENTERPRISE IT</span>
@@ -219,7 +219,7 @@ export default function Methodology() {
 
               {/* CROSS-PAGE DELIVERABLE ALIGNMENT BRIDGE */}
               <div className="bg-slate-100 border-l-2 border-red-700 p-4 font-mono text-xs text-slate-800">
-                <strong>DELIVERED DIAGNOSTIC ARTIFACTS:</strong> Every evaluation produces an audit-ready <strong>Process Waste Tax Ledger</strong>, execution-ready <strong>Level 2 Runbooks</strong>, and <strong>Deployment Gate Specifications</strong>—delivered with zero infrastructure access and zero live data ingestion.
+                <strong>DELIVERED DIAGNOSTIC ARTIFACTS:</strong> Every evaluation produces a reviewable <strong>Time Spent Ledger</strong>, execution-ready <strong>Level 2 Runbooks</strong>, and <strong>Deployment Gate Specifications</strong>—delivered with zero infrastructure access and zero live data ingestion.
               </div>
 
               {/* POSITIONING DELTA: WHY BMR */}
@@ -228,7 +228,7 @@ export default function Methodology() {
                   // WHY BMR (POSITIONING DELTA VS. GENERIC CONSULTING)
                 </span>
                 <p className="font-sans text-xs sm:text-sm text-slate-300 leading-relaxed font-normal">
-                  BMR runs a Level 2 Pre-Automation Control Plane diagnostic that produces audit-ready artifacts—Process Waste Tax Ledger, execution-ready Level 2 runbooks, and Deployment Gate Specifications—without live system access, enforcing governance constraints that prevent unverified actions from reaching production.
+                  BMR runs a Level 2 Pre-Automation Control Plane diagnostic that produces audit-ready artifacts—Time Spent Ledger, execution-ready Level 2 runbooks, and Deployment Gate Specifications—without live system access, enforcing governance constraints that prevent unverified actions from reaching production.
                 </p>
                 <div className="text-[10px] text-slate-400 uppercase tracking-wider pt-1 border-t border-slate-800">
                   REFINED ACROSS 600+ SYSTEM RECOVERIES IN PRIOR WORK, INCLUDING AT MICROSOFT AND BMR SOLUTIONS.
@@ -246,7 +246,7 @@ export default function Methodology() {
               <div className="border border-slate-200 bg-white p-6 space-y-2 rounded-sm shadow-sm">
                 <span className="text-slate-500 font-bold block">PHASE_02</span>
                 <h4 className="font-bold text-slate-950 uppercase text-sm">ANALYSIS (DEEP EVALUATION)</h4>
-                <p className="text-slate-600 font-sans text-xs">We review your operational inputs across executive, managerial and technical perspectives and a deeper scenario-based framework to estimate your Process Waste Tax.</p>
+                <p className="text-slate-600 font-sans text-xs">We review your operational inputs across executive, managerial and technical perspectives and a deeper scenario-based framework to estimate the time your team spends on rework (your Rework Tax).</p>
               </div>
 
               <div className="border border-slate-200 bg-white p-6 space-y-2 rounded-sm shadow-sm">
@@ -258,7 +258,7 @@ export default function Methodology() {
               <div className="border border-slate-200 bg-white p-6 space-y-2 rounded-sm shadow-sm border-t-4 border-t-red-700">
                 <span className="text-red-700 font-bold block">PHASE_04</span>
                 <h4 className="font-bold text-slate-950 uppercase text-sm">ACTION (DELIVERY AND HAND-OFF)</h4>
-                <p className="text-slate-600 font-sans text-xs">We deliver execution-ready rules, risk matrices, and deployment gates your team can implement directly. BMR provides independent oversight with zero long-term vendor lock-in.</p>
+                <p className="text-slate-600 font-sans text-xs">We provide rules, risk matrices, and deployment gates your team can put to use directly. BMR provides independent oversight and does not lock you into a long-term vendor relationship.</p>
               </div>
             </div>
           </div>
@@ -339,20 +339,20 @@ export default function Methodology() {
                   <tr className="hover:bg-slate-50">
                     <td className="p-4 font-bold text-red-700 border-r border-slate-200">NODE 01 // Executive and Governance</td>
                     <td className="p-4 border-r border-slate-200">Fiduciary & Governance Risk</td>
-                    <td className="p-4 font-sans border-r border-slate-200"><strong>Board Risk Audits</strong>, Deployment Gates, and Process Waste Tax Calculations</td>
-                    <td className="p-4 font-sans text-xs">Eliminates unplanned recovery cycles and protects board-level AI goals.</td>
+                    <td className="p-4 font-sans border-r border-slate-200"><strong>Board Risk Audits</strong>, Deployment Gates, and Rework Tax Summaries</td>
+                    <td className="p-4 font-sans text-xs">Helps reduce unplanned recovery cycles and supports board-level AI goals.</td>
                   </tr>
                   <tr className="hover:bg-slate-50">
                     <td className="p-4 font-bold text-slate-950 border-r border-slate-200">NODE 02 // Engineering and Infrastructure</td>
                     <td className="p-4 border-r border-slate-200">Delivery, Workflow Safety, & Data Drift</td>
                     <td className="p-4 font-sans border-r border-slate-200"><strong>Data Format Validation Checks</strong>, Track 01 Integration Specifications, and Infrastructure Hardening Rules</td>
-                    <td className="p-4 font-sans text-xs">Prevents unmonitored schema mutation and silent data drift failures.</td>
+                    <td className="p-4 font-sans text-xs">Helps surface unmonitored schema changes and silent data drift before they cause failures.</td>
                   </tr>
                   <tr className="hover:bg-slate-50">
                     <td className="p-4 font-bold text-slate-950 border-r border-slate-200">NODE 03 // Operations and Management</td>
                     <td className="p-4 border-r border-slate-200">Alert Noise & Manual Validation Fatigue</td>
                     <td className="p-4 font-sans border-r border-slate-200"><strong>Validation Fatigue Audits</strong>, Track 02 Dependency Isolation, and Execution Runbooks</td>
-                    <td className="p-4 font-sans text-xs">Eliminates manual validation fatigue and cuts operational downtime.</td>
+                    <td className="p-4 font-sans text-xs">Helps reduce manual validation fatigue and operational downtime.</td>
                   </tr>
                 </tbody>
               </table>
@@ -377,11 +377,11 @@ export default function Methodology() {
               </div>
               <div className="flex justify-between border-b border-slate-800 pb-2">
                 <span className="text-slate-400">DEPLOYMENT GATE MANDATE:</span>
-                <span className="text-emerald-400 font-bold">ENFORCE INPUT FORMAT VALIDATION (NODE 02)</span>
+                <span className="text-emerald-400 font-bold">SET INPUT FORMAT VALIDATION (NODE 02)</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-400">COMPLIANCE VERIFICATION:</span>
-                <span className="text-emerald-400 font-bold">ZERO SECURITY FOOTPRINT BY DESIGN (CONSISTENT WITH THE INTENT OF SOC 2 / HIPAA / ISO 27001)</span>
+                <span className="text-emerald-400 font-bold">NO ACCESS TO YOUR SYSTEMS BY DESIGN, WHICH CAN SHORTEN SECURITY REVIEW</span>
               </div>
             </div>
           </div>
@@ -398,7 +398,7 @@ export default function Methodology() {
             <div className="border border-slate-200 bg-white p-6 space-y-3 rounded-sm shadow-sm">
               <span className="text-red-700 font-bold uppercase block">// ZERO INFOSEC DELAY</span>
               <p className="text-slate-700 font-sans leading-relaxed">
-                For every million dollars spent on automation, unmapped workflow breaks can consume a meaningful share of that spend each year in Process Waste Tax. Closing the <strong>Promise Gap™</strong> protects your corporate technology investments.
+                When automated work has to be checked and fixed by people, that time is a Rework Tax on your automation investment. Closing the <strong>Promise Gap™</strong> helps you see where that time goes.
               </p>
               <span className="text-emerald-700 font-bold block pt-2">// INDEPENDENT DIAGNOSTIC OVERVIEW</span>
             </div>
@@ -413,7 +413,7 @@ export default function Methodology() {
               THE COST OF <span className="text-red-700">INACTION.</span>
             </h3>
             <p className="text-slate-700 font-sans max-w-2xl mx-auto text-sm sm:text-base leading-relaxed">
-              For every million dollars spent on automation, unmapped workflow breaks can consume a meaningful share of that spend each year in Process Waste Tax. Closing the <strong>Promise Gap™</strong> protects your corporate technology investments.
+              When automated work has to be checked and fixed by people, that time is a Rework Tax on your automation investment. Closing the <strong>Promise Gap™</strong> helps you see where that time goes.
             </p>
 
             <div className="pt-4 flex flex-col items-center gap-3">

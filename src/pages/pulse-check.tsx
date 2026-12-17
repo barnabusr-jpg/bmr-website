@@ -88,7 +88,7 @@ const LOCAL_QUESTIONS = [
   },
   { 
     id: "NODE_03_AVS_02", 
-    text: "Does your company track engineering hours lost to fixing broken vendor connections (Process Waste Tax)?", 
+    text: "Does your company track engineering hours lost to fixing broken vendor connections (Rework Tax)?", 
     options: [
       { label: "Lost engineering time is completely unmeasured", weight: 10 }, 
       { label: "Rough estimates discussed during team meetings", weight: 6 }, 
