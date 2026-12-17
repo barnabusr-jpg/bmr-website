@@ -20,7 +20,7 @@ const advisoryOutcomes = [
     icon: ShieldCheck, 
     label: "TECHNICAL NODE", 
     title: "Structural Hardening", 
-    description: "Removing systemic fragility to ensure resilient model performance in non-deterministic decision cycles." 
+    description: "Reducing systemic fragility to support dependable model performance in unpredictable decision cycles." 
   }
 ];
 
