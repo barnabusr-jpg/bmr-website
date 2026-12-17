@@ -1,189 +1,148 @@
 "use client";
-import React, { useMemo, useEffect, useState } from 'react';
-import { ShieldCheck, CheckCircle2, ArrowDownRight, Award, Lock, Building2 } from 'lucide-react';
+import React from 'react';
 
-interface CertificateProps {
-  companyName?: string;
-  initialMetrics?: {
-    complianceScore: number;
-    annualSalaryLeakage: number;
-    unhedgedLegalExposure: number;
-  };
-  verifiedMetrics?: {
-    complianceScore: number;
-    annualSalaryLeakage: number;
-    unhedgedLegalExposure: number;
-  };
-  clearedPillars?: string[];
+interface Props {
+  orgName: string;
+  issuedAt: string;
+  code: string;
+  signature?: string | null;   // optional data: address of the hand signature, supplied by the admin server route
 }
 
-export function VerificationCertificateView({
-  companyName = "Target Organization",
-  initialMetrics = {
-    complianceScore: 62,
-    annualSalaryLeakage: 114750,
-    unhedgedLegalExposure: 607500
-  },
-  verifiedMetrics = {
-    complianceScore: 92,
-    annualSalaryLeakage: 18200,
-    unhedgedLegalExposure: 45000
-  }
-}: CertificateProps) {
-  const [formattedDate, setFormattedDate] = useState<string>("Aug 4, 2026");
+const NAVY = '#0f1b33';
+const GOLD = '#b08d3c';
+const GOLD_LIGHT = '#d9c27a';
 
-  useEffect(() => {
-    setFormattedDate(new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }));
-  }, []);
+// Corner flourish, drawn once and rotated for each corner.
+function Corner({ className, style }: { className?: string; style?: React.CSSProperties }) {
+  return (
+    <svg viewBox="0 0 60 60" width="56" height="56" className={className} style={style} aria-hidden="true">
+      <path d="M2 58 V2 H58" fill="none" stroke={GOLD} strokeWidth="2.5" />
+      <path d="M10 58 V10 H58" fill="none" stroke={GOLD} strokeWidth="1" />
+      <circle cx="10" cy="10" r="3.5" fill={GOLD} />
+      <path d="M18 18 L30 18 M18 18 L18 30" stroke={GOLD_LIGHT} strokeWidth="1.5" fill="none" />
+    </svg>
+  );
+}
 
-  const calculations = useMemo(() => {
-    const taxSaved = Math.max(0, initialMetrics.annualSalaryLeakage - verifiedMetrics.annualSalaryLeakage);
-    const exposureReduced = Math.max(0, initialMetrics.unhedgedLegalExposure - verifiedMetrics.unhedgedLegalExposure);
-    const readinessGain = verifiedMetrics.complianceScore - initialMetrics.complianceScore;
+// Round seal with laurel branches. Pure SVG, no images.
+function Seal() {
+  const leaves = Array.from({ length: 9 }, (_, i) => i);
+  return (
+    <svg viewBox="0 0 120 120" width="112" height="112" aria-hidden="true">
+      <defs>
+        <radialGradient id="sealFill" cx="50%" cy="40%" r="65%">
+          <stop offset="0%" stopColor="#e7d28f" />
+          <stop offset="100%" stopColor="#a98433" />
+        </radialGradient>
+      </defs>
+      <circle cx="60" cy="60" r="56" fill="url(#sealFill)" />
+      <circle cx="60" cy="60" r="52" fill="none" stroke="#fff8e1" strokeWidth="1.2" strokeDasharray="2 3" />
+      <circle cx="60" cy="60" r="40" fill={NAVY} />
+      {leaves.map((i) => {
+        const a = (-70 + i * 17) * (Math.PI / 180);
+        const x = 60 - Math.cos(a) * 46;
+        const y = 60 + Math.sin(a) * 46 - 6;
+        return (
+          <g key={`l${i}`}>
+            <ellipse cx={x} cy={y} rx="2.2" ry="5" fill="#fff8e1" opacity="0.9" transform={`rotate(${-20 + i * 14} ${x} ${y})`} />
+            <ellipse cx={120 - x} cy={y} rx="2.2" ry="5" fill="#fff8e1" opacity="0.9" transform={`rotate(${20 - i * 14} ${120 - x} ${y})`} />
+          </g>
+        );
+      })}
+      <text x="60" y="58" textAnchor="middle" fontFamily="Georgia, 'Times New Roman', serif" fontSize="19" fontWeight="700" fill="#f3e2a6" letterSpacing="1.5">BMR</text>
+      <text x="60" y="74" textAnchor="middle" fontFamily="Georgia, 'Times New Roman', serif" fontSize="7.5" fill="#f3e2a6" letterSpacing="2.2">SOLUTIONS</text>
+      <path d="M44 80 H76" stroke={GOLD_LIGHT} strokeWidth="1" />
+    </svg>
+  );
+}
 
-    return {
-      taxSaved,
-      exposureReduced,
-      readinessGain,
-      certificateHash: `CERT-${Math.abs(initialMetrics.annualSalaryLeakage ^ verifiedMetrics.annualSalaryLeakage).toString(16).toUpperCase()}-VERIFIED`
-    };
-  }, [initialMetrics, verifiedMetrics]);
+// The certificate. It recognizes steps taken. It does not claim security or compliance.
+export function VerificationCertificateView({ orgName, issuedAt, code, signature }: Props) {
+  const date = new Date(issuedAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  const serif: React.CSSProperties = { fontFamily: "Georgia, 'Times New Roman', Times, serif" };
 
   return (
-    <div className="bg-white text-slate-900 border-2 border-slate-900 p-8 md:p-12 rounded-lg shadow-md space-y-8 font-sans max-w-[1200px] mx-auto text-left relative overflow-hidden">
-      
-      {/* ISSUING AUTHORITY WATERMARK / BADGE */}
-      <div className="flex items-center justify-between border-b border-slate-200 pb-4">
-        <div className="flex items-center gap-2">
-          <div className="bg-slate-900 text-white font-mono text-xs font-black px-2.5 py-1 rounded tracking-wider">
-            BMR SOLUTIONS
-          </div>
-          <span className="text-xs font-mono text-slate-500 font-bold uppercase tracking-wider">
-            // Independent Forensic Governance Unit
-          </span>
-        </div>
-        <div className="text-[10px] font-mono text-slate-400 uppercase tracking-widest hidden sm:block">
-          Official Attestation Document
-        </div>
-      </div>
+    <div className="cert-sheet mx-auto" style={{ maxWidth: 1000 }}>
+      <style>{`
+        @media print {
+          @page { size: landscape; margin: 0.4in; }
+          .cert-sheet { max-width: none !important; width: 100% !important; }
+          .no-print { display: none !important; }
+          body { background: #ffffff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        }
+      `}</style>
+      <div
+        className="relative bg-white shadow-xl"
+        style={{
+          aspectRatio: '1.414 / 1',
+          border: `10px solid ${NAVY}`,
+          padding: 10,
+          backgroundImage: 'radial-gradient(circle at 50% 0%, #fffdf6 0%, #ffffff 60%)',
+        }}
+      >
+        <div className="relative h-full" style={{ border: `2px solid ${GOLD}`, padding: 6 }}>
+          <div className="relative h-full flex flex-col items-center justify-between text-center" style={{ border: `1px solid ${GOLD_LIGHT}`, padding: '28px 56px' }}>
+            <Corner className="absolute" style={{ top: -2, left: -2 }} />
+            <Corner className="absolute" style={{ top: -2, right: -2, transform: 'scaleX(-1)' }} />
+            <Corner className="absolute" style={{ bottom: -2, left: -2, transform: 'scaleY(-1)' }} />
+            <Corner className="absolute" style={{ bottom: -2, right: -2, transform: 'scale(-1,-1)' }} />
 
-      {/* HEADER */}
-      <div className="border-b-2 border-slate-900 pb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div>
-          <div className="flex items-center gap-2 text-emerald-700 font-mono text-xs font-bold uppercase tracking-wider mb-1">
-            <Award size={16} /> Pre-Automation Control Plane Verification Certificate
-          </div>
-          <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900">
-            Control Plane Attestation: {companyName}
-          </h2>
-          <p className="text-xs text-slate-500 font-mono mt-1">
-            Issued: {formattedDate} // Certificate Ref: {calculations.certificateHash}
-          </p>
-        </div>
-        <div className="bg-emerald-50 border border-emerald-300 text-emerald-900 px-4 py-2 font-mono text-xs font-bold rounded-md flex items-center gap-2 uppercase shrink-0">
-          <ShieldCheck size={18} className="text-emerald-600" /> Tier 01 Certified
-        </div>
-      </div>
-
-      {/* DELTA METRICS */}
-      <div>
-        <span className="text-[10px] font-mono text-slate-500 font-bold uppercase tracking-wider block mb-3">
-          // Section 01 // Verified Value Realization Delta (T0 Baseline vs T1 Post-Audit)
-        </span>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 font-sans">
-          
-          <div className="border border-slate-200 bg-slate-50 p-5 rounded-md space-y-2">
-            <span className="text-[10px] font-mono text-slate-500 font-bold uppercase block">Process Waste Tax Reduction</span>
-            <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-extrabold text-slate-900">
-                ${verifiedMetrics.annualSalaryLeakage.toLocaleString()}
-              </span>
-              <span className="text-xs text-slate-400 line-through">
-                ${initialMetrics.annualSalaryLeakage.toLocaleString()}
-              </span>
+            <div className="space-y-1">
+              <p className="text-[11px] tracking-[0.35em] uppercase font-bold" style={{ color: GOLD, ...serif }}>BMR Solutions</p>
+              <p className="text-[11px] tracking-[0.3em] uppercase" style={{ color: '#64708a', ...serif }}>Certificate of Progress</p>
             </div>
-            <div className="text-xs font-mono font-bold text-emerald-700 flex items-center gap-1">
-              <ArrowDownRight size={14} /> ${calculations.taxSaved.toLocaleString()} Annual Waste Eliminated
+
+            <div className="space-y-2">
+              <h1 className="text-3xl md:text-5xl font-bold leading-tight" style={{ color: NAVY, ...serif }}>
+                Closing the Promise Gap<span style={{ color: GOLD }}>™</span>
+              </h1>
+              <div className="flex items-center justify-center gap-3" aria-hidden="true">
+                <span style={{ width: 90, height: 1, background: GOLD }} />
+                <span style={{ width: 7, height: 7, background: GOLD, transform: 'rotate(45deg)', display: 'inline-block' }} />
+                <span style={{ width: 90, height: 1, background: GOLD }} />
+              </div>
             </div>
-          </div>
 
-          <div className="border border-slate-200 bg-slate-50 p-5 rounded-md space-y-2">
-            <span className="text-[10px] font-mono text-slate-500 font-bold uppercase block">Promise Gap™ Risk Mitigated</span>
-            <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-extrabold text-slate-900">
-                ${verifiedMetrics.unhedgedLegalExposure.toLocaleString()}
-              </span>
-              <span className="text-xs text-slate-400 line-through">
-                ${initialMetrics.unhedgedLegalExposure.toLocaleString()}
-              </span>
+            <div className="space-y-3">
+              <p className="text-sm italic" style={{ color: '#475569', ...serif }}>This certificate recognizes</p>
+              <p className="text-3xl md:text-5xl leading-tight px-4" style={{ color: NAVY, ...serif, fontStyle: 'italic', borderBottom: `1px solid ${GOLD_LIGHT}`, paddingBottom: 8 }}>
+                {orgName}
+              </p>
+              <p className="text-sm md:text-base leading-relaxed max-w-xl mx-auto" style={{ color: '#334155', ...serif }}>
+                for taking steps to close its Promise Gap™. In a follow-up review, BMR found fewer gaps in the organization's answers than in its first review.
+              </p>
             </div>
-            <div className="text-xs font-mono font-bold text-emerald-700 flex items-center gap-1">
-              <ArrowDownRight size={14} /> ${calculations.exposureReduced.toLocaleString()} Risk Exposure Sealed
+
+            <div className="w-full flex items-end justify-between gap-4">
+              <div className="text-left w-64">
+                <div className="relative" style={{ height: 44 }}>
+                  {signature && (
+                    <img src={signature} alt="" className="absolute bottom-0 left-0" style={{ height: 44, maxWidth: '100%', objectFit: 'contain' }} />
+                  )}
+                </div>
+                <div style={{ borderTop: `1px solid ${NAVY}` }} />
+                <p className="text-sm mt-1" style={{ color: NAVY, ...serif }}>Barnabus M. Roundtree, PhD</p>
+                <p className="text-[10px] tracking-[0.2em] uppercase" style={{ color: '#64708a', ...serif }}>Founder, BMR Solutions</p>
+              </div>
+              <Seal />
+              <div className="text-right w-64">
+                <div style={{ height: 44, display: 'flex', alignItems: 'flex-end', justifyContent: 'flex-end' }}>
+                  <p className="text-sm" style={{ color: NAVY, ...serif }}>{date}</p>
+                </div>
+                <div style={{ borderTop: `1px solid ${NAVY}`, marginTop: 4 }} />
+                <p className="text-[10px] tracking-[0.2em] uppercase mt-1" style={{ color: '#64708a', ...serif }}>Date issued</p>
+              </div>
             </div>
-          </div>
 
-          <div className="border border-slate-200 bg-slate-50 p-5 rounded-md space-y-2">
-            <span className="text-[10px] font-mono text-slate-500 font-bold uppercase block">AI Readiness Score Improvement</span>
-            <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-extrabold text-slate-900">
-                {verifiedMetrics.complianceScore.toFixed(0)}/100
-              </span>
-              <span className="text-xs text-slate-400 line-through">
-                {initialMetrics.complianceScore.toFixed(0)}/100
-              </span>
+            <div className="space-y-1">
+              <p className="text-[10px] tracking-[0.25em] uppercase" style={{ color: '#64708a', ...serif }}>Certificate code {code}</p>
+              <p className="text-[9px] leading-snug max-w-2xl mx-auto" style={{ color: '#7b8497', ...serif }}>
+                This certificate recognizes progress based on a BMR review of answers saved by the organization. It is not an audit of systems and does not confirm security, compliance or any particular result. To confirm this certificate, enter its code at bmradvisory.co/verify.
+              </p>
             </div>
-            <div className="text-xs font-mono font-bold text-emerald-700 flex items-center gap-1">
-              +{calculations.readinessGain} Points Gained
-            </div>
-          </div>
-
-        </div>
-      </div>
-
-      {/* VERIFIED GATES */}
-      <div className="space-y-3">
-        <span className="text-[10px] font-mono text-slate-500 font-bold uppercase tracking-wider block">
-          // Section 02 // Verified Architectural Gates Audit
-        </span>
-        <div className="border border-slate-200 bg-slate-50 p-6 rounded-md font-mono text-xs space-y-3">
-          <div className="flex items-center justify-between border-b border-slate-200/60 pb-2">
-            <span className="text-slate-900 font-bold flex items-center gap-2">
-              <CheckCircle2 size={16} className="text-emerald-600" /> Ingestion Contract Gate (DLP Sensitivity Filters)
-            </span>
-            <span className="text-emerald-700 font-bold bg-emerald-100 px-2.5 py-0.5 rounded text-[10px]">VERIFIED PASS</span>
-          </div>
-
-          <div className="flex items-center justify-between border-b border-slate-200/60 pb-2">
-            <span className="text-slate-900 font-bold flex items-center gap-2">
-              <CheckCircle2 size={16} className="text-emerald-600" /> Schema Drift Circuit Breaker Protocol
-            </span>
-            <span className="text-emerald-700 font-bold bg-emerald-100 px-2.5 py-0.5 rounded text-[10px]">VERIFIED PASS</span>
-          </div>
-
-          <div className="flex items-center justify-between">
-            <span className="text-slate-900 font-bold flex items-center gap-2">
-              <CheckCircle2 size={16} className="text-emerald-600" /> Microservice Adapter Decoupling Layer
-            </span>
-            <span className="text-emerald-700 font-bold bg-emerald-100 px-2.5 py-0.5 rounded text-[10px]">VERIFIED PASS</span>
           </div>
         </div>
       </div>
-
-      {/* FOOTER WITH ISSUING ENTITY ATTESTATION */}
-      <div className="border-t border-slate-200 pt-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 text-xs">
-        <div className="space-y-1">
-          <p className="font-bold text-slate-900 font-mono text-[11px] flex items-center gap-1.5">
-            <Building2 size={13} className="text-slate-700" /> ISSUED BY BMR SOLUTIONS // INDEPENDENT GOVERNANCE UNIT
-          </p>
-          <p className="text-slate-500 text-[11px] leading-relaxed">
-            This certificate attests that BMR Solutions has independently audited the target organization's digital architecture, verified the remediation of identified pipeline fractures, and confirmed Tier 01 Pre-Automation deployment compliance.
-          </p>
-        </div>
-        <div className="flex items-center gap-2 text-slate-400 font-mono text-[10px] shrink-0">
-          <Lock size={12} /> Immutable State Matrix Signed
-        </div>
-      </div>
-
     </div>
   );
 }
