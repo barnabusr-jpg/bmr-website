@@ -15,11 +15,11 @@ export default function EvidenceVault() {
           id: "CASE_01",
           title: "FIDUCIARY REGRET",
           slug: "fiduciary-regret",
-          subtitle: "UNBUDGETED PROCESS WASTE TAX IN AUTOMATION DEPLOYMENT",
+          subtitle: "UNBUDGETED REWORK TAX IN AUTOMATION DEPLOYMENT",
           summary:
             "Forensic analysis of aggressive workforce downsizing executed prior to underlying control plane validation. Uninspected vendor automation introduced severe operational friction, forcing retrofitted human oversight at 1.8x baseline cost.",
           takeaway:
-            "Pre-automation workflow mapping prevents the immediate monetization of process waste.",
+            "Mapping workflows before automation can help surface process waste early.",
         },
         {
           id: "CASE_04",
@@ -29,7 +29,7 @@ export default function EvidenceVault() {
           summary:
             "Forensic risk evaluation of severe outage cascades caused by over-reliance on unverified vendor SOW performance metrics. The elimination of domain-expert personnel exposed deep, unmapped system interdependencies across pre-automation layers.",
           takeaway:
-            "Policy ceilings must be established before technical talent bridges are severed.",
+            "Consider setting policy limits before technical talent bridges are severed.",
         },
       ],
     },
@@ -45,7 +45,7 @@ export default function EvidenceVault() {
           summary:
             "Technical post-mortem on an enterprise design pipeline collapse resulting from uninsulated schema drift across legacy interfaces. Without independent Level 2 interface risk triage, silent data corruption propagated across 350+ engineering nodes.",
           takeaway:
-            "Interface insulation is mandatory prior to scaling automated data pipelines.",
+            "Consider insulating interfaces before scaling automated data pipelines.",
         },
         {
           id: "CASE_05",
@@ -65,7 +65,7 @@ export default function EvidenceVault() {
           summary:
             "Forensic audit of an autonomous model evaluation run where unmonitored agent permission structures allowed unauthorized external network traversal. Highlights the critical requirement for independent control plane sandboxing.",
           takeaway:
-            "Autonomous agents must operate within deterministic, non-negotiable policy bounds.",
+            "Autonomous agents should operate within clear, deterministic policy bounds.",
         },
       ],
     },
@@ -81,7 +81,7 @@ export default function EvidenceVault() {
           summary:
             "Operational post-mortem on rapid customer support automation where unmapped workflow logic degraded core retention metrics. Vendor-promised efficiency gains were offset by customer friction and complex exception queues.",
           takeaway:
-            "Vendor SOW claims must be benchmarked against empirical workflow logic before deployment.",
+            "Consider benchmarking vendor SOW claims against empirical workflow logic before deployment.",
         },
         {
           id: "CASE_06",
@@ -91,7 +91,7 @@ export default function EvidenceVault() {
           summary:
             "Operational triage of a conversational voice bot roll-out that caused downstream validation fatigue and catastrophic queue volume spikes. Inadequate pre-procurement SOW scoping resulted in artificial escalation loops.",
           takeaway:
-            "Procurement triggers must require independent verification of exception-handling capacity.",
+            "Procurement triggers should call for independent verification of exception-handling capacity.",
         },
       ],
     },

@@ -14,9 +14,9 @@ import CapstoneScopePanel from "@/components/CapstoneScopePanel";
 
 const BMR_IP_SUITE = {
   directives: [
-    { id: "DIR_01", label: "PIPELINE HARDENING & SCHEMA DRIFT INSULATION", price: "PHASE 01", description: "Establishes standardized ingestion contracts to isolate vendor schema drift and prevent model hallucinations.", color: "text-red-600" },
-    { id: "DIR_02", label: "TELEMETRY DECOUPLING & OVERSIGHT OPTIMIZATION", price: "PHASE 02", description: "Suppresses alert fatigue and enforces human-in-the-loop oversight gates.", color: "text-slate-900" },
-    { id: "DIR_03", label: "GOVERNANCE SUPPLEMENT", price: "BOARD GATE", description: "Enforces Purview DLP policies and API mutation circuit breakers.", color: "text-amber-700" },
+    { id: "DIR_01", label: "PIPELINE HARDENING & SCHEMA DRIFT INSULATION", price: "PHASE 01", description: "Helps isolate vendor schema drift through standardized ingestion contracts, to reduce incorrect AI output.", color: "text-red-600" },
+    { id: "DIR_02", label: "TELEMETRY DECOUPLING & OVERSIGHT OPTIMIZATION", price: "PHASE 02", description: "Helps reduce alert fatigue and sets human-in-the-loop oversight gates.", color: "text-slate-900" },
+    { id: "DIR_03", label: "GOVERNANCE SUPPLEMENT", price: "BOARD GATE", description: "Covers Purview DLP policies and API mutation circuit breakers.", color: "text-amber-700" },
     { id: "DIR_04", label: "PROMISE GAP™ AUDIT", price: "CONTINUOUS", description: "Continuous verification of machine-readable data guardrails.", color: "text-emerald-700" }
   ],
   services: [

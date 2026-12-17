@@ -20,8 +20,8 @@ export interface AutopsyDeepDiveProps {
 
 export const defaultAutopsyDeliverables: DeliverableMatrixItem[] = [
   {
-    canonicalArtifact: 'Process Waste Tax Ledger',
-    artifactFormat: 'Financial Exposure Report (PDF / CSV)',
+    canonicalArtifact: 'Time Spent Ledger',
+    artifactFormat: 'Time Spent Report (PDF / CSV)',
     scope: [
       'Repeat rework loops & manual reconciliation counts',
       'Validation fatigue & rubber-stamping risks',
@@ -30,7 +30,7 @@ export const defaultAutopsyDeliverables: DeliverableMatrixItem[] = [
     prevention:
       'Stops unbudgeted capacity erosion and operational drag before autonomous agent deployment.',
     howToUse:
-      'Import into executive capital allocation reviews to prioritize high-drag workflow remediation.',
+      'Support capital allocations by identifying potential high-rework remediation.',
   },
   {
     canonicalArtifact: 'Level 2 Execution Bridge',
@@ -40,7 +40,7 @@ export const defaultAutopsyDeliverables: DeliverableMatrixItem[] = [
       'Accountable directives linking C-suite policy to IAM and API rules',
     ],
     prevention:
-      'Eliminates the Promise Gap™ by ensuring executive strategy directly governs runtime database writes.',
+      'Can help you spot potential Promise Gap™ risk by checking that executive strategy is reflected in data guidance before runtime.',
     howToUse:
       'Pass directly to engineering leads to deploy native configuration rules in existing IAM, API gateways, and staging queues.',
   },
@@ -52,7 +52,7 @@ export const defaultAutopsyDeliverables: DeliverableMatrixItem[] = [
       'Non-Human Identity (NHI) scope boundary evaluation',
     ],
     prevention:
-      'Prevents third-party data liabilities, traffic latency, and custom middleware proxy bloat.',
+      'Supports identification of potential third-party data liability, traffic latency, and bloat from custom middleware proxies.',
     howToUse:
       'Submit to CISO / InfoSec approval committees as verification that no confidential code or data is accessed.',
   },
@@ -83,7 +83,7 @@ export const AutopsyDeepDive: React.FC<AutopsyDeepDiveProps> = ({
       })),
     },
     'about': [
-      'Process Waste Tax Ledger',
+      'Time Spent Ledger',
       'Level 2 Execution Bridge',
       'Zero Security Footprint Diagnostics',
       'Promise Gap', // Clean entity without ™
@@ -177,7 +177,7 @@ export const AutopsyDeepDive: React.FC<AutopsyDeepDiveProps> = ({
           href={primaryCtaUrl}
           className="inline-flex items-center justify-center px-8 py-3.5 text-sm font-semibold text-slate-900 bg-teal-400 rounded-xl hover:bg-teal-300 transition-colors"
         >
-          Take the Process Waste Tax Assessment
+          Take the Rework Tax Assessment
         </a>
       </footer>
     </article>

@@ -6,7 +6,7 @@ const services = [
   {
     icon: Brain,
     title: "AI Strategy & Governance",
-    description: "Develop comprehensive frameworks for responsible AI deployment, risk management, and regulatory compliance."
+    description: "Frameworks that support responsible AI deployment and risk management, with regulatory requirements in mind."
   },
   {
     icon: Settings,

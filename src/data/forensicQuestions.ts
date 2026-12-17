@@ -327,7 +327,7 @@ export const forensicQuestions: Record<string, LocalQuestion> = {
     id: "AVS-31-EXEC", pillar: "AVS", subarea: "Data Infrastructure Foundations", target_node: "EXECUTIVE",
     symptomatic_scenario: "When allocating automation roadmap budgets, how does corporate strategy evaluate data quality gaps and system readiness limits?",
     choices: {
-      A: { key: 'A', text: "Continuous Readiness Reviews: Investment plans measure exact process waste tax metrics and data format stability limits directly.", symptom_weight: 0.0, bandwidth_multiplier: 0.0 },
+      A: { key: 'A', text: "Continuous Readiness Reviews: Investment plans measure exact rework tax metrics and data format stability limits directly.", symptom_weight: 0.0, bandwidth_multiplier: 0.0 },
       B: { key: 'B', text: "Scheduled Technology Upgrades: Core database systems receive structural updates on multi-year software renewal cycles.", symptom_weight: 0.5, bandwidth_multiplier: 0.9 },
       C: { key: 'C', text: "Feature-First Funding: Capital budgets favor user-facing features, pushing data safety rules into future backlogs.", symptom_weight: 1.4, bandwidth_multiplier: 2.2, regulatory_tag: "BCBS 239 Risk Data Aggregation Deficit" },
       D: { key: 'D', text: "Total Foundation Blindness: Automation expands without checking data foundations, risking sudden system failures.", symptom_weight: 2.0, bandwidth_multiplier: 3.5, regulatory_tag: "Scalability Controls Structural Framework Gap" }
@@ -751,7 +751,7 @@ export const forensicQuestions: Record<string, LocalQuestion> = {
     id: "HAI-72-MGMT", pillar: "HAI", subarea: "Bandwidth Leakage Allocation", target_node: "MANAGERIAL",
     symptomatic_scenario: "How does management trace and account for cumulative development capacity lost to repairing broken automated data feeds?",
     choices: {
-      A: { key: 'A', text: "Automated Rework Dashboards: Project management systems track developer debugging hours and waste tax costs on delivery dashboards.", symptom_weight: 0.0, bandwidth_multiplier: 0.0 },
+      A: { key: 'A', text: "Automated Rework Dashboards: Project management systems track developer debugging hours and rework tax costs on delivery dashboards.", symptom_weight: 0.0, bandwidth_multiplier: 0.0 },
       B: { key: 'B', text: "Standard Task Tracking: Engineering hours map to general bug metrics, but financial cost calculations are never compiled.", symptom_weight: 0.5, bandwidth_multiplier: 0.9 },
       C: { key: 'C', text: "Hidden Operational Burn: Developer rework is logged under general maintenance, hiding system decay from business leaders.", symptom_weight: 1.4, bandwidth_multiplier: 2.0 },
       D: { key: 'D', text: "Total Rework Opacity: Rework hours are unrecorded; developers debug system errors informally under constant firefighting strain.", symptom_weight: 2.0, bandwidth_multiplier: 3.2, regulatory_tag: "Material Operating Capital Loss Omission" }

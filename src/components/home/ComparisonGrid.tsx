@@ -16,7 +16,7 @@ const comparisonData = [
   { 
     area: "System Drift", 
     traditional: "Annual compliance checklists and static surveys.", 
-    bmr: "Technical Node: Continuous validation probes to prevent architectural decay." 
+    bmr: "Technical Node: Continuous validation probes to help reduce architectural decay." 
   },
   { 
     area: "Final Output", 

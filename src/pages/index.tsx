@@ -18,13 +18,13 @@ export default function LandingPage() {
     "@type": "ProfessionalService",
     "name": "BMR Solutions",
     "url": "https://bmradvisory.co",
-    "description": "Independent Operational Risk Triage and Level 2 Control Plane Governance Firm bridging The Promise Gap™, identifying and eliminating the rift between strategic AI goals and runtime execution errors.",
+    "description": "Independent Operational Risk Triage and Level 2 Control Plane Governance Firm bridging The Promise Gap™, helping close the gap between strategic AI goals and runtime execution errors.",
     "knowsAbout": [
       "Promise Gap Framework",
       "Pre-Automation Control Planes",
       "Operational Risk Triage",
       "Schema Drift Insulation",
-      "Process Waste Tax Calculation",
+      "Rework Tax Summary",
       "Capital Exposure Defense"
     ],
     "hasOfferCatalog": {
@@ -35,7 +35,7 @@ export default function LandingPage() {
           "@type": "Offer",
           "itemOffered": {
             "@type": "Service",
-            "name": "Diagnostic Waste Tax Assessment"
+            "name": "Diagnostic Rework Tax Assessment"
           }
         },
         {
@@ -53,7 +53,7 @@ export default function LandingPage() {
     <>
       <Head>
         <title>BMR Solutions | Enterprise Operational Risk Triage & The Promise Gap™ Governance</title>
-        <meta name="description" content="Bridge The Promise Gap™. Independent Level 2 interface risk triage, schema insulation, and capital exposure defense for C-suite risk executives." />
+        <meta name="description" content="Bridge The Promise Gap™. Independent Level 2 interface risk triage and schema insulation for C-suite risk executives." />
         <link rel="canonical" href="https://bmradvisory.co/" />
         <meta property="og:title" content="BMR Solutions | Enterprise Operational Risk Triage" />
         <meta property="og:description" content="Independent operational risk triage firm establishing pre-automation control planes and bridging The Promise Gap™ for enterprise systems." />
@@ -77,12 +77,12 @@ export default function LandingPage() {
               <div className="flex items-center gap-3">
                 <ClipboardCheck className="text-red-700 shrink-0" size={22} />
                 <span className="text-red-700 text-xs font-bold uppercase tracking-widest block">
-                  OPERATIONAL RISK TRIAGE // QUANTIFYING GOVERNANCE AND PROCESS WASTE TAX ACROSS THE LIFECYCLE
+                  OPERATIONAL RISK TRIAGE // QUANTIFYING GOVERNANCE AND REWORK TAX ACROSS THE LIFECYCLE
                 </span>
               </div>
 
               <p className="text-xs sm:text-sm text-slate-800 font-medium leading-relaxed max-w-4xl font-sans">
-                You receive Process Waste Tax quantification plus execution-ready Level 2 runbooks with zero infrastructure connections and zero live data ingestion. Needing no system access can shorten security review.
+                You receive a Rework Tax summary plus execution-ready Level 2 runbooks with zero infrastructure connections and zero live data ingestion. Needing no system access can shorten security review.
               </p>
             </div>
           </div>
@@ -139,14 +139,14 @@ export default function LandingPage() {
               </div>
             </div>
 
-            {/* RIGHT COLUMN: THE PROCESS WASTE TAX CALLOUT */}
+            {/* RIGHT COLUMN: THE REWORK TAX CALLOUT */}
             <div className="lg:col-span-5">
               <div className="bg-white border border-slate-200/90 p-6 sm:p-10 shadow-sm rounded-sm relative group">
                 <div className="absolute top-0 right-0 w-16 h-16 border-t-2 border-r-2 border-red-700/30 group-hover:border-red-700 transition-colors" />
 
                 <h2 className="text-3xl sm:text-4xl font-black text-slate-950 uppercase tracking-tight leading-none mb-6">
-                  THE PROCESS<br />
-                  <span className="text-red-700">WASTE TAX.</span>
+                  THE<br />
+                  <span className="text-red-700">REWORK TAX.</span>
                 </h2>
 
                 <div className="space-y-6 border-l-2 border-red-700/30 pl-4 sm:pl-6">
@@ -188,7 +188,7 @@ export default function LandingPage() {
               <div className="border border-slate-200 bg-white p-6 sm:p-8 space-y-3 rounded-sm shadow-sm flex flex-col justify-between">
                 <div className="space-y-3">
                   <span className="text-red-700 font-bold block text-sm">// 01 // FISCAL ASSESSMENT</span>
-                  <h3 className="text-lg font-black uppercase text-slate-950">THE PROCESS WASTE TAX LEDGER</h3>
+                  <h3 className="text-lg font-black uppercase text-slate-950">THE TIME SPENT LEDGER</h3>
                   <p className="text-xs text-slate-600 font-sans leading-relaxed">
                     A dollar-quantified fiscal ledger pinpointing exact capital leakages caused by <strong>manual validation fatigue</strong>, <strong>bad ingestion data</strong>, and <strong>unmonitored workflow drift</strong>.
                   </p>
@@ -265,7 +265,7 @@ export default function LandingPage() {
                 <div className="space-y-1">
                   <span className="font-mono text-red-400 font-bold uppercase block">// 01 // OPERATIONAL BOUNDARY</span>
                   <h4 className="font-bold text-white text-xs uppercase">Zero Live-Data Access</h4>
-                  <p className="text-slate-400 leading-relaxed">Runs entirely on process architecture inputs. No network installation and zero latency risk. Needing no system access can shorten security review.</p>
+                  <p className="text-slate-400 leading-relaxed">Runs entirely on process architecture inputs. No network installation and no live-system access, which can shorten security review.</p>
                 </div>
 
                 <div className="space-y-1">
@@ -276,8 +276,8 @@ export default function LandingPage() {
 
                 <div className="space-y-1">
                   <span className="font-mono text-red-400 font-bold uppercase block">// 03 // STRUCTURAL ISOLATION</span>
-                  <h4 className="font-bold text-white text-xs uppercase">The Promise Gap™ Prevention Layer</h4>
-                  <p className="text-slate-400 leading-relaxed">Fixes the structural rift between board-level AI goals and runtime execution errors—preventing unverified autonomy from writing to core systems.</p>
+                  <h4 className="font-bold text-white text-xs uppercase">The Promise Gap™ Review Layer</h4>
+                  <p className="text-slate-400 leading-relaxed">Helps address the structural rift between board-level AI goals and runtime execution errors, and reduce the risk of unverified autonomy writing to core systems.</p>
                 </div>
               </div>
 
@@ -309,7 +309,7 @@ export default function LandingPage() {
                   <div className="p-3 bg-slate-100 border border-slate-200 text-slate-700 shrink-0"><LayoutGrid size={20} /></div>
                   <div>
                     <h3 className="text-slate-950 font-bold text-xs sm:text-sm tracking-wider uppercase">// LEVEL 1: STRATEGIC GOVERNANCE (EXECUTIVE VISION)</h3>
-                    <p className="text-slate-600 font-sans mt-1 text-xs font-normal">Sets corporate policy, compliance mandates, and board-level automation goals.</p>
+                    <p className="text-slate-600 font-sans mt-1 text-xs font-normal">Sets corporate policy, compliance requirements, and board-level automation goals.</p>
                   </div>
                 </div>
                 <span className="text-slate-500 tracking-wider text-[10px] hidden md:inline shrink-0 uppercase font-bold">RISK: THE PROMISE GAP™ EMERGES HERE</span>
@@ -328,10 +328,10 @@ export default function LandingPage() {
                     <div>
                       <span className="bg-red-700 text-white text-[9px] font-bold px-2 py-0.5 tracking-wider uppercase inline-block mb-1">FRICTION LAYER DIAGNOSTIC GATE</span>
                       <h3 className="text-red-800 font-black text-sm sm:text-base tracking-wider uppercase">// LEVEL 2: THE OPERATIONAL AND DELIVERY INTERFACE</h3>
-                      <p className="text-slate-700 font-sans mt-1 text-xs font-normal max-w-3xl">This is where teams translate business directives into automated workflows, reliable data, and stable systems. BMR triages this layer using the <strong>Pre-Automation Control Plane</strong> framework to find hidden process failures, calculate your Process Waste Tax, and provide clear execution runbooks.</p>
+                      <p className="text-slate-700 font-sans mt-1 text-xs font-normal max-w-3xl">This is where teams translate business directives into automated workflows, reliable data, and stable systems. BMR triages this layer using the <strong>Pre-Automation Control Plane</strong> framework to find hidden process failures, estimate your Rework Tax, and provide clear execution runbooks.</p>
                     </div>
                   </div>
-                  <span className="text-red-700 font-bold tracking-wider text-[10px] shrink-0 uppercase bg-red-50 px-3 py-1 border border-red-200">RISK: CAPITAL LOSS & CAPACITY EROSION</span>
+                  <span className="text-red-700 font-bold tracking-wider text-[10px] shrink-0 uppercase bg-red-50 px-3 py-1 border border-red-200">RISK: LOST TIME & CAPACITY EROSION</span>
                 </div>
 
                 {/* VISUAL CONTROL PLANE ENGINE */}
@@ -360,15 +360,15 @@ export default function LandingPage() {
                     <div className="bg-white border border-slate-200 border-t-2 border-t-slate-950 p-4 space-y-2 text-left">
                       <span className="font-mono text-[10px] font-bold text-slate-500 uppercase block">// 02 // DATA INTEGRITY SHIELD</span>
                       <h4 className="font-black text-xs uppercase text-slate-950">Intake Contracts</h4>
-                      <p className="text-[11px] text-slate-600 leading-snug">Audit intake contracts to enforce strict schema validation. Sanitize inputs at entry to prevent context contamination before executing the payload.</p>
+                      <p className="text-[11px] text-slate-600 leading-snug">Review intake contracts for schema validation. Sanitize inputs at entry to help reduce context contamination before the payload runs.</p>
                     </div>
                     <div className="bg-white border border-slate-200 border-t-2 border-t-red-700 p-4 space-y-2 text-left">
                       <span className="font-mono text-[10px] font-bold text-red-700 uppercase block">// 03 // LIABILITY CEILING</span>
                       <h4 className="font-black text-xs uppercase text-slate-950">Policy Ceilings</h4>
-                      <p className="text-[11px] text-slate-600 leading-snug">Specify Non-Human Identity (NHI) roles and define hard infrastructure-level API proxy limits. Natural language instructions cannot enforce corporate policy.</p>
+                      <p className="text-[11px] text-slate-600 leading-snug">Specify Non-Human Identity (NHI) roles and set infrastructure-level API proxy limits. Natural language instructions alone cannot enforce corporate policy.</p>
                     </div>
                     <div className="bg-white border border-slate-200 border-t-2 border-t-slate-950 p-4 space-y-2 text-left">
-                      <span className="font-mono text-[10px] font-bold text-slate-500 uppercase block">// 04 // CAPITAL EXPOSURE SAFETY GATE</span>
+                      <span className="font-mono text-[10px] font-bold text-slate-500 uppercase block">// 04 // HIGH-IMPACT REVIEW GATE</span>
                       <h4 className="font-black text-xs uppercase text-slate-950">Staging Blueprints</h4>
                       <p className="text-[11px] text-slate-600 leading-snug">Audit and decouple reasoning from live execution. Route actions into draft shadow queues to verify stability against operational variance before granting system writes.</p>
                     </div>
@@ -399,7 +399,7 @@ export default function LandingPage() {
                   <div className="p-3 bg-slate-100 border border-slate-200 text-slate-700 shrink-0"><Cpu size={20} /></div>
                   <div>
                     <h3 className="text-slate-950 font-bold text-xs sm:text-sm tracking-wider uppercase">// LEVEL 3: OPERATIONAL RUNTIME (LIVE EXECUTION LAYER)</h3>
-                    <p className="text-slate-600 font-sans mt-1 text-xs font-normal">Handles live databases, automated transactions, analytics, and decision workflows. The goal is to keep operations reliable, contain incidents, and ensure stable performance despite operational variability.</p>
+                    <p className="text-slate-600 font-sans mt-1 text-xs font-normal">Handles live databases, automated transactions, analytics, and decision workflows. The goal is to help keep operations reliable, contain incidents, and support stable performance despite operational variability.</p>
                   </div>
                 </div>
                 <span className="text-slate-500 tracking-wider text-[10px] hidden md:inline shrink-0 uppercase font-bold">MACHINE EXECUTION LAYER</span>
@@ -567,7 +567,7 @@ export default function LandingPage() {
                 <div className="text-red-700 font-mono text-xs font-bold tracking-wider">// 01 // STEP ONE</div>
                 <h4 className="text-lg font-bold text-slate-950 uppercase tracking-tight">QUANTIFY THE WASTE</h4>
                 <p className="text-xs sm:text-sm text-slate-700 font-sans leading-relaxed">
-                  <strong className="text-slate-950">The Process Waste Tax Ledger:</strong> We eliminate guesswork by calculating financial exposure and labor wasted due to recurring operational failures.
+                  <strong className="text-slate-950">The Time Spent Ledger:</strong> We replace guesswork with a clear view of the time your team spends checking and fixing automated work.
                 </p>
               </div>
 
@@ -581,7 +581,7 @@ export default function LandingPage() {
                 </div>
                 
                 <div className="mt-4 p-4 bg-slate-100/80 border-l-2 border-red-700 font-mono text-[10px] text-slate-600 space-y-1">
-                  <span className="text-red-700 font-bold block uppercase tracking-wider">// ZERO SECURITY FOOTPRINT COMPLIANCE:</span>
+                  <span className="text-red-700 font-bold block uppercase tracking-wider">// ZERO SECURITY FOOTPRINT:</span>
                   <p className="font-sans normal-case text-xs">
                     OUR DIAGNOSTIC DOES NOT CONNECT TO YOUR INFRASTRUCTURE. WE DO NOT VIEW YOUR INTERNAL ARCHITECTURE, AND WE NEVER ACCESS CONFIDENTIAL DATA.
                   </p>

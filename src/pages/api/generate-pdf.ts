@@ -171,14 +171,14 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
             `).join("")}
           </div>
 
-          <div class="section-title">Continuous Forensic Governance Schedule</div>
+          <div class="section-title">Review of These Gaps</div>
 
           <div class="governance-box">
             <div style="font-size: 11px; font-weight: 800; color: #0f172a; margin-bottom: 6px; text-transform: uppercase;">
-              Quarterly Verification Cadence Mandate:
+              Regular Review:
             </div>
             <p style="font-size: 11px; color: #475569; line-height: 1.6; margin-bottom: 12px;">
-              To maintain operational safety and prevent new drift as software environments evolve through ongoing code commits and API updates, this architecture requires quarterly reassessments. BMR Solutions verifies gap closure and ensures system compliance on a 90-day recurring cadence.
+              Ensure your team regularly reviews these gaps. BMR is available to help with the review if needed.
             </p>
           </div>
 

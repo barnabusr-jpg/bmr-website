@@ -13,13 +13,13 @@ const lenses = [
   {
     id: 'AVS',
     title: 'THE GOVERN LENS',
-    description: 'Audits the alignment of artificial intelligence workflows with strategic intent to ensure automated activity translates into verifiable value.',
+    description: 'Reviews how well AI workflows line up with strategic intent, to help show whether automated activity delivers verifiable value.',
     icon: Target,
   },
   {
     id: 'IGF',
     title: 'THE EVOLVE LENS',
-    description: 'Establishes the architecture for long term resilience through the Safeguard Loop to ensure autonomous adaptation remains under leadership control.',
+    description: 'Describes the architecture for long-term resilience through the Safeguard Loop, to help keep autonomous adaptation under leadership oversight.',
     icon: ShieldCheck,
   }
 ];
