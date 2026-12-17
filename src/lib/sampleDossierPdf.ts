@@ -80,7 +80,7 @@ export async function generateRedactedSamplePdf(): Promise<Blob> {
   y = 702;
 
   // Section 01: Executive Summary
-  drawText('01 // EXECUTIVE SUMMARY & EXPOSURE SNAPSHOT (ILLUSTRATIVE RANGES)', 45, y, 10, true);
+  drawText('01 // EXECUTIVE SUMMARY (SAMPLE LAYOUT, FIGURES REDACTED)', 45, y, 10, true);
   y -= 12;
 
   const cardW = 166;
@@ -88,16 +88,16 @@ export async function generateRedactedSamplePdf(): Promise<Blob> {
   const cardY = y - cardH;
 
   drawRect(45, cardY, cardW, cardH, [0.97, 0.98, 0.99], [0.85, 0.88, 0.92]);
-  drawText('CONTROL READINESS BAND', 55, cardY + 36, 7.2, true, [0.39, 0.45, 0.55]);
-  drawText('55 - 65 / 100', 55, cardY + 14, 14.5, true, [0.73, 0.11, 0.11]);
+  drawText('EVIDENCE SCORE', 55, cardY + 36, 7.2, true, [0.39, 0.45, 0.55]);
+  drawText('## / 100', 55, cardY + 14, 14.5, true, [0.73, 0.11, 0.11]);
 
   drawRect(45 + cardW + 12, cardY, cardW, cardH, [0.97, 0.98, 0.99], [0.85, 0.88, 0.92]);
-  drawText('PROCESS WASTE TAX RANGE', 55 + cardW + 12, cardY + 36, 7.2, true, [0.39, 0.45, 0.55]);
-  drawText('$850k - $1.2M / Yr', 55 + cardW + 12, cardY + 14, 13.5, true, [0.06, 0.09, 0.16]);
+  drawText('TIME SPENT ON REWORK', 55 + cardW + 12, cardY + 36, 7.2, true, [0.39, 0.45, 0.55]);
+  drawText('## hours / yr', 55 + cardW + 12, cardY + 14, 13.5, true, [0.06, 0.09, 0.16]);
 
   drawRect(45 + (cardW + 12) * 2, cardY, cardW, cardH, [0.99, 0.95, 0.95], [0.98, 0.79, 0.79]);
-  drawText('THE PROMISE GAP (TM) EXPOSURE', 55 + (cardW + 12) * 2, cardY + 36, 7.2, true, [0.73, 0.11, 0.11]);
-  drawText('$1.5M - $2.2M / Yr', 55 + (cardW + 12) * 2, cardY + 14, 13.5, true, [0.73, 0.11, 0.11]);
+  drawText('ANSWERS MARKED C OR D', 55 + (cardW + 12) * 2, cardY + 36, 7.2, true, [0.73, 0.11, 0.11]);
+  drawText('## of 90', 55 + (cardW + 12) * 2, cardY + 14, 13.5, true, [0.73, 0.11, 0.11]);
 
   y = cardY - 18;
 
@@ -124,7 +124,7 @@ export async function generateRedactedSamplePdf(): Promise<Blob> {
 
   drawText('WHY IT MATTERS:', 56, y - 48, 8, true);
   drawText(
-    'Uninsulated upstream mutations compound into recurring Process Waste Tax, manual triage loops, and audit exposure.',
+    'Uninsulated upstream changes lead to repeat rework, manual triage loops, and gaps that are hard to evidence.',
     138,
     y - 48,
     7.8,
@@ -140,13 +140,13 @@ export async function generateRedactedSamplePdf(): Promise<Blob> {
   y -= 126;
 
   // Section 02: Risk Ledger Snapshot
-  drawText('02 // PROCESS WASTE TAX RISK LEDGER SNAPSHOT', 45, y, 10, true);
+  drawText('02 // RISK LEDGER SNAPSHOT', 45, y, 10, true);
   y -= 16;
 
   drawRect(45, y - 18, 522, 20, [0.06, 0.09, 0.16]);
   drawText('RISK AREA', 52, y - 11, 7.2, true, [1, 1, 1]);
   drawText('SYMPTOM OBSERVED & EVIDENCE TYPE', 165, y - 11, 7.2, true, [1, 1, 1]);
-  drawText('IMPACT RANGE', 375, y - 11, 7.2, true, [1, 1, 1]);
+  drawText('ANSWERS', 375, y - 11, 7.2, true, [1, 1, 1]);
   drawText('RECOMMENDED GATE', 452, y - 11, 7.2, true, [1, 1, 1]);
   y -= 18;
 
@@ -155,28 +155,28 @@ export async function generateRedactedSamplePdf(): Promise<Blob> {
       area: 'Schema & Pipeline Drift',
       symptom: 'Upstream API changes propagate unvalidated into model context.',
       evidence: 'Evidence: Schema change lacks wrapper',
-      impact: '$350k - $500k',
+      impact: '## C or D',
       gate: 'Pre-Ingestion Contract Gate',
     },
     {
       area: 'Telemetry Alert Fatigue',
       symptom: 'Unfiltered warning loops exhaust engineering triage bandwidth.',
       evidence: 'Evidence: Escalation thresholds uncalibrated',
-      impact: '$280k - $400k',
+      impact: '## C or D',
       gate: 'Sliding-Window Noise Filter',
     },
     {
       area: 'Runtime Lineage Gaps',
       symptom: 'Automated outputs lack deterministic input provenance.',
       evidence: 'Evidence: Runtime lineage unavailable',
-      impact: '$220k - $300k',
+      impact: '## C or D',
       gate: 'Shadow Staging & Audit Gate',
     },
     {
       area: 'Fiduciary & Policy Drift',
       symptom: 'Autonomous writes execute without risk-ceiling circuit breakers.',
       evidence: 'Evidence: Sign-off ceiling unverified',
-      impact: '$1.5M - $2.2M*',
+      impact: '## C or D',
       gate: 'SteerCo Circuit-Breaker Gate',
     },
   ];
@@ -206,7 +206,7 @@ export async function generateRedactedSamplePdf(): Promise<Blob> {
   }
 
   drawText(
-    '*Unhedged regulatory & contractual exposure range. Exact figures unlocked during live diagnostic calibration.',
+    '## marks a figure that is filled in from each client\'s own answers and is not shown in this sample.',
     45,
     y - 14,
     7,
@@ -214,7 +214,7 @@ export async function generateRedactedSamplePdf(): Promise<Blob> {
     [0.45, 0.5, 0.58]
   );
   drawText(
-    'SAMPLE ARTIFACT // BMR SOLUTIONS LEVEL 2 CONTROL PLANE DIAGNOSTIC (PROPRIETARY WEIGHTS REDACTED)',
+    'SAMPLE ARTIFACT // BMR SOLUTIONS DIAGNOSTIC // FIGURES REDACTED',
     45,
     32,
     7.2,
@@ -347,9 +347,9 @@ export async function generateRedactedSamplePdf(): Promise<Blob> {
   // CTA Box
   y -= 6;
   drawRect(45, y - 48, 522, 48, [0.06, 0.09, 0.16]);
-  drawText('UNLOCK YOUR ORGANIZATION-SPECIFIC LEDGER & CONTROL PLANE CALIBRATION', 58, y - 20, 8.5, true, [1, 1, 1]);
+  drawText('SEE YOUR ORGANIZATION-SPECIFIC LEDGER', 58, y - 20, 8.5, true, [1, 1, 1]);
   drawText(
-    'Full Quad-Node Diagnostic replaces illustrative ranges with your exact financial exposure, statutory audit, and executable SOW.',
+    'The full diagnostic fills these fields from your own answers: evidence score, answer counts, time spent, and a scoped SOW.',
     58,
     y - 34,
     7.4,
@@ -358,7 +358,7 @@ export async function generateRedactedSamplePdf(): Promise<Blob> {
   );
 
   drawText(
-    'SAMPLE ARTIFACT // BMR SOLUTIONS LEVEL 2 CONTROL PLANE DIAGNOSTIC (PROPRIETARY WEIGHTS REDACTED)',
+    'SAMPLE ARTIFACT // BMR SOLUTIONS DIAGNOSTIC // FIGURES REDACTED',
     45,
     32,
     7.2,
