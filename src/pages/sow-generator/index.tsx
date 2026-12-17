@@ -1,12 +1,11 @@
 "use client";
 import React, { useState, useEffect, useMemo } from 'react';
-import { decompressFromEncodedURIComponent } from 'lz-string';
+import { supabase } from '@/lib/supabaseClient';
 import { generatePdf } from '../../lib/generatePdf';
-import { calculateForensicMetrics } from '../../lib/forensicCalculus';
 import { deriveDynamicDiagnosticSnapshot } from '../../lib/playbookExportAdapter';
 import { 
   Terminal, Briefcase, Download, ShieldAlert, 
-  CheckCircle, Eye, EyeOff, BarChart2, Shield, Eye as AwareIcon, FileText, Share2
+  CheckCircle, Eye, EyeOff, BarChart2, FileText
 } from 'lucide-react';
 import { GovernanceSupplementView } from '@/components/GovernanceSupplementView';
 import { computeEvidenceFigures } from '@/lib/cockpitFigures';
@@ -22,161 +21,85 @@ interface AnomalyRemediationNode {
   investment_tier: string;
 }
 
-// SECURITY HASH SEED GENERATOR FOR TELEMETRY RECOVERY
-const getStableHash = (str: string, max: number = 100): number => {
-  let hash = 0;
-  for (let i = 0; i < str.length; i++) {
-    hash = str.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  return Math.abs(hash % max);
-};
+// The page reads one audit by its id, through the admin-only server routes. Nothing about the
+// client (answers, scores, dollars) travels in the web address.
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-// Map ClientIndustry or Sector strings to forensicCalculus sector tokens
-const resolveCalculusSectorToken = (rawSector?: unknown): 'SERVICES' | 'INDUSTRIAL' | 'FINANCE' => {
-  const s = String(rawSector || '').toUpperCase().trim();
-  if (s.includes('INDUST') || s.includes('MANUF') || s.includes('ENERGY')) return 'INDUSTRIAL';
-  if (s.includes('FINAN') || s.includes('BANK') || s.includes('INSUR')) return 'FINANCE';
-  return 'SERVICES';
-};
+async function sendWithSession(url: string) {
+  let token: string | undefined;
+  try {
+    const { data } = await supabase.auth.getSession();
+    token = data?.session?.access_token;
+  } catch {
+    token = undefined;
+  }
+  return fetch(url, { cache: 'no-store', headers: token ? { Authorization: `Bearer ${token}` } : {} });
+}
 
 export default function SOWBuilderStandalone() {
   const [diagnosticData, setDiagnosticData] = useState<any>(null);
+  const [capstone, setCapstone] = useState<any>(null);
   const [error, setError] = useState('');
+  const [needsSignIn, setNeedsSignIn] = useState(false);
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
   const [selectedDirectives, setSelectedDirectives] = useState<string[]>([]);
-  const [urlParams, setUrlParams] = useState<Record<string, string>>({});
   const [includeGovernance, setIncludeGovernance] = useState(true);
-  const [linkCopied, setLinkCopied] = useState(false);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const params = new URLSearchParams(window.location.search);
-    const matrixToken = params.get('matrix');
+    const auditId = new URLSearchParams(window.location.search).get('audit') || '';
+    let cancelled = false;
 
-    const paramObj: Record<string, string> = {};
-    params.forEach((value, key) => {
-      paramObj[key] = value;
-    });
-    setUrlParams(paramObj);
-
-    if (!matrixToken) {
-      setError('Awaiting valid diagnostic parameter token to load Statement of Work.');
-      return;
-    }
-
-    try {
-      const decompressed = decompressFromEncodedURIComponent(matrixToken);
-      if (!decompressed) throw new Error("Decompression returned null.");
-      
-      const payload = JSON.parse(decompressed);
-      if (payload.expires && Date.now() > payload.expires) {
-        setError('The access token for this diagnostic payload has expired.');
-        return;
+    (async () => {
+      try {
+        const who = await sendWithSession('/api/admin/whoami');
+        if (!who.ok) {
+          if (!cancelled) setNeedsSignIn(true);
+          return;
+        }
+        if (!UUID_RE.test(auditId)) {
+          if (!cancelled) setError('Open this page from the Quad cockpit so it knows which audit to load.');
+          return;
+        }
+        const res = await sendWithSession(`/api/admin/quad-audit?id=${encodeURIComponent(auditId)}`);
+        const body = res.ok ? await res.json() : null;
+        const audit = body?.audit;
+        if (!audit) {
+          if (!cancelled) setError('That audit could not be loaded.');
+          return;
+        }
+        let cap: any = null;
+        try {
+          const capRes = await sendWithSession(`/api/admin/capstone?auditId=${encodeURIComponent(auditId)}`);
+          if (capRes.ok) cap = (await capRes.json())?.capstone ?? null;
+        } catch {
+          cap = null;
+        }
+        if (cancelled) return;
+        setCapstone(cap);
+        setDiagnosticData({
+          org: audit.org_name || 'Target Organization',
+          sector: audit.sector || '',
+          ans: audit.raw_responses && typeof audit.raw_responses === 'object' ? audit.raw_responses : {},
+        });
+        setError('');
+      } catch (err) {
+        console.error(err);
+        if (!cancelled) setError('That audit could not be loaded.');
       }
+    })();
 
-      setDiagnosticData(payload);
-      setError('');
-    } catch (err) {
-      console.error(err);
-      setError('Invalid or corrupted matrix token payload received.');
-    }
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  // AUTHORITATIVE CALCULUS HYDRATION FROM DECODED MATRIX RESPONSES
-  const calculatedForensics = useMemo(() => {
-    if (!diagnosticData) return null;
-
-    const rawAns = diagnosticData.ans;
-    const hasObjectAnswers =
-      rawAns && typeof rawAns === 'object' && !Array.isArray(rawAns) && Object.keys(rawAns).length > 0;
-    const hasArrayAnswers = Array.isArray(rawAns) && rawAns.length > 0;
-
-    if (!hasObjectAnswers && !hasArrayAnswers) return null;
-
-    try {
-      const sectorToken = resolveCalculusSectorToken(diagnosticData.industry || diagnosticData.sector);
-      return calculateForensicMetrics(
-        diagnosticData.org || 'Target Organization',
-        rawAns,
-        sectorToken
-      );
-    } catch (err) {
-      console.warn("Calculus engine exception, applying recovery fallback.", err);
-      return null;
-    }
-  }, [diagnosticData]);
-
-  // DYNAMIC METRICS PARSER (Aligned with Cockpit annualSalaryLeakage & forensicInactionLiability)
-  const metrics = useMemo(() => {
-    if (!diagnosticData) return null;
-
-    const dbDecay = urlParams.decay ? parseInt(urlParams.decay) : (diagnosticData.decay_pct || 24);
-    const spend = urlParams.spend ? parseFloat(urlParams.spend) : 1.2;
-
-    if (calculatedForensics) {
-      return {
-        totalLaborTaxPool: calculatedForensics.annualSalaryLeakage,
-        exposure: calculatedForensics.forensicInactionLiability,
-        decay: dbDecay,
-        spend
-      };
-    }
-
-    if (urlParams.live_sync === "true" && urlParams.tax) {
-      const parsedTax = parseFloat(urlParams.tax);
-      return {
-        totalLaborTaxPool: parsedTax,
-        exposure: parseFloat(urlParams.leakage || "0") - parsedTax,
-        decay: dbDecay,
-        spend
-      };
-    }
-
-    const fteCount = Math.round((spend * 1000000) / 200000) || 6;
-    const laborMultiplier = 0.5;
-    const totalLaborTaxPool = (dbDecay / 100) * laborMultiplier * (fteCount * 160000 * 1.3);
-
-    return {
-      totalLaborTaxPool,
-      exposure: (0.22 * (dbDecay / 25) * (spend * 1000000)) * 1.15,
-      decay: dbDecay,
-      spend
-    };
-  }, [diagnosticData, urlParams, calculatedForensics]);
-
-  // METRIC PARSER & ESTIMATION PROTOCOL
-  const forensicAnalytics = useMemo(() => {
-    if (!diagnosticData) return null;
-
-    const orgName = (diagnosticData.org || 'Target Organization').replace(/_/g, ' ');
-    const stableSeed = getStableHash(orgName, 25);
-
-    const parsedReliability = urlParams.decay 
-      ? Math.max(10, Math.min(99, 100 - parseInt(urlParams.decay))) 
-      : (calculatedForensics?.complianceScore !== undefined
-        ? calculatedForensics.complianceScore
-        : (62 + stableSeed));
-
-    const rawAns = diagnosticData.ans;
-    const answeredCount =
-      rawAns && typeof rawAns === 'object' && !Array.isArray(rawAns)
-        ? Object.keys(rawAns).filter((k) => k.startsWith('quad_')).length
-        : Array.isArray(rawAns)
-          ? rawAns.length
-          : 0;
-
-    return {
-      reliabilityIndex: parsedReliability,
-      dominantBasis: 'Schema Instability',
-      dominantDriver: 'Third-Party API Mutation',
-      dominantVisibility: 'The Promise Gap(TM) Risk',
-      sampleSize: answeredCount > 0 ? answeredCount : 28
-    };
-  }, [diagnosticData, urlParams, calculatedForensics]);
+  // Counts taken straight from the saved Quad answers. No benchmark, no made-up score.
+  const evidence = useMemo(() => (diagnosticData ? computeEvidenceFigures(diagnosticData.ans) : null), [diagnosticData]);
 
   // DYNAMIC SECTION 6 QUAD-NODE MATRIX SNAPSHOT
   const diagnosticSnapshot = useMemo(() => {
-    if (!diagnosticData || !metrics || !forensicAnalytics) return null;
+    if (!diagnosticData) return null;
 
     const rawResponses =
       diagnosticData.ans && typeof diagnosticData.ans === 'object' && !Array.isArray(diagnosticData.ans)
@@ -194,11 +117,11 @@ export default function SOWBuilderStandalone() {
       unmanagedDriftImpact:
         'Without verification gates and workflow stabilization criteria, Phase 02 automation may increase the probability of repeat rework and downstream reporting inconsistency.',
     });
-  }, [diagnosticData, metrics, forensicAnalytics]);
+  }, [diagnosticData]);
 
   // PRE-AUTOMATION AI READINESS TRACKS
   const activeRemediations = useMemo((): AnomalyRemediationNode[] => {
-    if (!diagnosticData || !metrics) return [];
+    if (!diagnosticData) return [];
     const entries: AnomalyRemediationNode[] = [];
 
     entries.push({
@@ -240,7 +163,7 @@ export default function SOWBuilderStandalone() {
     });
 
     return entries;
-  }, [diagnosticData, metrics]);
+  }, [diagnosticData]);
 
   useEffect(() => {
     if (activeRemediations.length > 0 && selectedDirectives.length === 0) {
@@ -256,14 +179,6 @@ export default function SOWBuilderStandalone() {
     setSelectedDirectives(prev => prev.includes(title) ? prev.filter(t => t !== title) : [...prev, title]);
   };
 
-  const handleCopyLink = () => {
-    if (typeof window !== 'undefined') {
-      navigator.clipboard.writeText(window.location.href);
-      setLinkCopied(true);
-      setTimeout(() => setLinkCopied(false), 2500);
-    }
-  };
-
   const handleDownloadPDF = async () => {
     if (!diagnosticData || filteredRemediations.length === 0) return;
     setIsGeneratingPdf(true);
@@ -272,8 +187,8 @@ export default function SOWBuilderStandalone() {
         company: (diagnosticData.org || 'Target Organization').replace(/_/g, ' '),
         sector: String(diagnosticData.industry || diagnosticData.sector || 'ENTERPRISE CONTROL PLANE'),
         nodeMatrix: diagnosticSnapshot?.nodeMatrix,
-        evidence: computeEvidenceFigures(diagnosticData.ans),
-        capstone: null,
+        evidence,
+        capstone,
         directives: filteredRemediations.map((r: AnomalyRemediationNode) => ({
           title: r.title,
           scope: r.scope,
@@ -311,14 +226,6 @@ export default function SOWBuilderStandalone() {
           {diagnosticData && (
             <div className="flex flex-col sm:flex-row items-stretch gap-3 w-full lg:w-auto">
               <button
-                onClick={handleCopyLink}
-                className="bg-white text-slate-700 border border-slate-200 font-mono font-bold px-4 py-3 rounded-md text-xs uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-slate-50 transition-colors cursor-pointer shadow-sm"
-              >
-                {linkCopied ? <CheckCircle size={14} className="text-emerald-600 shrink-0" /> : <Share2 size={14} className="shrink-0" />}
-                {linkCopied ? "Link Copied" : "Share SOW Link"}
-              </button>
-
-              <button
                 onClick={handleDownloadPDF}
                 disabled={isGeneratingPdf || filteredRemediations.length === 0}
                 className="bg-slate-900 text-white font-sans font-bold px-6 py-3 rounded-md text-xs uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-slate-800 transition-colors disabled:opacity-50 cursor-pointer shadow-sm border-none"
@@ -329,11 +236,19 @@ export default function SOWBuilderStandalone() {
           )}
         </div>
 
+        {needsSignIn && (
+          <div className="border border-slate-200 bg-white p-6 text-slate-600 text-sm font-sans rounded-md shadow-sm space-y-2">
+            <p className="font-mono uppercase font-bold text-xs text-slate-900 tracking-wider">Admin sign-in required</p>
+            <p>Sign in on the dashboard, then reopen this page.</p>
+            <a href="/admin/dashboard" className="inline-block text-xs underline">Go to the dashboard sign-in</a>
+          </div>
+        )}
+
         {error && (
           <div className="border border-slate-200 bg-white p-6 flex items-start gap-3 text-slate-600 text-sm font-sans rounded-md shadow-sm">
             <ShieldAlert size={20} className="text-amber-600 shrink-0 mt-0.5" />
             <div>
-              <p className="font-mono uppercase font-bold text-xs text-slate-900 tracking-wider mb-1">Diagnostic Payload Verification Required</p>
+              <p className="font-mono uppercase font-bold text-xs text-slate-900 tracking-wider mb-1">Audit not loaded</p>
               {error}
             </div>
           </div>
@@ -391,49 +306,33 @@ export default function SOWBuilderStandalone() {
                 <div className="text-left sm:text-right">
                   <span className="text-[10px] block text-slate-500 uppercase tracking-wider font-bold mb-1">// Status</span>
                   <span className="text-emerald-700 font-bold tracking-wider uppercase flex items-center sm:justify-end gap-1.5">
-                    <CheckCircle size={14} className="shrink-0" /> Diagnostic Token Validated
+                    <CheckCircle size={14} className="shrink-0" /> Audit record loaded
                   </span>
                 </div>
               </div>
 
-              {forensicAnalytics && (
-                <div className="border border-slate-200 bg-white p-6 rounded-lg shadow-sm grid grid-cols-1 md:grid-cols-4 gap-6 font-mono text-xs">
-                  <div className="md:col-span-4 border-b border-slate-100 pb-2 flex items-center gap-2">
+              {evidence && (
+                <div className="border border-slate-200 bg-white p-6 rounded-lg shadow-sm grid grid-cols-1 md:grid-cols-3 gap-6 font-mono text-xs">
+                  <div className="md:col-span-3 border-b border-slate-100 pb-2 flex items-center gap-2">
                     <BarChart2 size={14} className="text-slate-900 shrink-0" />
-                    <span className="text-slate-900 font-bold tracking-wider text-[11px] uppercase">// Diagnostic Findings Summary</span>
+                    <span className="text-slate-900 font-bold tracking-wider text-[11px] uppercase">// Evidence Summary</span>
                   </div>
 
                   <div>
-                    <span className="text-slate-500 block text-[10px] font-bold uppercase tracking-wider">AI Readiness Index</span>
-                    <div className="flex items-baseline gap-1 mt-1">
-                      <span className={`text-2xl font-sans font-bold ${
-                        forensicAnalytics.reliabilityIndex > 70 ? 'text-emerald-600' : forensicAnalytics.reliabilityIndex > 40 ? 'text-amber-600' : 'text-red-600'
-                      }`}>{forensicAnalytics.reliabilityIndex}%</span>
-                    </div>
-                    <p className="text-[10px] text-slate-400 tracking-tight mt-1 uppercase">Sample Size: {forensicAnalytics.sampleSize} Points</p>
+                    <span className="text-slate-500 block text-[10px] font-bold uppercase tracking-wider">Answers recorded</span>
+                    <div className="mt-1 text-2xl font-sans font-bold text-slate-900">{evidence.answered}</div>
                   </div>
 
                   <div>
-                    <span className="text-slate-500 block text-[10px] font-bold uppercase tracking-wider">Primary Risk Basis</span>
-                    <div className="flex items-center gap-1.5 mt-2 text-slate-900 font-bold tracking-tight text-xs break-words">
-                      <Shield size={12} className="text-slate-700 shrink-0" />
-                      {forensicAnalytics.dominantBasis}
-                    </div>
+                    <span className="text-slate-500 block text-[10px] font-bold uppercase tracking-wider">Answers marked C or D</span>
+                    <div className="mt-1 text-2xl font-sans font-bold text-slate-900">{evidence.gaps}</div>
+                    <p className="text-[10px] text-slate-400 tracking-tight mt-1 uppercase">These describe a gap</p>
                   </div>
 
                   <div>
-                    <span className="text-slate-500 block text-[10px] font-bold uppercase tracking-wider">Primary Vector Driver</span>
-                    <div className="flex items-center gap-1.5 mt-2 text-slate-900 font-bold tracking-tight text-xs break-words">
-                      <Terminal size={12} className="text-slate-700 shrink-0" />
-                      {forensicAnalytics.dominantDriver}
-                    </div>
-                  </div>
-
-                  <div>
-                    <span className="text-slate-500 block text-[10px] font-bold uppercase tracking-wider">Operational Risk State</span>
-                    <div className="flex items-center gap-1.5 mt-2 text-slate-900 font-bold tracking-tight text-xs break-words">
-                      <AwareIcon size={12} className="text-slate-700 shrink-0" />
-                      {forensicAnalytics.dominantVisibility}
+                    <span className="text-slate-500 block text-[10px] font-bold uppercase tracking-wider">Evidence quality</span>
+                    <div className="mt-1 text-2xl font-sans font-bold text-slate-900">
+                      {evidence.quality.audited} <span className="text-base font-normal text-slate-500">of {evidence.quality.total} rest on audited records</span>
                     </div>
                   </div>
                 </div>
@@ -532,8 +431,8 @@ export default function SOWBuilderStandalone() {
 
                 {includeGovernance && (
                   <GovernanceSupplementView 
-                    evidence={computeEvidenceFigures(diagnosticData?.ans)}
-                    capstone={null}
+                    evidence={evidence}
+                    capstone={capstone}
                     orgName={diagnosticData?.org?.replace(/_/g, ' ')}
                   />
                 )}
