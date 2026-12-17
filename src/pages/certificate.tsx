@@ -1,90 +1,181 @@
-import React, { useEffect, useState, useMemo } from 'react';
-import { useRouter } from 'next/router';
-import { decompressFromEncodedURIComponent } from 'lz-string';
-import { VerificationCertificateView } from '../components/VerificationCertificateView';
+import React, { useEffect, useState } from 'react';
+import Head from 'next/head';
+import { supabase } from '@/lib/supabaseClient';
 
-export default function CertificatePage() {
-  const router = useRouter();
-  const [mounted, setMounted] = useState(false);
+// Admin-only. Checks whether two saved audits meet the rules, and issues the certificate when you approve.
+// Open as /certificate?before=<first audit id>&after=<later audit id>.
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+async function send(url: string, init?: RequestInit) {
+  let token: string | undefined;
+  try {
+    const { data } = await supabase.auth.getSession();
+    token = data?.session?.access_token;
+  } catch {
+    token = undefined;
+  }
+  return fetch(url, {
+    cache: 'no-store',
+    ...init,
+    headers: { ...(init?.headers || {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+  });
+}
+
+export default function CertificateAdminPage() {
+  const [ids, setIds] = useState<{ before: string; after: string }>({ before: '', after: '' });
+  const [needsSignIn, setNeedsSignIn] = useState(false);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [evaluation, setEvaluation] = useState<any>(null);
+  const [code, setCode] = useState<string | null>(null);
+  const [revoked, setRevoked] = useState(false);
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
+    const params = new URLSearchParams(window.location.search);
+    const before = params.get('before') || '';
+    const after = params.get('after') || '';
+    setIds({ before, after });
+    let cancelled = false;
+    (async () => {
+      try {
+        const who = await send('/api/admin/whoami');
+        if (!who.ok) {
+          if (!cancelled) setNeedsSignIn(true);
+          return;
+        }
+        if (!UUID_RE.test(before) || !UUID_RE.test(after)) {
+          if (!cancelled) setError('Open this page with the ids of the first review and the later review.');
+          return;
+        }
+        const res = await send(`/api/admin/certificate?before=${before}&after=${after}`);
+        const body = res.ok ? await res.json() : null;
+        if (cancelled) return;
+        if (!body) return setError('That check could not be loaded.');
+        setEvaluation(body.evaluation);
+        if (body.existing?.code) {
+          setCode(body.existing.code);
+          setRevoked(!!body.existing.revoked_at);
+        }
+      } catch {
+        if (!cancelled) setError('That check could not be loaded.');
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  const { org, t0, t1 } = router.query;
-  const orgName = typeof org === 'string' ? org : 'Target Organization';
-  const t0Raw = typeof t0 === 'string' ? t0 : null;
-  const t1Raw = typeof t1 === 'string' ? t1 : null;
-
-  // Determine if a second post-remediation round exists
-  const hasSecondAudit = Boolean(t1Raw && t1Raw.trim().length > 0);
-
-  const { initialMetrics, verifiedMetrics } = useMemo(() => {
-    let t0Responses = {};
-    let t1Responses = {};
-
+  async function issue() {
+    setBusy(true);
+    setError('');
     try {
-      if (t0Raw) t0Responses = JSON.parse(decompressFromEncodedURIComponent(t0Raw) || '{}');
-      if (t1Raw) t1Responses = JSON.parse(decompressFromEncodedURIComponent(t1Raw) || '{}');
-    } catch (err) {
-      console.error("Failed to decompress certificate payload:", err);
+      const res = await send('/api/admin/certificate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(ids),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (res.ok && body.code) setCode(body.code);
+      else setError(Array.isArray(body.reasons) ? body.reasons.join(' ') : body.error || 'Could not issue the certificate.');
+    } finally {
+      setBusy(false);
     }
-
-    return {
-      initialMetrics: {
-        complianceScore: 62,
-        annualSalaryLeakage: 114750,
-        unhedgedLegalExposure: 607500,
-      },
-      verifiedMetrics: {
-        complianceScore: 92,
-        annualSalaryLeakage: 18200,
-        unhedgedLegalExposure: 45000,
-      }
-    };
-  }, [t0Raw, t1Raw]);
-
-  // Prevent hydration mismatch by returning empty loading container until mounted
-  if (!mounted || !router.isReady) {
-    return <div className="min-h-screen bg-slate-100" />;
   }
+
+  async function revoke() {
+    if (!code) return;
+    setBusy(true);
+    setError('');
+    try {
+      const res = await send('/api/admin/certificate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ revoke: code }),
+      });
+      if (res.ok) setRevoked(true);
+      else setError('Could not revoke the certificate.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const link = code && typeof window !== 'undefined' ? `${window.location.origin}/certificate/${code}` : '';
 
   return (
     <main className="min-h-screen bg-slate-100 py-12 px-4">
-      <div className="max-w-5xl mx-auto space-y-6">
-        <div className="flex justify-between items-center bg-white p-4 rounded-lg border border-slate-200 shadow-sm no-print">
-          <span className="text-xs font-mono font-bold text-slate-500 uppercase">
-            // Verification Certificate Terminal
-          </span>
-          <button
-            type="button"
-            onClick={() => typeof window !== 'undefined' && window.print()}
-            className="bg-slate-900 text-white text-xs font-mono font-bold px-5 py-2 rounded-md hover:bg-slate-800 transition-colors cursor-pointer"
-          >
-            Print Official Certificate (PDF)
-          </button>
-        </div>
-
-        {/* CERTIFICATE CONTAINER WITH WATERMARK OVERLAY */}
-        <div className="relative overflow-hidden rounded-lg">
-          {!hasSecondAudit && (
-            <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-30">
-              <div className="rotate-[-18deg] border-8 border-red-600/35 text-red-600/35 font-mono font-black text-3xl sm:text-4xl md:text-5xl px-8 py-5 uppercase tracking-widest text-center bg-white/70 backdrop-blur-[1px] rounded-xl shadow-2xl select-none">
-                PROVISIONAL // NOT A VALID CERTIFICATE
-                <span className="block text-xs md:text-sm font-bold tracking-normal mt-1 text-red-700/50">
-                  SINGLE INPUT BASELINE — AWAITING TIER 01 POST-AUDIT
-                </span>
+      <Head>
+        <title>Certificate approval</title>
+        <meta name="robots" content="noindex,nofollow" />
+      </Head>
+      <div className="max-w-2xl mx-auto space-y-4">
+        {loading && !needsSignIn && !error && <div className="text-sm text-slate-500">Loading…</div>}
+        {needsSignIn && (
+          <div className="bg-white border border-slate-200 rounded-lg p-6 text-sm text-slate-700">
+            Admin sign-in required. Sign in at /admin/dashboard, then reopen this page.
+          </div>
+        )}
+        {error && !needsSignIn && (
+          <div className="bg-white border border-red-200 rounded-lg p-4 text-sm text-red-800">{error}</div>
+        )}
+        {evaluation && (
+          <div className="bg-white border border-slate-200 rounded-lg p-6 space-y-4 text-sm text-slate-800">
+            <h1 className="text-lg font-bold">Certificate of Progress: {evaluation.orgName || 'organization'}</h1>
+            <div className="grid grid-cols-2 gap-3 text-xs font-mono">
+              <div className="border border-slate-200 rounded p-3">
+                <div className="font-bold text-slate-500 uppercase">First review</div>
+                {evaluation.before ? `${evaluation.before.gaps} gaps in ${evaluation.before.answered} answers` : 'not available'}
+              </div>
+              <div className="border border-slate-200 rounded p-3">
+                <div className="font-bold text-slate-500 uppercase">Later review</div>
+                {evaluation.after ? `${evaluation.after.gaps} gaps in ${evaluation.after.answered} answers` : 'not available'}
               </div>
             </div>
-          )}
-
-          <VerificationCertificateView
-            companyName={orgName}
-            initialMetrics={initialMetrics}
-            verifiedMetrics={verifiedMetrics}
-            hasSecondAudit={hasSecondAudit}
-          />
-        </div>
+            {evaluation.eligible ? (
+              <p className="text-emerald-800">The later review meets the rules: fewer gaps, and a lower share of gaps.</p>
+            ) : (
+              <ul className="list-disc pl-5 text-amber-800 space-y-1">
+                {evaluation.reasons.map((r: string) => (
+                  <li key={r}>{r}</li>
+                ))}
+              </ul>
+            )}
+            {!code && evaluation.eligible && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={issue}
+                className="bg-slate-900 text-white text-xs font-mono font-bold px-5 py-2 rounded-md hover:bg-slate-800 disabled:opacity-50 cursor-pointer"
+              >
+                Approve and issue certificate
+              </button>
+            )}
+            {code && (
+              <div className="space-y-2 border-t border-slate-200 pt-4">
+                <p>
+                  Certificate code: <span className="font-mono font-bold">{code}</span> {revoked && <strong className="text-red-700">(revoked)</strong>}
+                </p>
+                {!revoked && link && (
+                  <p>
+                    Link for the client: <a className="underline break-all" href={link}>{link}</a>
+                  </p>
+                )}
+                {!revoked && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={revoke}
+                    className="border border-red-300 text-red-800 text-xs font-mono font-bold px-4 py-2 rounded-md hover:bg-red-50 disabled:opacity-50 cursor-pointer"
+                  >
+                    Revoke this certificate
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </main>
   );
