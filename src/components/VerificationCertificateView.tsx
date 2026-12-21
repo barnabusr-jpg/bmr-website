@@ -70,8 +70,8 @@ export function VerificationCertificateView({ orgName, issuedAt, code, signature
           .no-print { display: none !important; }
           html, body { background: #ffffff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
           .cert-page { padding: 0 !important; min-height: 0 !important; background: #ffffff !important; }
-          .cert-sheet { max-width: none !important; width: 100% !important; margin: 0 !important; break-inside: avoid; page-break-inside: avoid; }
-          .cert-sheet > div { box-shadow: none !important; }
+          .cert-sheet { max-width: none !important; width: 10.2in !important; margin: 0 !important; }
+          .cert-sheet > div { aspect-ratio: auto !important; width: 10.2in !important; height: 7.6in !important; box-sizing: border-box !important; box-shadow: none !important; background-image: none !important; overflow: hidden !important; }
         }
       `}</style>
       <div
