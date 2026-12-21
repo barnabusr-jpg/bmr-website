@@ -134,7 +134,7 @@ export default function CertificateAdminPage() {
   const noIds = !UUID_RE.test(ids.before) && !CODE_RE.test((typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('code') || '' : '').toUpperCase());
 
   return (
-    <main className="min-h-screen bg-slate-100 py-12 px-4">
+    <main className="cert-page min-h-screen bg-slate-100 py-12 px-4">
       <Head>
         <title>Certificate</title>
         <meta name="robots" content="noindex,nofollow" />
