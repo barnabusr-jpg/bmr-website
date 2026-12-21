@@ -26,8 +26,43 @@ const BMR_IP_SUITE = {
   ]
 };
 
+// Sends a request with the signed-in admin's Supabase token so the server can verify it.
+async function adminFetch(url: string, init: RequestInit = {}): Promise<Response> {
+  const { data: sessionData } = await supabase.auth.getSession();
+  let token = sessionData?.session?.access_token;
+  if (!token) {
+    const { data: refreshed } = await supabase.auth.refreshSession();
+    token = refreshed?.session?.access_token;
+  }
+  const send = (t?: string) =>
+    fetch(url, {
+      ...init,
+      headers: { ...(init.headers || {}), ...(t ? { Authorization: `Bearer ${t}` } : {}) },
+    });
+  let resp = await send(token);
+  if (resp.status === 401 || resp.status === 403) {
+    const { data: refreshed } = await supabase.auth.refreshSession();
+    const retryToken = refreshed?.session?.access_token;
+    if (retryToken && retryToken !== token) resp = await send(retryToken);
+  }
+  return resp;
+}
+
+// True only when the signed-in account is on the server's admin list.
+async function confirmAdminSession(): Promise<boolean> {
+  try {
+    const res = await adminFetch('/api/admin/whoami');
+    if (!res.ok) return false;
+    const body = await res.json();
+    return body?.admin === true;
+  } catch {
+    return false;
+  }
+}
+
 export default function AdminDashboard() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [restoring, setRestoring] = useState(true);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -59,67 +94,55 @@ export default function AdminDashboard() {
     if (error) {
       alert("Sign-in failed. Please check your credentials.");
       setLoading(false);
-    } else {
-      setIsAuthenticated(true);
-      setLoading(false);
+      return;
     }
+    if (!(await confirmAdminSession())) {
+      await supabase.auth.signOut();
+      alert("This account does not have admin access.");
+      setLoading(false);
+      return;
+    }
+    setIsAuthenticated(true);
+    setLoading(false);
   };
+
+  // A reload keeps the person signed in when their saved session is still valid and on the admin list.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const { data } = await supabase.auth.getSession();
+        if (data?.session && (await confirmAdminSession()) && !cancelled) setIsAuthenticated(true);
+      } finally {
+        if (!cancelled) setRestoring(false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, []);
 
   const fetchLedger = useCallback(async () => {
     if (isUpdating) return;
-
-    let query = supabase
-      .from('audits')
-      .select('id, org_name, status, sfi_score, decay_pct, fractures, is_released, ai_spend, roi_pct, created_at, sow_sent, is_paid, sector', { count: 'exact' });
-
-    if (statusFilter !== "ALL") {
-      query = query.eq('status', statusFilter);
-    }
-
-    if (searchTerm.trim() !== "") {
-      query = query.ilike('org_name', `%${searchTerm}%`);
-    }
-
-    const startRange = currentPage * ROWS_PER_PAGE;
-    const endRange = startRange + ROWS_PER_PAGE - 1;
-
-    const { data: audits, count, error } = await query
-      .order('created_at', { ascending: false })
-      .range(startRange, endRange);
-
-    if (!error && audits) {
-      setData(audits);
-      setTotalCount(count || 0);
-    }
+    const qs = new URLSearchParams({ status: statusFilter, q: searchTerm.trim(), page: String(currentPage) });
+    try {
+      const res = await adminFetch(`/api/admin/ledger?${qs.toString()}`);
+      if (!res.ok) return;
+      const body = await res.json();
+      if (Array.isArray(body.audits)) {
+        setData(body.audits);
+        setTotalCount(body.count || 0);
+      }
+    } catch (_) {}
   }, [statusFilter, searchTerm, currentPage, isUpdating]);
 
   const refreshActiveNodes = useCallback(async (auditId: string) => {
     if (isUpdating) return;
-    const { data: nodes } = await supabase
-      .from('operators')
-      .select('persona_type, status, email, survey_completed, access_code')
-      .or(`group_id.eq.${auditId},audit_id.eq.${auditId}`);
-      
-    if (nodes) {
-      setNodeDetails(nodes);
-
-      const completed360Count = nodes.filter(n => {
-        const isDone = n.survey_completed === true || 
-                       String(n.status).toUpperCase() === 'COMPLETED' || 
-                       String(n.status).toUpperCase() === 'COMPLETE';
-        return isDone;
-      }).length;
-
-      if (completed360Count >= 3) {
-        await supabase
-          .from('audits')
-          .update({ status: 'COMPLETE' })
-          .eq('id', auditId);
-
-        fetchLedger();
-      }
-    }
-  }, [isUpdating, fetchLedger]);
+    try {
+      const res = await adminFetch(`/api/admin/audit-nodes?auditId=${encodeURIComponent(auditId)}`);
+      if (!res.ok) return;
+      const body = await res.json();
+      if (Array.isArray(body.nodes)) setNodeDetails(body.nodes);
+    } catch (_) {}
+  }, [isUpdating]);
 
   const toggleRow = async (auditId: string) => {
     if (expandedRow === auditId) { setExpandedRow(null); return; }
@@ -263,11 +286,6 @@ export default function AdminDashboard() {
       });
 
       if (res.ok) {
-        await supabase
-          .from("audits")
-          .update({ status: "COMPLETE" })
-          .eq("id", auditId);
-
         setIsUpdating(false);
         await fetchLedger();
         if (expandedRow === auditId) await refreshActiveNodes(auditId);
@@ -295,27 +313,6 @@ export default function AdminDashboard() {
     }
   };
 
-  // Sends a request with the signed-in admin's Supabase token so the server can verify it.
-  const adminFetch = async (url: string, init: RequestInit = {}) => {
-    const { data: sessionData } = await supabase.auth.getSession();
-    let token = sessionData?.session?.access_token;
-    if (!token) {
-      const { data: refreshed } = await supabase.auth.refreshSession();
-      token = refreshed?.session?.access_token;
-    }
-    const send = (t?: string) =>
-      fetch(url, {
-        ...init,
-        headers: { ...(init.headers || {}), ...(t ? { Authorization: `Bearer ${t}` } : {}) },
-      });
-    let resp = await send(token);
-    if (resp.status === 401 || resp.status === 403) {
-      const { data: refreshed } = await supabase.auth.refreshSession();
-      const retryToken = refreshed?.session?.access_token;
-      if (retryToken && retryToken !== token) resp = await send(retryToken);
-    }
-    return resp;
-  };
 
   const toggleClientAccess = async (audit: any) => {
     setIsUpdating(true);
@@ -426,43 +423,16 @@ export default function AdminDashboard() {
   }, [searchTerm, statusFilter]);
 
   useEffect(() => {
-    if (!isAuthenticated) return;
-
-    const channel = supabase
-      .channel('realtime-dashboard-sync')
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'operators' },
-        () => {
-          if (expandedRow) refreshActiveNodes(expandedRow);
-          fetchLedger();
-        }
-      )
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'audits' },
-        () => {
-          fetchLedger();
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [isAuthenticated, expandedRow, refreshActiveNodes, fetchLedger]);
-
-  useEffect(() => {
     if (isAuthenticated) {
       if (!selectedAudit) {
         fetchLedger();
       }
       const interval = setInterval(() => { 
-        if (!selectedAudit) {
+        if (!selectedAudit && !document.hidden) {
           fetchLedger(); 
           if (expandedRow) refreshActiveNodes(expandedRow); 
         }
-      }, 3000); 
+      }, 5000); 
       return () => clearInterval(interval);
     }
   }, [isAuthenticated, fetchLedger, expandedRow, refreshActiveNodes, selectedAudit]);
@@ -472,6 +442,8 @@ export default function AdminDashboard() {
       Object.values(debounceTimersRef.current).forEach(clearTimeout);
     };
   }, []);
+
+  if (restoring) return <div className="min-h-screen bg-slate-50" />;
 
   if (!isAuthenticated) {
     return (
