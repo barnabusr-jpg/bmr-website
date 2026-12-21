@@ -41,6 +41,7 @@ export default function CertificateAdminPage() {
   const [signature, setSignature] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [lookup, setLookup] = useState('');
+  const [printUrl, setPrintUrl] = useState('');
 
   async function load(before: string, after: string, code: string) {
     if (CODE_RE.test(code)) {
@@ -108,6 +109,34 @@ export default function CertificateAdminPage() {
       const body = await res.json().catch(() => ({}));
       if (res.ok && body.code) await load('', '', body.code);
       else setError(Array.isArray(body.reasons) ? body.reasons.join(' ') : body.error || 'Could not issue the certificate.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // Opens the certificate as its own plain page (made by the server) and prints from there, like the PDF dossier.
+  async function printCertificate() {
+    if (!cert) return;
+    setBusy(true);
+    setError('');
+    setPrintUrl('');
+    try {
+      const res = await send(`/api/admin/certificate-print?code=${encodeURIComponent(cert.code)}`);
+      if (!res.ok) {
+        setError('Could not open the printable certificate. Sign in again and retry.');
+        return;
+      }
+      const html = await res.text();
+      const blobUrl = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+      const opened = window.open(blobUrl, '_blank');
+      if (!opened) {
+        // The browser blocked the new tab. Offer a link the person can click instead.
+        setPrintUrl(blobUrl);
+      } else {
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
+      }
+    } catch {
+      setError('Could not open the printable certificate.');
     } finally {
       setBusy(false);
     }
@@ -216,8 +245,9 @@ export default function CertificateAdminPage() {
                 {!cert.revoked_at && (
                   <button
                     type="button"
-                    onClick={() => window.print()}
-                    className="bg-slate-900 text-white text-xs font-mono font-bold px-5 py-2 rounded-md hover:bg-slate-800 cursor-pointer"
+                    disabled={busy}
+                    onClick={printCertificate}
+                    className="bg-slate-900 text-white text-xs font-mono font-bold px-5 py-2 rounded-md hover:bg-slate-800 disabled:opacity-50 cursor-pointer"
                   >
                     Print or save as PDF
                   </button>
@@ -234,6 +264,14 @@ export default function CertificateAdminPage() {
                 )}
               </div>
             </div>
+            {printUrl && (
+              <div className="bg-white border border-amber-200 rounded-lg p-4 text-sm text-slate-800 no-print">
+                Your browser blocked the new tab.{' '}
+                <a href={printUrl} target="_blank" rel="noopener noreferrer" className="font-bold underline">
+                  Open the printable certificate
+                </a>
+              </div>
+            )}
             {cert.revoked_at ? (
               <div className="bg-white border border-slate-200 rounded-lg p-6 text-sm text-slate-700">
                 This certificate was revoked and is no longer valid.
