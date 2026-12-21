@@ -72,7 +72,7 @@ function hexToRgbNormalized(hex: string): [number, number, number] {
 
 /**
  * Generates a multi-page, zero-dependency binary PDF Blob containing:
- * - Page 1: Executive Financial Summary, Section 6 Quad-Node Control Matrix, & Process Waste Ledger
+ * - Page 1: Executive Financial Summary, Section 6 Quad-Node Control Matrix, & Rework Tax Ledger
  * - Page 2+: Client Industry Regulatory Compliance Audit, Control Plane Gates, & SOW Directives
  */
 export async function generatePdf(input: GenerateSOWPdfInput): Promise<Blob> {

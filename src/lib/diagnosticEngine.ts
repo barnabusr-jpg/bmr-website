@@ -20,7 +20,7 @@ export function calculateDiagnosticMetrics(answers: IntakeAnswers): DiagnosticCa
   const BASE_ANNUAL_CAPACITY_HOURS = 12500; // Baseline annual operational hours in scope
   const BASE_HOURLY_REWORK_RATE = 85;       // Blended hourly cost of operational rework
 
-  // 4. Calculate Process Waste Tax (Annualized financial drag from unverified rework)
+  // 4. Calculate Rework Tax (Annualized financial drag from unverified rework)
   const processWasteTax = Math.round(
     BASE_ANNUAL_CAPACITY_HOURS * deficiencyRatio * BASE_HOURLY_REWORK_RATE
   );

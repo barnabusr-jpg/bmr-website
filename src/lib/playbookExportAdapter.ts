@@ -391,7 +391,7 @@ export function deriveDynamicDiagnosticSnapshot(input: AdapterInput): Diagnostic
     processWasteTax: {
       metricKey: 'PROCESS_WASTE_TAX',
       value: wasteTaxValue,
-      label: 'Process Waste Tax',
+      label: 'Rework Tax',
       tag: '[ANNUAL]',
       scope: 'ANNUALIZED_SINGLE_YEAR',
       currency: 'USD',
