@@ -1040,6 +1040,16 @@ export default function AdminDashboard() {
                                 >
                                   <Monitor size={16} /> Open Interactive Report
                                 </button>
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    window.open(`/capstone-report?audit=${audit.id}`, '_blank');
+                                  }}
+                                  className="w-full bg-white border border-slate-300 text-slate-900 px-6 py-3 font-bold uppercase text-xs tracking-wider hover:bg-slate-50 transition-colors flex items-center justify-center gap-2 rounded shadow-sm cursor-pointer"
+                                >
+                                  <FileText size={16} /> Open Capstone Report
+                                </button>
                                 {(() => {
                                   // Certificate of Progress: this audit is the first review; pick the later one.
                                   const norm = (v: any) => String(v || '').replace(/_/g, ' ').trim().toLowerCase();
