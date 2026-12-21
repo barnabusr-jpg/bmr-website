@@ -116,9 +116,9 @@ export default function CapstoneReportPage() {
       <Head>
         <title>Capstone report</title>
         <meta name="robots" content="noindex,nofollow" />
-        <style>{`@media print { @page { margin: 0.6in; } body { background: #fff !important; } .no-print { display: none !important; } }`}</style>
+        <style>{`@media print { @page { margin: 0.6in; } body { background: #fff !important; } .no-print { display: none !important; } .capstone-sheet, .capstone-sheet * { visibility: visible !important; } .capstone-sheet { position: absolute !important; left: 0 !important; top: 0 !important; width: 100% !important; max-width: none !important; margin: 0 !important; } }`}</style>
       </Head>
-      <div className="max-w-3xl mx-auto space-y-4">
+      <div className="capstone-sheet max-w-3xl mx-auto space-y-4">
         {loading && !needsSignIn && !error && <div className="text-sm text-slate-500">Loading…</div>}
         {needsSignIn && (
           <div className="bg-white border border-slate-200 rounded-lg p-6 text-sm text-slate-700">
