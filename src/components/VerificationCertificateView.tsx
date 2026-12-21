@@ -66,10 +66,12 @@ export function VerificationCertificateView({ orgName, issuedAt, code, signature
       <style>{`
         @media print {
           @page { size: landscape; margin: 0.4in; }
-          .cert-sheet, .cert-sheet * { visibility: visible !important; }
-          .cert-sheet { position: absolute !important; left: 0 !important; top: 0 !important; max-width: none !important; width: 100% !important; margin: 0 !important; }
+          html body * { visibility: visible !important; }
           .no-print { display: none !important; }
-          body { background: #ffffff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+          html, body { background: #ffffff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+          .cert-page { padding: 0 !important; min-height: 0 !important; background: #ffffff !important; }
+          .cert-sheet { max-width: none !important; width: 100% !important; margin: 0 !important; break-inside: avoid; page-break-inside: avoid; }
+          .cert-sheet > div { box-shadow: none !important; }
         }
       `}</style>
       <div
