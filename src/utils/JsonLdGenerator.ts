@@ -13,49 +13,7 @@ export interface BaseMetadataProps {
 }
 
 /**
- * 1. Global Organization & Service Schema (Homepage / Site Root)
- */
-export const getOrganizationAndServiceJsonLd = () => {
-  return {
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'Organization',
-        '@id': 'https://bmrsolutions.io/#organization',
-        'name': 'BMR Solutions',
-        'url': 'https://bmrsolutions.io',
-        'logo': 'https://bmrsolutions.io/assets/logo.png',
-        'sameAs': [
-          'https://www.linkedin.com/company/bmr-solutions',
-        ],
-        'description': sanitizeForJsonLd(
-          'BMR Solutions provides the Pre-Automation Control Plane, auditing Level 2 workflows to help identify potential Rework Tax.'
-        ),
-      },
-      {
-        '@type': 'Service',
-        '@id': 'https://bmrsolutions.io/#pre-automation-control-plane',
-        'name': 'Pre-Automation Control Plane',
-        'provider': {
-          '@id': 'https://bmrsolutions.io/#organization',
-        },
-        'serviceType': 'Enterprise AI & Automation Governance',
-        'description': sanitizeForJsonLd(
-          'Helps audit Level 2 workflows to identify potential Rework Tax risk before autonomous agents scale, without inline proxies or confidential data access.'
-        ),
-        'knowsAbout': [
-          'Time Spent Ledger',
-          'Level 2 Execution Bridge',
-          'Zero Security Footprint Diagnostics',
-          'Promise Gap', // Clean entity without ™
-        ],
-      },
-    ],
-  };
-};
-
-/**
- * 2. BreadcrumbList Schema Generator
+ * 1. BreadcrumbList Schema Generator
  */
 export const getBreadcrumbJsonLd = (items: { name: string; item: string }[]) => {
   return {
@@ -71,7 +29,7 @@ export const getBreadcrumbJsonLd = (items: { name: string; item: string }[]) => 
 };
 
 /**
- * 3. Assessment / Diagnostic Landing Page Schema (/pulse-check)
+ * 2. Assessment / Diagnostic Landing Page Schema (/pulse-check)
  */
 export const getAssessmentPageJsonLd = (props: BaseMetadataProps) => {
   return {

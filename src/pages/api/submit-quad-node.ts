@@ -50,33 +50,43 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       operatorId = op.id;
     }
 
-    const { data: currentAudit, error: fetchErr } = await supabaseAdmin
-      .from('audits')
-      .select('raw_responses')
-      .eq('id', auditId)
-      .single();
+    // Save in one database step so two stakeholders submitting at the same moment cannot overwrite each other.
+    const patch = { ...parsed.value, [markerKey]: new Date().toISOString() };
+    let mergedResponses: Record<string, unknown> | null = null;
 
-    if (fetchErr) throw fetchErr;
+    const { data: merged, error: rpcErr } = await supabaseAdmin.rpc('merge_audit_responses', {
+      p_audit_id: auditId,
+      p_patch: patch,
+    });
 
-    const existingRaw =
-      currentAudit?.raw_responses &&
-      typeof currentAudit.raw_responses === 'object' &&
-      !Array.isArray(currentAudit.raw_responses)
-        ? currentAudit.raw_responses
-        : {};
+    if (!rpcErr) {
+      mergedResponses = merged as Record<string, unknown> | null;
+      if (!mergedResponses) return res.status(404).json({ error: 'NOT_FOUND' });
+    } else if (rpcErr.code === 'PGRST202' || rpcErr.code === '42883') {
+      // The database function is not installed yet: use the earlier read-merge-write save.
+      const { data: currentAudit, error: fetchErr } = await supabaseAdmin
+        .from('audits')
+        .select('raw_responses')
+        .eq('id', auditId)
+        .single();
+      if (fetchErr) throw fetchErr;
 
-    const mergedResponses = {
-      ...existingRaw,
-      ...parsed.value,
-      [markerKey]: new Date().toISOString(),
-    };
+      const existingRaw =
+        currentAudit?.raw_responses &&
+        typeof currentAudit.raw_responses === 'object' &&
+        !Array.isArray(currentAudit.raw_responses)
+          ? currentAudit.raw_responses
+          : {};
+      mergedResponses = { ...existingRaw, ...patch };
 
-    const { error: updateErr } = await supabaseAdmin
-      .from('audits')
-      .update({ raw_responses: mergedResponses })
-      .eq('id', auditId);
-
-    if (updateErr) throw updateErr;
+      const { error: updateErr } = await supabaseAdmin
+        .from('audits')
+        .update({ raw_responses: mergedResponses })
+        .eq('id', auditId);
+      if (updateErr) throw updateErr;
+    } else {
+      throw rpcErr;
+    }
 
     if (operatorId) {
       await supabaseAdmin
