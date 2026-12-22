@@ -79,7 +79,7 @@ export default function AdminDashboard() {
   const [emails, setEmails] = useState({ exec: "", mgr: "", tech: "" });
 
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState<"ALL" | "LEAD" | "TRIANGULATING" | "COMPLETE">("ALL");
+  const [statusFilter, setStatusFilter] = useState<"ALL" | "TRIANGULATING" | "COMPLETE">("ALL");
   const [currentPage, setCurrentPage] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
   const ROWS_PER_PAGE = 10;
@@ -582,7 +582,6 @@ export default function AdminDashboard() {
                 <div className="flex bg-slate-100 p-1 gap-1 overflow-x-auto shrink-0 rounded-lg">
                   {([
                     { label: "All Audits", value: "ALL" },
-                    { label: "New Leads", value: "LEAD" },
                     { label: "In Progress", value: "TRIANGULATING" },
                     { label: "Completed Reports", value: "COMPLETE" }
                   ] as const).map((tab) => (
@@ -676,9 +675,8 @@ export default function AdminDashboard() {
                           )}
                           <span className="text-slate-800">
                             {isAuditComplete && 'REPORT READY'}
-                            {cleanStatus === 'LEAD' && 'NEW LEAD'}
                             {cleanStatus === 'ARCHIVED' && '📁 ARCHIVED'}
-                            {(!isAuditComplete && cleanStatus !== 'LEAD' && cleanStatus !== 'ARCHIVED') && 'DIAGNOSTIC IN PROGRESS'}
+                            {(!isAuditComplete && cleanStatus !== 'ARCHIVED') && 'DIAGNOSTIC IN PROGRESS'}
                           </span>
                         </div>
                         
