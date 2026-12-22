@@ -7,11 +7,11 @@ const supabaseAdmin = createClient(
   process.env.SUPABASE_SERVICE_ROLE_KEY!
 );
 
-const STATUSES = new Set(['ALL', 'LEAD', 'TRIANGULATING', 'COMPLETE']);
+const STATUSES = new Set(['ALL', 'TRIANGULATING', 'COMPLETE']);
 const ROWS_PER_PAGE = 10;
 
 // Admin-only. One page of the audit list for the dashboard.
-//   GET ?status=ALL|LEAD|TRIANGULATING|COMPLETE&q=<text>&page=<0-based>
+//   GET ?status=ALL|TRIANGULATING|COMPLETE&q=<text>&page=<0-based>
 // Replaces the dashboard's direct database read, so the database no longer needs to allow signed-in users to read audits.
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   res.setHeader('Cache-Control', 'no-store');
@@ -35,7 +35,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         'id, org_name, status, sfi_score, decay_pct, fractures, is_released, ai_spend, roi_pct, created_at, sow_sent, is_paid, sector',
         { count: 'exact' }
       );
-    if (status !== 'ALL') query = query.eq('status', status);
+    // Pulse-check snapshots are saved as COMPLETED, so the Completed filter covers both spellings.
+    if (status === 'COMPLETE') query = query.in('status', ['COMPLETE', 'COMPLETED']);
+    else if (status !== 'ALL') query = query.eq('status', status);
     if (q !== '') query = query.ilike('org_name', `%${q}%`);
 
     const start = page * ROWS_PER_PAGE;
