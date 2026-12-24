@@ -1,5 +1,6 @@
 "use client";
 import React from 'react';
+import { certificateExpiresAt } from '@/lib/certificateExpiry';
 
 interface Props {
   orgName: string;
@@ -59,6 +60,7 @@ function Seal() {
 // The certificate. It recognizes steps taken. It does not claim security or compliance.
 export function VerificationCertificateView({ orgName, issuedAt, code, signature }: Props) {
   const date = new Date(issuedAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  const until = certificateExpiresAt(issuedAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
   const serif: React.CSSProperties = { fontFamily: "Georgia, 'Times New Roman', Times, serif" };
 
   return (
@@ -140,7 +142,7 @@ export function VerificationCertificateView({ orgName, issuedAt, code, signature
             <div className="space-y-1">
               <p className="text-[10px] tracking-[0.25em] uppercase" style={{ color: '#64708a', ...serif }}>Certificate code {code}</p>
               <p className="text-[9px] leading-snug max-w-2xl mx-auto" style={{ color: '#7b8497', ...serif }}>
-                This certificate recognizes progress based on a BMR review of answers saved by the organization. It is not an audit of systems and does not confirm security, compliance or any particular result. To confirm this certificate, enter its code at bmradvisory.co/verify.
+                This certificate is valid for six months from the date issued, until {until}. This certificate recognizes progress based on a BMR review of answers saved by the organization. It is not an audit of systems and does not confirm security, compliance or any particular result. To confirm this certificate, enter its code at bmradvisory.co/verify.
               </p>
             </div>
           </div>
