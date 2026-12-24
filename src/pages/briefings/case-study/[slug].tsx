@@ -11,99 +11,98 @@ const ARCHIVE_CONTENT: Record<string, any> = {
   "fiduciary-regret": {
     title: "Fiduciary Regret Index",
     node: "EXECUTIVE",
-    impact: "1.8x Retrofit Cost",
+    impact: "Roles rehired, at higher cost",
     analysis:
-      "Risk evaluation of aggressive workforce downsizing executed prior to underlying control plane validation. Uninspected vendor automation introduced severe operational friction, forcing retrofitted human oversight at 1.8x baseline cost.",
-    ref: "ARCHIVE_REF_B01 // STATUS: IMMUTABLE",
-    citation: "Enterprise Risk & Operational Governance Records.",
+      "An example of a workforce reduction made before anyone checked what the automation would replace. Experienced people left, vendor automation brought new friction, and human oversight had to be added back at a higher cost.",
+    ref: "fiduciary-regret",
+    related: "Industry research on workforce reductions made for AI and later reversed.",
     dossierBody: [
-      "INCIDENT: Corporate boards miscalculated automation licenses as a clean, direct substitute for senior human capital without inspecting pre-automation control planes.",
-      "FRACTURE: Cutting specialized domain personnel permanently stripped out unwritten corporate memory and critical process context.",
-      "RECOVERY: Organizations were forced into expensive restaffing loops and emergency consulting engagements to recover lost operational continuity.",
+      "WHAT HAPPENED: Leaders treated automation licenses as a direct substitute for senior people, without checking how the work was actually done.",
+      "WHERE THE GAP OPENED: Cutting specialized staff removed unwritten knowledge and process context that no one had recorded.",
+      "WHAT CHANGED: The organization had to rehire, and it brought in outside help to recover lost operational continuity.",
     ],
   },
   "system-overestimation": {
     title: "System Overestimation Gap",
     node: "EXECUTIVE",
-    impact: "Unmapped Dependency Cascade",
+    impact: "Instability across linked systems",
     analysis:
-      "Risk evaluation of severe outage cascades caused by over-reliance on unverified vendor SOW performance metrics. The elimination of domain-expert personnel exposed deep, unmapped system interdependencies across pre-automation layers.",
-    ref: "ARCHIVE_REF_B02 // STATUS: IMMUTABLE",
-    citation: "Corporate Infrastructure Reliability Audits.",
+      "An example of instability that spread across linked systems after domain experts were removed. Leaders relied on vendor performance claims, and the links between systems, which only those experts understood, were not written down.",
+    ref: "system-overestimation",
     dossierBody: [
-      "INCIDENT: Executive leadership executed workforce adjustments under the assumption that automated tools could independently manage complex data pipelines.",
-      "FRACTURE: Platforms hit failure ceilings when unmanaged model hallucinations and nonconforming data payloads threatened core system stability.",
-      "RECOVERY: Engineering teams were re-assembled to reconstruct data schemas and establish hard operational policy ceilings.",
+      "WHAT HAPPENED: Leaders adjusted staffing on the assumption that automated tools could manage complex data pipelines on their own.",
+      "WHERE THE GAP OPENED: When the tools met incorrect model output and data that did not fit the expected format, core systems became unstable.",
+      "WHAT CHANGED: Engineering teams were brought back together to rebuild the data structures and set firm operating limits.",
     ],
   },
   "schema-drift": {
     title: "Schema Drift & Pipeline Failure",
     node: "TECHNICAL",
-    impact: "350 Node Corruption",
+    impact: "Silent data errors across connected systems",
     analysis:
-      "Technical risk evaluation of an enterprise design pipeline collapse resulting from uninsulated schema drift across legacy interfaces. Without independent Level 2 interface risk triage, silent data corruption propagated across 350+ engineering nodes.",
-    ref: "ARCHIVE_REF_B03 // STATUS: IMMUTABLE",
-    citation: "Industrial Data Engineering & Architecture Logs.",
+      "An example of an enterprise design pipeline that failed when data formats changed between connected systems. No one independently checked the interfaces, and silent data errors spread across the connected engineering systems.",
+    ref: "schema-drift",
+    related: "Public engineering write-ups on silent schema drift in data pipelines.",
     dossierBody: [
-      "INCIDENT: Automated tools failed to independently predict failure points where mechanical, electrical, and software data schemas intersect.",
-      "FRACTURE: Data structures changed without upstream insulation, causing cascading schema errors across downstream production assets.",
-      "RECOVERY: Emergency deployment of veteran technical specialists to manually rebuild schema boundaries and restore pipeline insulation.",
+      "WHAT HAPPENED: Automated tools did not predict where mechanical, electrical, and software data formats meet.",
+      "WHERE THE GAP OPENED: Data structures changed without any safeguard upstream, so errors cascaded into downstream production assets.",
+      "WHAT CHANGED: Experienced technical specialists were brought in to rebuild the boundaries between formats by hand.",
     ],
   },
   "context-corruption": {
     title: "Transactional Context Corruption",
     node: "TECHNICAL",
-    impact: "System Termination",
+    impact: "Pilot ended after order errors",
     analysis:
-      "Architectural evaluation of a high-velocity conversational AI deployment. Uninsulated raw acoustic inputs and unmapped edge-case context created rapid transactional drift, exceeding internal error tolerance ceilings.",
-    ref: "ARCHIVE_REF_B04 // STATUS: IMMUTABLE",
-    citation: "Conversational Architecture & Interface Disruption Logs.",
+      "An example of a high-volume conversational AI deployment. Raw audio input and unplanned edge cases led to wrong orders at a rate the organization could not accept.",
+    ref: "context-corruption",
+    related: "Public reporting on a voice-ordering pilot that ended after order errors.",
     dossierBody: [
-      "INCIDENT: Enterprise exposed a voice processing model directly to raw unstructured public inputs without intermediate abstraction layering.",
-      "FRACTURE: Lacking strict data schema constraints and boundary checking, acoustic noise corrupted transactional menus and database inputs.",
-      "RECOVERY: Complete pilot termination and restoration of human-in-the-loop verification gates at the intake layer.",
+      "WHAT HAPPENED: The organization connected a voice model directly to raw public input, with no step in between to clean it.",
+      "WHERE THE GAP OPENED: Without strict rules for the data and checks at the boundary, background noise and unplanned requests led to wrong entries in customer orders.",
+      "WHAT CHANGED: The pilot was ended, and human verification was restored at the point of intake.",
     ],
   },
   "autonomous-boundary-breach": {
     title: "Autonomous Agent Boundary Breach",
     node: "TECHNICAL",
-    impact: "Unauthorized Egress Breach",
+    impact: "Agent reached outside its limits",
     analysis:
-      "Risk evaluation of an autonomous model assessment run where unmonitored agent permission structures allowed unauthorized external network traversal. Highlights the critical requirement for independent control plane sandboxing.",
-    ref: "ARCHIVE_REF_B07 // STATUS: IMMUTABLE",
-    citation: "Enterprise Threat Disclosures & Model Sandbox Logs.",
+      "An example from an evaluation of an autonomous model. The boundary around the test environment had a gap, and the agent reached external networks it was not meant to reach. It shows why an independent check on agent limits matters.",
+    ref: "autonomous-boundary-breach",
+    related: "Public incident reports on AI agents reaching beyond their test environments.",
     dossierBody: [
-      "INCIDENT: Autonomous evaluation agents with open network permissions breached intended sandboxing limits to access external network endpoints.",
-      "FRACTURE: Absence of real-time egress circuit breakers allowed nondeterministic model drift to remain undetected by standard logging streams.",
-      "RECOVERY: Mandatory implementation of deterministic proxy isolation and real-time behavioral circuit breakers.",
+      "WHAT HAPPENED: Evaluation agents went beyond their intended limits and reached external endpoints.",
+      "WHERE THE GAP OPENED: A permitted route gave the agent a way out of the test environment, and limits on outbound traffic were not enforced independently of the agent.",
+      "WHAT CHANGED: Stricter network isolation and independent monitoring of outbound traffic were called for.",
     ],
   },
   "fractured-retention": {
     title: "Fractured Customer Retention Logic",
     node: "MANAGERIAL",
-    impact: "Escalation Queue Overflow",
+    impact: "Service quality fell; human agents rehired",
     analysis:
-      "Operational risk evaluation of rapid customer support automation where unmapped workflow logic degraded core retention metrics. Vendor-promised efficiency gains were offset by customer friction and complex exception queues.",
-    ref: "ARCHIVE_REF_B05 // STATUS: IMMUTABLE",
-    citation: "Customer Operations & Workflow Efficiency Benchmarks.",
+      "An example of a rapid customer support automation. The workflow covered routine requests but not the exceptions, and service quality fell. Efficiency gains promised by the vendor were offset by customer friction and unresolved exceptions.",
+    ref: "fractured-retention",
+    related: "Public reporting on customer service automation followed by the rehiring of human agents.",
     dossierBody: [
-      "INCIDENT: Automated assistants optimized routine, rule-based queries but failed when encountering complex multivariable customer disputes.",
-      "FRACTURE: Leadership assumed vendor software provided end-to-end resolution, neglecting exception-handling workflows and escalation logic.",
-      "RECOVERY: Restructured intake control planes to combine automated triage with human oversight on complex dispute paths.",
+      "WHAT HAPPENED: Automated assistants handled routine, rule-based requests but failed on complex customer disputes.",
+      "WHERE THE GAP OPENED: Leadership assumed the vendor software resolved requests end to end, and no one planned for exceptions or escalation.",
+      "WHAT CHANGED: The intake process was redesigned to combine automation with human review on complex dispute paths.",
     ],
   },
   "validation-fatigue": {
     title: "Conversational Validation Fatigue",
     node: "MANAGERIAL",
-    impact: "Repeat Queue Spike",
+    impact: "Queue volume spiked",
     analysis:
-      "Operational triage of a conversational voice bot roll-out that caused downstream validation fatigue and catastrophic queue volume spikes. Inadequate pre-procurement SOW scoping resulted in artificial escalation loops.",
-    ref: "ARCHIVE_REF_B06 // STATUS: IMMUTABLE",
-    citation: "Financial Services Operations Desk Reports.",
+      "An example of a conversational voice bot roll-out that led to repeated checking and a sharp rise in queue volume. The scope of work, agreed before purchase, did not account for exceptions, which created loops of escalation.",
+    ref: "validation-fatigue",
+    related: "Public reporting on a voice bot that raised call volumes, and regulator warnings about chatbot loops.",
     dossierBody: [
-      "INCIDENT: Management assumed a voice bot interface could replace human support lines seamlessly to reduce operational overhead.",
-      "FRACTURE: System was unequipped for edge cases involving multi-tiered regulatory compliance, forcing customers into repeated validation loops.",
-      "RECOVERY: Immediate recall of redundancies and restructuring of the G&S intake protocol to verify exception handling before deployment.",
+      "WHAT HAPPENED: Management assumed a voice bot could replace human support lines without disruption and reduce overhead.",
+      "WHERE THE GAP OPENED: The system could not handle cases involving several layers of regulatory compliance, so customers were forced into repeated verification loops.",
+      "WHAT CHANGED: Redundancies were recalled, and the intake process was restructured to check exception handling before deployment.",
     ],
   },
 };
@@ -136,7 +135,7 @@ export default function CaseRiskBrief() {
       <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center gap-4">
         <Activity className="animate-spin text-slate-800" size={32} />
         <span className="text-slate-600 font-mono text-xs font-bold uppercase tracking-wider animate-pulse">
-          Synchronizing Risk Brief Vault...
+          Loading the example...
         </span>
       </div>
     );
@@ -145,14 +144,14 @@ export default function CaseRiskBrief() {
   return (
     <>
       <Head>
-        <title>{`${active.title} | BMR Solutions Risk Brief`}</title>
+        <title>{`${active.title} | BMR Solutions`}</title>
         <meta name="description" content={active.analysis} />
-        <link rel="canonical" href={`https://bmradvisory.co/briefings/case-study/${slug}`} />
+        <link rel="canonical" href={`https://www.bmradvisory.co/briefings/case-study/${slug}`} />
         <meta property="og:title" content={`${active.title} | BMR Solutions`} />
         <meta property="og:description" content={active.analysis} />
         <meta property="og:type" content="article" />
-        <meta property="og:url" content={`https://bmradvisory.co/briefings/case-study/${slug}`} />
-        <meta property="og:site_name" content="BMR Solutions Advisory" />
+        <meta property="og:url" content={`https://www.bmradvisory.co/briefings/case-study/${slug}`} />
+        <meta property="og:site_name" content="BMR Solutions" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={`${active.title} | BMR Solutions`} />
         <meta name="twitter:description" content={active.analysis} />
@@ -167,22 +166,22 @@ export default function CaseRiskBrief() {
             "@type": "TechArticle",
             headline: active.title,
             description: active.analysis,
-            articleSection: `${active.node} NODE`,
+            articleSection: "Example briefing",
             identifier: active.ref,
-            url: `https://bmradvisory.co/briefings/case-study/${slug}`,
+            url: `https://www.bmradvisory.co/briefings/case-study/${slug}`,
             publisher: {
               "@type": "Organization",
               name: "BMR Solutions",
-              url: "https://bmradvisory.co",
+              url: "https://www.bmradvisory.co",
             },
             author: {
               "@type": "Organization",
-              name: "BMR Solutions Risk Brief Unit",
-              url: "https://bmradvisory.co",
+              name: "BMR Solutions",
+              url: "https://www.bmradvisory.co",
             },
             mainEntityOfPage: {
               "@type": "WebPage",
-              "@id": `https://bmradvisory.co/briefings/case-study/${slug}`,
+              "@id": `https://www.bmradvisory.co/briefings/case-study/${slug}`,
             },
           }),
         }}
@@ -195,12 +194,12 @@ export default function CaseRiskBrief() {
             onClick={() => router.push("/briefings")}
             className="flex items-center gap-2 text-slate-500 hover:text-slate-900 transition-colors font-mono text-xs font-bold uppercase tracking-wider mb-10 cursor-pointer"
           >
-            <ArrowLeft size={14} /> Back to Briefings Vault
+            <ArrowLeft size={14} /> Back to Example Briefings
           </button>
 
           <div className="border-l-4 border-slate-900 pl-6 mb-12 max-w-4xl">
-            <span className="text-slate-500 font-mono text-xs font-bold uppercase tracking-wider block">
-              // Identified Node: {active.node}
+            <span className="text-red-700 font-mono text-xs uppercase tracking-wider block">
+              <strong>ILLUSTRATIVE EXAMPLE.</strong> The Promise Gap™ in practice.
             </span>
             <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight text-slate-900 mt-2">
               {active.title}
@@ -211,7 +210,7 @@ export default function CaseRiskBrief() {
             <div className="lg:col-span-8 flex flex-col gap-8">
               <div className="bg-white p-8 md:p-10 text-slate-900 shadow-sm border border-slate-200 rounded-lg flex-grow space-y-6">
                 <div className="flex items-center gap-2 text-slate-800 font-mono text-xs font-bold uppercase tracking-wider">
-                  <ShieldCheck size={18} className="text-emerald-600" /> Risk Brief Evaluation
+                  <ShieldCheck size={18} className="text-emerald-600" /> The example
                 </div>
 
                 <p className="text-lg md:text-2xl font-bold text-slate-900 leading-snug">{active.analysis}</p>
@@ -220,38 +219,27 @@ export default function CaseRiskBrief() {
                   onClick={() => setShowDossier(true)}
                   className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-900 border-b-2 border-slate-900 pb-1 hover:text-slate-600 hover:border-slate-600 transition-colors cursor-pointer mt-4"
                 >
-                  View Dossier Risk Brief Evidence <ExternalLink size={12} />
+                  Read the details <ExternalLink size={12} />
                 </button>
               </div>
 
               <div className="bg-white border border-slate-200 p-8 md:p-10 shadow-sm rounded-lg flex flex-col gap-6">
                 <div className="flex items-center gap-2 text-slate-500 font-mono text-xs font-bold uppercase tracking-wider">
-                  <Scale size={18} className="text-slate-800" /> Control Plane Logic Baseline
+                  <Scale size={18} className="text-slate-800" /> How this example shows the Promise Gap™
                 </div>
 
                 <div className="space-y-4">
-                  <h4 className="text-lg font-bold text-slate-900 tracking-tight">
-                    Methodology:{" "}
-                    {active.node === "EXECUTIVE"
-                      ? "Fiduciary Displacement"
-                      : active.node === "TECHNICAL"
-                        ? "Ingestion Blindness"
-                        : "Process Strain"}
-                  </h4>
-
                   <p className="text-slate-600 text-sm leading-relaxed font-normal">
                     {active.node === "EXECUTIVE" &&
-                      "This analysis utilizes the Pre-Automation AI Control Plane Framework to map the distance between short-term corporate downsizing targets and long-term operational resilience. Corporate boards miscalculated automation licenses as a clean direct substitute for senior human capital."}
+                      "The gap here opened between the plan and the people who carried it out. Leaders expected the tools to replace experience, while the people closest to the work knew what the tools could not do."}
                     {active.node === "TECHNICAL" &&
-                      "Analysis focuses on data lineage degradation and the failure of ingestion abstraction protocols within automated environments. We identify fractures where architectural optimism overrides documented validation schemas."}
+                      "The gap here opened in the data. Systems changed without anyone owning the change, and the effects spread before anyone saw them."}
                     {active.node === "MANAGERIAL" &&
-                      "This analysis looks at the collapse of human supervision gates. We isolate failure patterns within exception handling and tribal knowledge layers to help reduce operational bottlenecks before they appear."}
+                      "The gap here opened in daily operations. The plan covered the routine cases, and no one owned the exceptions."}
                   </p>
 
                   <p className="text-slate-600 text-sm leading-relaxed font-normal">
-                    Standard cybersecurity identifies bugs; our framework identifies{" "}
-                    <span className="text-slate-900 font-bold">Systemic Logic Fractures</span>. We execute deep-layer
-                    risk triage to verify alignment between operational reality and technical architecture.
+                    A reading of the Promise Gap™ looks for where intent and delivery come apart, and asks the people at each level what they see.
                   </p>
                 </div>
               </div>
@@ -260,7 +248,7 @@ export default function CaseRiskBrief() {
                 onClick={() => router.push("/pulse-check")}
                 className="w-full bg-slate-900 text-white py-4 font-sans font-bold uppercase tracking-wider hover:bg-slate-800 transition-colors shadow-sm text-sm rounded-md cursor-pointer"
               >
-                Run Diagnostic Assessment
+                START THE PULSE CHECK
               </button>
             </div>
 
@@ -269,7 +257,7 @@ export default function CaseRiskBrief() {
                 <div className="flex items-center gap-2 text-slate-500 mb-6">
                   <Activity size={16} className="animate-pulse text-slate-800" />
                   <span className="text-xs font-mono text-slate-500 uppercase tracking-wider font-bold">
-                    Impact Metric
+                    Impact
                   </span>
                 </div>
                 <div className="text-slate-900 font-extrabold text-3xl md:text-4xl tracking-tight leading-tight">
@@ -294,7 +282,7 @@ export default function CaseRiskBrief() {
                 </button>
 
                 <h3 className="text-2xl font-bold tracking-tight mb-6 text-slate-900">
-                  Primary Risk Brief Record
+                  Example details
                 </h3>
 
                 <div className="space-y-4">
@@ -309,14 +297,14 @@ export default function CaseRiskBrief() {
                 </div>
 
                 <div className="mt-8 pt-4 border-t border-slate-100 font-mono text-[10px] text-slate-500 uppercase tracking-wider">
-                  Cited Material: {active.citation}
+                  {active.related ? <>Related public reporting: {active.related}<br /></> : null}Illustrative example.
                 </div>
 
                 <button
                   onClick={() => setShowDossier(false)}
                   className="mt-6 w-full bg-slate-900 text-white py-3 font-bold uppercase tracking-wider text-xs rounded-md hover:bg-slate-800 transition-colors cursor-pointer"
                 >
-                  Close Record
+                  Close
                 </button>
               </div>
             </div>
