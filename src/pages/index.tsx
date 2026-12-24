@@ -65,11 +65,35 @@ export default function LandingPage() {
           {/* --- HERO --- */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 sm:gap-16 items-start">
 
-            {/* LEFT COLUMN: HERO */}
+            {/* FIRST: WHAT THE PROMISE GAP IS */}
+            <div className="lg:col-span-5">
+              <div className="bg-white border border-slate-200/90 p-6 sm:p-10 shadow-sm rounded-sm relative group">
+                <div className="absolute top-0 right-0 w-16 h-16 border-t-2 border-r-2 border-red-700/30 group-hover:border-red-700 transition-colors" />
+
+                <h2 className="text-3xl sm:text-4xl font-black text-slate-950 uppercase tracking-tight leading-none mb-6">
+                  WHAT IS THE<br />
+                  <span className="text-red-700">PROMISE GAP™.</span>
+                </h2>
+
+                <div className="space-y-4 border-l-2 border-red-700/30 pl-4 sm:pl-6 text-slate-700 text-sm sm:text-base leading-relaxed font-normal">
+                  <p>
+                    Every organization begins with an intention to modernize, automate, or transform. But between what was promised and what was delivered, alignment can slip. Teams lose confidence, and stakeholders lose clarity. The result is not always failure. Often, it is drift.
+                  </p>
+                  <p>
+                    The Promise Gap™ is that drift. It is where communication, accountability, and context are lost between those who shape the story and those who must deliver it.
+                  </p>
+                  <p>
+                    Closing it starts with awareness: understanding the friction that slows progress and reduces value.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* SECOND: HERO */}
             <div className="lg:col-span-7 space-y-8 sm:space-y-10">
               <div className="border-l-4 border-red-700 pl-4 sm:pl-8">
                 <span className="text-red-700 font-mono text-[10px] sm:text-xs font-bold tracking-widest uppercase block mb-3">
-                  THE PROMISE GAP™ READING
+                  THE PROMISE GAP™ REVEAL
                 </span>
 
                 <h1 className="text-[clamp(2.2rem,6vw,4.2rem)] font-black uppercase tracking-tight leading-none text-slate-950">
@@ -103,29 +127,6 @@ export default function LandingPage() {
               </div>
             </div>
 
-            {/* RIGHT COLUMN: WHAT THE PROMISE GAP IS */}
-            <div className="lg:col-span-5">
-              <div className="bg-white border border-slate-200/90 p-6 sm:p-10 shadow-sm rounded-sm relative group">
-                <div className="absolute top-0 right-0 w-16 h-16 border-t-2 border-r-2 border-red-700/30 group-hover:border-red-700 transition-colors" />
-
-                <h2 className="text-3xl sm:text-4xl font-black text-slate-950 uppercase tracking-tight leading-none mb-6">
-                  WHAT THE<br />
-                  <span className="text-red-700">PROMISE GAP™ IS.</span>
-                </h2>
-
-                <div className="space-y-4 border-l-2 border-red-700/30 pl-4 sm:pl-6 text-slate-700 text-sm sm:text-base leading-relaxed font-normal">
-                  <p>
-                    Every organization begins with an intention to modernize, automate, or transform. But between what was promised and what was delivered, alignment can slip. Teams lose confidence, and stakeholders lose clarity. The result is not always failure. Often, it is drift.
-                  </p>
-                  <p>
-                    The Promise Gap™ is that drift. It is where communication, accountability, and context are lost between those who shape the story and those who must deliver it.
-                  </p>
-                  <p>
-                    Closing it starts with awareness: understanding the friction that slows progress and reduces value.
-                  </p>
-                </div>
-              </div>
-            </div>
           </div>
 
           {/* --- WHAT YOU RECEIVE --- */}
@@ -154,7 +155,7 @@ export default function LandingPage() {
               </div>
               <div className="border border-slate-200 bg-white p-6 sm:p-8 rounded-sm shadow-sm">
                 <p className="text-slate-700 leading-relaxed">
-                  A capstone report in a sponsor version and a shareable team version. After a later review, you may receive a Certificate of Progress that anyone can verify on the verification page.
+                  A capstone report in a sponsor version and a shareable team version. After a later review, you may receive a Certificate of Progress that can be verified on the BMR verification page.
                 </p>
               </div>
             </div>

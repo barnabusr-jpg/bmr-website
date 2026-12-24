@@ -1,6 +1,8 @@
 import React from 'react';
 import Head from 'next/head';
+import Link from 'next/link';
 import { useRouter } from 'next/router';
+import { Activity, Award, ChevronRight } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 
@@ -71,7 +73,10 @@ export default function Methodology() {
               THE PROMISE GAP™ <span className="text-red-700">METHOD.</span>
             </h1>
             <p className="text-lg sm:text-xl text-slate-800 leading-relaxed font-normal">
-              Transformation rarely fails because of bad tools. It fails when trust breaks between vision and delivery. Every organization begins with an intention to modernize, automate, or transform. But between what was promised and what was delivered, alignment can slip. Teams lose confidence, and stakeholders lose clarity. The result is not always failure. Often, it is drift. The Promise Gap™ is that drift. It is where communication, accountability, and context are lost between those who shape the story and those who must deliver it. Closing it starts with awareness: understanding the friction that slows progress and reduces value.
+              Transformation rarely fails because of bad tools. It fails when trust breaks between vision and delivery. Every organization begins with an intention to modernize, automate, or transform. But between what was promised and what was delivered, alignment can slip. Teams lose confidence, and stakeholders lose clarity. The result is not always failure. Often, it is drift.
+            </p>
+            <p className="text-sm sm:text-base text-slate-700 leading-relaxed font-normal border-l-2 border-slate-300 pl-4">
+              <strong className="text-slate-950">The Promise Gap™</strong> is that drift. It is where communication, accountability, and context are lost between those who shape the story and those who must deliver it. Closing it starts with awareness: understanding the friction that slows progress and reduces value.
             </p>
           </div>
 
@@ -81,33 +86,48 @@ export default function Methodology() {
               THREE <span className="text-red-700">LENSES.</span>
             </h2>
 
-            <div className="overflow-x-auto border border-slate-200 bg-white text-sm rounded-sm shadow-sm">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="bg-slate-100 border-b border-slate-200 text-slate-700 font-bold">
-                    <th className="p-4 border-r border-slate-200">Lens</th>
-                    <th className="p-4 border-r border-slate-200">What it asks</th>
-                    <th className="p-4">Plain description</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-200 text-slate-800">
-                  <tr>
-                    <td className="p-4 font-bold text-red-700 border-r border-slate-200">Trust</td>
-                    <td className="p-4 border-r border-slate-200">Human-AI Integration</td>
-                    <td className="p-4">How people and AI work together, and whether people believe in the results</td>
-                  </tr>
-                  <tr>
-                    <td className="p-4 font-bold text-slate-950 border-r border-slate-200">Evolve</td>
-                    <td className="p-4 border-r border-slate-200">Adoption and Value Systems</td>
-                    <td className="p-4">Whether adoption links what was intended to what is delivered</td>
-                  </tr>
-                  <tr>
-                    <td className="p-4 font-bold text-red-700 border-r border-slate-200">Govern</td>
-                    <td className="p-4 border-r border-slate-200">Institutional Governance Framework</td>
-                    <td className="p-4">Whether safeguards exist, have owners, and are followed</td>
-                  </tr>
-                </tbody>
-              </table>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 font-mono text-xs">
+              <div className="border border-slate-200 bg-white p-6 space-y-3 relative rounded-sm shadow-sm flex flex-col justify-between">
+                <div className="space-y-3">
+                  <span className="text-red-700 font-bold text-xs block">// 01 // THE TRUST LENS</span>
+                  <h3 className="text-lg font-black uppercase text-slate-950">TRUST</h3>
+                  <span className="text-xs font-bold text-slate-700 block uppercase">Human-AI Integration</span>
+                  <p className="text-xs text-slate-600 font-sans leading-relaxed">
+                    How people and AI work together, and whether people believe in the results
+                  </p>
+                </div>
+                <Link href="/briefings" className="text-[10px] font-mono font-bold text-red-700 hover:text-slate-950 block pt-3 border-t border-slate-100 no-underline">
+                  SEE THE EXAMPLES →
+                </Link>
+              </div>
+
+              <div className="border border-slate-200 bg-white p-6 space-y-3 relative rounded-sm shadow-sm flex flex-col justify-between">
+                <div className="space-y-3">
+                  <span className="text-slate-500 font-bold text-xs block">// 02 // THE EVOLVE LENS</span>
+                  <h3 className="text-lg font-black uppercase text-slate-950">EVOLVE</h3>
+                  <span className="text-xs font-bold text-slate-700 block uppercase">Adoption and Value Systems</span>
+                  <p className="text-xs text-slate-600 font-sans leading-relaxed">
+                    Whether adoption links what was intended to what is delivered
+                  </p>
+                </div>
+                <Link href="/briefings" className="text-[10px] font-mono font-bold text-red-700 hover:text-slate-950 block pt-3 border-t border-slate-100 no-underline">
+                  SEE THE EXAMPLES →
+                </Link>
+              </div>
+
+              <div className="border border-slate-200 bg-white p-6 space-y-3 relative rounded-sm shadow-sm flex flex-col justify-between">
+                <div className="space-y-3">
+                  <span className="text-red-700 font-bold text-xs block">// 03 // THE GOVERN LENS</span>
+                  <h3 className="text-lg font-black uppercase text-slate-950">GOVERN</h3>
+                  <span className="text-xs font-bold text-slate-700 block uppercase">Institutional Governance Framework</span>
+                  <p className="text-xs text-slate-600 font-sans leading-relaxed">
+                    Whether safeguards exist, have owners, and are followed
+                  </p>
+                </div>
+                <Link href="/briefings" className="text-[10px] font-mono font-bold text-red-700 hover:text-slate-950 block pt-3 border-t border-slate-100 no-underline">
+                  SEE THE EXAMPLES →
+                </Link>
+              </div>
             </div>
           </div>
 
@@ -117,66 +137,103 @@ export default function Methodology() {
               FOUR <span className="text-red-700">STEPS.</span>
             </h2>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 text-sm">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 font-mono text-xs">
               <div className="border border-slate-200 bg-white p-6 space-y-2 rounded-sm shadow-sm">
-                <span className="text-red-700 font-mono font-bold block">1</span>
-                <p className="text-slate-700 leading-relaxed">
-                  <strong className="text-slate-950">Pulse check.</strong> Ten questions in about three minutes provide an initial reading across the three lenses.
+                <span className="text-red-700 font-bold block">STEP_01</span>
+                <h4 className="font-bold text-slate-950 uppercase text-sm">PULSE CHECK</h4>
+                <p className="text-slate-600 font-sans text-xs leading-relaxed">
+                  Ten questions in about three minutes provide an initial reading across the three lenses.
                 </p>
               </div>
 
               <div className="border border-slate-200 bg-white p-6 space-y-2 rounded-sm shadow-sm">
-                <span className="text-red-700 font-mono font-bold block">2</span>
-                <p className="text-slate-700 leading-relaxed">
-                  <strong className="text-slate-950">Role-based survey.</strong> The organization invites colleagues to answer questions designed for their role: executive, technology management, operations management, or system user. The process begins with three roles, then expands to four.
+                <span className="text-slate-500 font-bold block">STEP_02</span>
+                <h4 className="font-bold text-slate-950 uppercase text-sm">ROLE-BASED SURVEY</h4>
+                <p className="text-slate-600 font-sans text-xs leading-relaxed">
+                  The organization invites colleagues to answer questions designed for their role: executive, technology management, operations management, or system user. The process begins with three roles, then expands to four.
                 </p>
               </div>
 
               <div className="border border-slate-200 bg-white p-6 space-y-2 rounded-sm shadow-sm">
-                <span className="text-red-700 font-mono font-bold block">3</span>
-                <p className="text-slate-700 leading-relaxed">
-                  <strong className="text-slate-950">Results and report.</strong> The sponsor receives the results, an interactive report, a PDF dossier, a statement of work, and a capstone report. The report shows where perspectives differ and which expected controls are missing. Where a typical salary is available, taken from market data or from a range the organization provides, the dossier also shows an estimated annual cost of the time reported. Salary figures are used for the calculation only and are not stored.
+                <span className="text-red-700 font-bold block">STEP_03</span>
+                <h4 className="font-bold text-slate-950 uppercase text-sm">RESULTS AND REPORT</h4>
+                <p className="text-slate-600 font-sans text-xs leading-relaxed">
+                  The sponsor receives the results, an interactive report, a PDF dossier, a statement of work, and a capstone report. The report shows where perspectives differ and which expected controls are missing. Where a typical salary is available, taken from market data or from a range the organization provides, the dossier also shows an estimated annual cost of the time reported. Salary figures are used for the calculation only and are not stored.
                 </p>
               </div>
 
               <div className="border border-slate-200 bg-white p-6 space-y-2 rounded-sm shadow-sm border-t-4 border-t-red-700">
-                <span className="text-red-700 font-mono font-bold block">4</span>
-                <p className="text-slate-700 leading-relaxed">
-                  <strong className="text-slate-950">Later review.</strong> After the organization takes action, a second reading shows what has changed. A Certificate of Progress is issued when the review shows fewer gaps. Anyone can verify a certificate on the verification page.
+                <span className="text-red-700 font-bold block">STEP_04</span>
+                <h4 className="font-bold text-slate-950 uppercase text-sm">LATER REVIEW</h4>
+                <p className="text-slate-600 font-sans text-xs leading-relaxed">
+                  After the organization takes action, a second reading shows what has changed. A Certificate of Progress is issued when the review shows fewer gaps. A certificate is valid for six months. Anyone can verify a certificate on the verification page.
                 </p>
               </div>
             </div>
           </div>
 
           {/* --- WHAT BMR DOES NOT DO / WHERE IT APPLIES --- */}
-          <div className="mt-20 pt-16 border-t border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="mt-16 grid grid-cols-1 md:grid-cols-2 gap-8 font-mono text-xs">
             <div className="border border-slate-200 bg-white p-6 space-y-3 rounded-sm shadow-sm">
-              <h3 className="text-lg font-black uppercase text-slate-950">What BMR does not do</h3>
-              <p className="text-slate-700 leading-relaxed text-sm">
+              <span className="text-red-700 font-bold uppercase block">// WHAT BMR DOES NOT DO</span>
+              <p className="text-slate-700 font-sans leading-relaxed text-sm">
                 BMR does not connect to your systems, install anything, or access your data. It does not write or run software, audit your organization, or certify compliance. Your team answers questions about how work is done, and BMR reports what those answers show.
               </p>
             </div>
 
             <div className="border border-slate-200 bg-white p-6 space-y-3 rounded-sm shadow-sm">
-              <h3 className="text-lg font-black uppercase text-slate-950">Where it applies</h3>
-              <p className="text-slate-700 leading-relaxed text-sm">
+              <span className="text-red-700 font-bold uppercase block">// WHERE IT APPLIES</span>
+              <p className="text-slate-700 font-sans leading-relaxed text-sm">
                 The reading applies to any organization with an AI deployment. BMR accounts for differences between sectors such as finance and healthcare, where the stakes and controls vary.
               </p>
             </div>
           </div>
 
           {/* --- ABOUT THE METHOD --- */}
-          <div className="mt-16 space-y-4 max-w-4xl">
-            <h3 className="text-lg font-black uppercase text-slate-950">About the method</h3>
-            <p className="text-slate-700 leading-relaxed text-sm sm:text-base">
-              BMR was founded on more than 20 years of delivery experience. The Promise Gap™ draws on more than 600 transformation initiatives delivered and supported across sales, delivery, and implementation. The gap between the story and the delivery is not new, and it is not unique to AI.
-            </p>
+          <div className="mt-20 pt-16 border-t border-slate-200 space-y-8">
+            <span className="text-red-700 font-mono text-xs font-bold tracking-widest uppercase block">
+              // ABOUT THE METHOD
+            </span>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              <div className="lg:col-span-8 space-y-4 text-slate-700 text-sm sm:text-base leading-relaxed font-sans">
+                <p>
+                  BMR was founded on more than 20 years of delivery experience. The Promise Gap™ draws on more than 600 transformation initiatives delivered and supported across sales, delivery, and implementation. The gap between the story and the delivery is not new, and it is not unique to AI.
+                </p>
+              </div>
+
+              <div className="lg:col-span-4 space-y-4 font-mono text-xs">
+                <div className="border border-slate-200 bg-white p-4 space-y-1">
+                  <div className="flex items-center gap-2 text-red-700 font-bold">
+                    <Award size={16} /> 20+ YEARS
+                  </div>
+                  <p className="text-slate-600 font-sans text-xs">OF DELIVERY EXPERIENCE</p>
+                </div>
+
+                <div className="border border-slate-200 bg-white p-4 space-y-1">
+                  <div className="flex items-center gap-2 text-slate-950 font-bold">
+                    <Activity size={16} /> 600+ INITIATIVES
+                  </div>
+                  <p className="text-slate-600 font-sans text-xs">TRANSFORMATIONS DELIVERED AND SUPPORTED</p>
+                </div>
+
+                <div className="pt-2">
+                  <Link
+                    href="/briefings"
+                    className="w-full inline-flex items-center justify-between p-3 bg-slate-950 text-white font-mono text-xs font-bold uppercase tracking-wider hover:bg-red-700 transition-colors no-underline"
+                  >
+                    <span>SEE THE EXAMPLES</span>
+                    <ChevronRight size={14} />
+                  </Link>
+                </div>
+              </div>
+            </div>
           </div>
 
           {/* --- SAMPLE READING --- */}
-          <div className="mt-16 border border-slate-200 bg-slate-950 text-slate-300 p-6 sm:p-10 font-mono rounded-sm shadow-md space-y-6">
-            <div className="border-b border-slate-800 pb-4">
-              <span className="text-red-500 font-bold text-xs uppercase tracking-widest">SAMPLE READING // FICTIONAL ORGANIZATION</span>
+          <div className="mt-20 border border-slate-200 bg-slate-950 text-slate-300 p-6 sm:p-10 font-mono rounded-sm shadow-md space-y-6">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 border-b border-slate-800 pb-4">
+              <span className="text-red-500 font-bold text-xs uppercase tracking-widest">// SAMPLE READING</span>
+              <span className="text-xs text-slate-500">FICTIONAL ORGANIZATION</span>
             </div>
 
             <div className="space-y-3 text-xs">
