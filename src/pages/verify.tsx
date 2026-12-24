@@ -2,13 +2,14 @@ import React, { useEffect, useState } from 'react';
 import Head from 'next/head';
 
 // Public page: confirm a Certificate of Progress by its code. Shows only the organization name,
-// the issue date and whether the certificate is still valid.
+// the issue date and whether the certificate is still valid (not revoked and within six months of issue).
 const CODE_RE = /^PG-[A-Z2-9]{4}-[A-Z2-9]{4}$/;
 
 type Result =
   | { kind: 'idle' }
   | { kind: 'checking' }
-  | { kind: 'valid'; orgName: string; issuedAt: string }
+  | { kind: 'valid'; orgName: string; issuedAt: string; expiresAt: string }
+  | { kind: 'expired'; orgName: string; issuedAt: string; expiresAt: string }
   | { kind: 'revoked'; orgName: string }
   | { kind: 'missing' }
   | { kind: 'error'; message: string };
@@ -31,8 +32,9 @@ export default function VerifyCertificatePage() {
       if (res.status === 429) return setResult({ kind: 'error', message: body.error || 'Too many checks. Please try again in a few minutes.' });
       if (!res.ok) return setResult({ kind: 'error', message: body.error || 'The check is not available right now.' });
       if (!body.found) return setResult({ kind: 'missing' });
+      if (!body.valid && body.expired) return setResult({ kind: 'expired', orgName: body.orgName, issuedAt: body.issuedAt, expiresAt: body.expiresAt });
       if (!body.valid) return setResult({ kind: 'revoked', orgName: body.orgName });
-      setResult({ kind: 'valid', orgName: body.orgName, issuedAt: body.issuedAt });
+      setResult({ kind: 'valid', orgName: body.orgName, issuedAt: body.issuedAt, expiresAt: body.expiresAt });
     } catch {
       setResult({ kind: 'error', message: 'The check is not available right now.' });
     }
@@ -82,9 +84,19 @@ export default function VerifyCertificatePage() {
             <p className="font-bold text-emerald-800">This certificate is valid.</p>
             <p>Organization: <strong>{result.orgName}</strong></p>
             <p>Issued: {new Date(result.issuedAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</p>
+            <p>Valid until: {new Date(result.expiresAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</p>
             <p className="text-xs text-slate-500 pt-2">
               Compare the name and date with the certificate you were given. This check confirms the certificate was issued by BMR Solutions. It does not confirm security, compliance or any particular result.
             </p>
+          </div>
+        )}
+        {result.kind === 'expired' && (
+          <div className="bg-white border border-amber-300 rounded-lg p-5 text-sm text-slate-800 space-y-1">
+            <p className="font-bold text-amber-800">This certificate has expired.</p>
+            <p>Organization: <strong>{result.orgName}</strong></p>
+            <p>Issued: {new Date(result.issuedAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</p>
+            <p>Expired: {new Date(result.expiresAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</p>
+            <p className="text-xs text-slate-500 pt-2">A certificate is valid for six months from the date it was issued. Please contact BMR Solutions if you have questions.</p>
           </div>
         )}
         {result.kind === 'revoked' && (
