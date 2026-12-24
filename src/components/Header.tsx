@@ -9,8 +9,8 @@ export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const navLinks = [
-    { name: 'THE FRAMEWORK', href: '/methodology' },
-    { name: 'EVIDENCE VAULT', href: '/briefings' },
+    { name: 'HOW IT WORKS', href: '/methodology' },
+    { name: 'EXAMPLES', href: '/briefings' },
     { name: 'CONTACT', href: '/contact' },
   ];
 
@@ -32,17 +32,12 @@ export default function Header() {
           <div className="flex flex-col justify-center">
             {/* TOP KICKER */}
             <span className="text-red-700 font-mono font-bold text-[8px] md:text-[9px] tracking-widest uppercase leading-none mb-1">
-              // PRE-AUTOMATION CONTROL PLANE
+              // AN INDEPENDENT READING
             </span>
             
             {/* CORE BRAND */}
             <span className="text-slate-950 font-black text-base md:text-xl tracking-tight uppercase leading-none">
               BMR <span className="text-red-700">SOLUTIONS</span>
-            </span>
-
-            {/* INSTITUTIONAL AUTHORITY */}
-            <span className="text-slate-500 font-mono font-semibold text-[7px] md:text-[8px] tracking-wider uppercase leading-none mt-1">
-              ENTERPRISE CONTROL PLANE INSPECTORATE
             </span>
           </div>
         </Link>
@@ -71,8 +66,8 @@ export default function Header() {
             onClick={() => router.push('/pulse-check')}
             className="bg-slate-950 text-white px-5 md:px-8 py-2.5 md:py-3 font-bold uppercase tracking-wider text-xs hover:bg-red-700 transition-all flex items-center gap-2 border border-slate-950 shadow-xs cursor-pointer rounded-xs"
           >
-            <span className="hidden sm:inline">EXECUTE STRATEGY</span>
-            <span className="sm:hidden">EXECUTE</span>
+            <span className="hidden sm:inline">START THE PULSE CHECK</span>
+            <span className="sm:hidden">START</span>
             <Activity size={14} className="animate-pulse text-red-400" />
           </button>
 
@@ -108,7 +103,7 @@ export default function Header() {
           onClick={() => setIsMenuOpen(false)}
           className="text-xl font-mono font-bold tracking-wider text-red-500 hover:text-white transition-colors no-underline uppercase border border-red-500/40 px-6 py-3 rounded-xs"
         >
-          EXECUTE STRATEGY
+          START THE PULSE CHECK
         </Link>
         
         <div className="absolute bottom-12 flex flex-col items-center gap-2 text-center">
@@ -119,10 +114,7 @@ export default function Header() {
             <span className="bg-red-500 rounded-[1px]" />
           </div>
           <span className="text-red-500 font-mono text-[9px] tracking-widest uppercase">
-            // PRE-AUTOMATION CONTROL PLANE
-          </span>
-          <span className="text-slate-400 font-mono text-[10px] font-semibold tracking-widest uppercase">
-            ENTERPRISE CONTROL PLANE INSPECTORATE
+            // AN INDEPENDENT READING
           </span>
         </div>
       </div>
