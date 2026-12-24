@@ -26,7 +26,7 @@ export default function ContactPage() {
               START A <span className="text-red-700">CONVERSATION.</span>
             </h1>
             <p className="text-lg sm:text-xl text-slate-800 leading-relaxed font-normal">
-              Whether you are identifying a Promise Gap™ or scaling systemic oversight, let&apos;s discuss how BMR can support your leadership team.
+              If you see a gap between what was promised and what was delivered, tell us about it. BMR can help your leadership team see it clearly.
             </p>
           </div>
 
@@ -35,7 +35,7 @@ export default function ContactPage() {
             <div className="border border-slate-200 bg-white p-8 rounded-sm shadow-sm flex flex-col justify-between space-y-10">
               <div className="space-y-8">
                 <span className="text-red-700 font-mono text-xs font-bold tracking-widest uppercase block">
-                  STRATEGIC INQUIRIES
+                  CONTACT BMR
                 </span>
 
                 <div className="flex items-start gap-5">
@@ -52,27 +52,10 @@ export default function ContactPage() {
                     </a>
                   </div>
                 </div>
-
-                <div className="flex items-start gap-5">
-                  <div className="bg-slate-100 border border-slate-200 rounded-sm w-12 h-12 flex items-center justify-center">
-                    <span className="text-red-700 font-bold">in</span>
-                  </div>
-                  <div>
-                    <p className="text-slate-950 font-bold tracking-tight mb-1">Connect</p>
-                    <a
-                      href="https://www.linkedin.com/in/barnabus-roundtree/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-slate-600 hover:text-red-700 transition-colors"
-                    >
-                      LinkedIn
-                    </a>
-                  </div>
-                </div>
               </div>
 
               <a
-                href="mailto:hello@bmradvisory.co?subject=Strategic Advisory Inquiry"
+                href="mailto:hello@bmradvisory.co?subject=Inquiry%20about%20the%20Promise%20Gap%E2%84%A2%20reading"
                 className="w-full inline-flex items-center justify-between bg-slate-950 text-white px-6 py-4 font-mono text-xs font-bold uppercase tracking-wider hover:bg-red-700 transition-colors no-underline"
               >
                 SEND AN EMAIL <ArrowRight size={16} />
@@ -83,17 +66,17 @@ export default function ContactPage() {
             <div className="border border-slate-200 border-t-4 border-t-red-700 bg-white p-8 rounded-sm shadow-sm flex flex-col justify-between space-y-10">
               <div className="space-y-5">
                 <span className="text-red-700 font-mono text-xs font-bold tracking-widest uppercase block">
-                  THE DIAGNOSTIC
+                  THE PULSE CHECK
                 </span>
                 <h2 className="text-2xl font-black text-slate-950 leading-tight tracking-tight uppercase">
-                  Identify your Promise Gap™ signals first
+                  See your first reading
                 </h2>
                 <p className="text-slate-700 leading-relaxed font-normal">
-                  Before our first session, many clients find it helpful to run their initial signals through our systemic diagnostic tool to pinpoint specific behavioral friction.
+                  You can take the pulse check before we talk. It gives a first reading of your AI deployment in about three minutes.
                 </p>
                 <div className="flex items-center gap-2 text-slate-600 font-mono text-[10px] tracking-wider font-bold uppercase">
                   <Activity size={14} className="text-red-700 shrink-0" />
-                  10 QUESTIONS // ABOUT 3 MINUTES
+                  10 QUESTIONS · ABOUT 3 MINUTES
                 </div>
               </div>
 
