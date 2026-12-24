@@ -159,6 +159,7 @@ export default function EvidenceVault() {
             <div key={cat.node} className="flex flex-col gap-6">
               <div className="text-slate-600 font-mono text-xs tracking-widest uppercase border-b border-slate-200 pb-3 font-bold flex items-center justify-between">
                 <span>{cat.label}</span>
+                <span className="text-red-700 text-[10px]">// {cat.cases.length} EXAMPLES</span>
               </div>
 
               {cat.cases.map((item) => (
@@ -167,8 +168,8 @@ export default function EvidenceVault() {
                     <ShieldAlert className="absolute top-6 right-6 text-slate-200 group-hover:text-red-100 transition-colors pointer-events-none" size={96} />
                     
                     <div className="relative z-10 w-full space-y-4">
-                      <div className="font-mono text-[11px] text-red-700 tracking-wider uppercase">
-                        <strong>ILLUSTRATIVE EXAMPLE.</strong> The Promise Gap™ in practice.
+                      <div className="font-mono text-[11px] text-red-700 font-bold tracking-wider uppercase">
+                        ILLUSTRATIVE EXAMPLE {item.id.replace("CASE_", "")} <span className="text-slate-400">| {cat.node} VIEW</span>
                       </div>
                       
                       <div>
