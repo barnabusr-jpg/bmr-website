@@ -374,32 +374,36 @@ export default function LandingPage() {
               HOW IT <span className="text-red-700">WORKS.</span>
             </h3>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
               <div className="border border-slate-200 bg-white p-6 sm:p-8 space-y-3 rounded-sm shadow-sm">
-                <div className="text-red-700 font-mono text-xs font-bold tracking-wider">1</div>
-                <p className="text-sm text-slate-700 font-sans leading-relaxed">
-                  <strong className="text-slate-950">Pulse check.</strong> Ten questions in about three minutes provide a first reading.
+                <div className="text-red-700 font-mono text-xs font-bold tracking-wider">// 01 // STEP ONE</div>
+                <h4 className="text-lg font-bold text-slate-950 uppercase tracking-tight">PULSE CHECK</h4>
+                <p className="text-xs sm:text-sm text-slate-700 font-sans leading-relaxed">
+                  Ten questions in about three minutes provide a first reading.
                 </p>
               </div>
 
               <div className="border border-slate-200 bg-white p-6 sm:p-8 space-y-3 rounded-sm shadow-sm">
-                <div className="text-red-700 font-mono text-xs font-bold tracking-wider">2</div>
-                <p className="text-sm text-slate-700 font-sans leading-relaxed">
-                  <strong className="text-slate-950">Role-based survey.</strong> Invited colleagues answer questions designed for their role. The process begins with three roles, then expands to four.
+                <div className="text-red-700 font-mono text-xs font-bold tracking-wider">// 02 // STEP TWO</div>
+                <h4 className="text-lg font-bold text-slate-950 uppercase tracking-tight">ROLE-BASED SURVEY</h4>
+                <p className="text-xs sm:text-sm text-slate-700 font-sans leading-relaxed">
+                  Invited colleagues answer questions designed for their role. The process begins with three roles, then expands to four.
                 </p>
               </div>
 
               <div className="border border-slate-200 bg-white p-6 sm:p-8 space-y-3 rounded-sm shadow-sm">
-                <div className="text-red-700 font-mono text-xs font-bold tracking-wider">3</div>
-                <p className="text-sm text-slate-700 font-sans leading-relaxed">
-                  <strong className="text-slate-950">Results and report.</strong> An interactive report, PDF dossier, statement of work, and capstone report.
+                <div className="text-red-700 font-mono text-xs font-bold tracking-wider">// 03 // STEP THREE</div>
+                <h4 className="text-lg font-bold text-slate-950 uppercase tracking-tight">RESULTS AND REPORT</h4>
+                <p className="text-xs sm:text-sm text-slate-700 font-sans leading-relaxed">
+                  An interactive report, PDF dossier, statement of work, and capstone report.
                 </p>
               </div>
 
-              <div className="border border-slate-200 bg-white p-6 sm:p-8 space-y-3 rounded-sm shadow-sm">
-                <div className="text-red-700 font-mono text-xs font-bold tracking-wider">4</div>
-                <p className="text-sm text-slate-700 font-sans leading-relaxed">
-                  <strong className="text-slate-950">Later review.</strong> A second reading shows progress. A Certificate of Progress is issued when the criteria are met.
+              <div className="border border-slate-200 bg-white p-6 sm:p-8 space-y-3 rounded-sm shadow-sm border-t-4 border-t-red-700">
+                <div className="text-red-700 font-mono text-xs font-bold tracking-wider">// 04 // STEP FOUR</div>
+                <h4 className="text-lg font-bold text-slate-950 uppercase tracking-tight">LATER REVIEW</h4>
+                <p className="text-xs sm:text-sm text-slate-700 font-sans leading-relaxed">
+                  A second reading shows progress. A Certificate of Progress is issued when the criteria are met.
                 </p>
               </div>
             </div>

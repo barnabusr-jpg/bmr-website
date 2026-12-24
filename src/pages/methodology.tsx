@@ -2,7 +2,7 @@ import React from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { Activity, Award, ChevronRight } from 'lucide-react';
+import { Activity, Award, ChevronRight, Lock } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 
@@ -204,16 +204,23 @@ export default function Methodology() {
               <div className="lg:col-span-4 space-y-4 font-mono text-xs">
                 <div className="border border-slate-200 bg-white p-4 space-y-1">
                   <div className="flex items-center gap-2 text-red-700 font-bold">
-                    <Award size={16} /> 20+ YEARS
+                    <Lock size={16} /> GOVERNMENT-GRADE SECURITY
                   </div>
-                  <p className="text-slate-600 font-sans text-xs">OF DELIVERY EXPERIENCE</p>
+                  <p className="text-slate-600 font-sans text-xs">EXPERIENCE IN SECURE CLOUD AND AIR-GAPPED NETWORKS</p>
                 </div>
 
                 <div className="border border-slate-200 bg-white p-4 space-y-1">
                   <div className="flex items-center gap-2 text-slate-950 font-bold">
-                    <Activity size={16} /> 600+ INITIATIVES
+                    <Activity size={16} /> PROVEN SYSTEM RECOVERY
                   </div>
-                  <p className="text-slate-600 font-sans text-xs">TRANSFORMATIONS DELIVERED AND SUPPORTED</p>
+                  <p className="text-slate-600 font-sans text-xs">TRACK RECORD OF OVER 600 MAJOR RECOVERIES</p>
+                </div>
+
+                <div className="border border-slate-200 bg-white p-4 space-y-1">
+                  <div className="flex items-center gap-2 text-slate-950 font-bold">
+                    <Award size={16} /> PH.D. AND M.A. LEADERSHIP
+                  </div>
+                  <p className="text-slate-600 font-sans text-xs">ORGANIZATIONAL DESIGN AND SYSTEM GOVERNANCE EXPERTISE</p>
                 </div>
 
                 <div className="pt-2">
