@@ -1,3 +1,5 @@
+import { certificateExpiresAt } from './certificateExpiry';
+
 // Builds the Certificate of Progress as one plain, self-contained web page (no React, no site styles).
 // It is opened in its own tab and printed from there, the same way the PDF dossier is.
 // Every size is fixed (inches), so the browser has nothing to work out when it lays the page out for printing.
@@ -58,6 +60,12 @@ export function renderCertificateHtml(input: {
   const safeCode = CODE_RE.test(input.code) ? input.code : '';
   const sig = input.signature && SIGNATURE_RE.test(input.signature) ? input.signature : null;
   const date = new Date(input.issuedAt).toLocaleDateString('en-US', {
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'America/New_York',
+  });
+  const validUntil = certificateExpiresAt(input.issuedAt).toLocaleDateString('en-US', {
     month: 'long',
     day: 'numeric',
     year: 'numeric',
@@ -154,7 +162,7 @@ export function renderCertificateHtml(input: {
 
       <div>
         <p class="codeline">Certificate code ${esc(safeCode)}</p>
-        <p class="fine">This certificate recognizes progress based on a BMR review of answers saved by the organization. It is not an audit of systems and does not confirm security, compliance or any particular result. To confirm this certificate, enter its code at bmradvisory.co/verify.</p>
+        <p class="fine">This certificate is valid for six months from the date issued, until ${esc(validUntil)}. This certificate recognizes progress based on a BMR review of answers saved by the organization. It is not an audit of systems and does not confirm security, compliance or any particular result. To confirm this certificate, enter its code at bmradvisory.co/verify.</p>
       </div>
     </div></div></div>
   </div>
