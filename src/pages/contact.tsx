@@ -52,6 +52,23 @@ export default function ContactPage() {
                     </a>
                   </div>
                 </div>
+
+                <div className="flex items-start gap-5">
+                  <div className="bg-slate-100 border border-slate-200 rounded-sm w-12 h-12 flex items-center justify-center">
+                    <span className="text-red-700 font-bold">in</span>
+                  </div>
+                  <div>
+                    <p className="text-slate-950 font-bold tracking-tight mb-1">Connect</p>
+                    <a
+                      href="https://www.linkedin.com/in/barnabus-roundtree/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-slate-600 hover:text-red-700 transition-colors"
+                    >
+                      LinkedIn
+                    </a>
+                  </div>
+                </div>
               </div>
 
               <a
