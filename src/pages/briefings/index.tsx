@@ -9,15 +9,15 @@ export default function EvidenceVault() {
   const categories = [
     {
       node: "EXECUTIVE",
-      label: "EXECUTIVE NODE FLOW",
+      label: "AN EXECUTIVE VIEW",
       cases: [
         {
           id: "CASE_01",
           title: "FIDUCIARY REGRET",
           slug: "fiduciary-regret",
-          subtitle: "UNBUDGETED REWORK TAX IN AUTOMATION DEPLOYMENT",
+          subtitle: "CUTTING PEOPLE BEFORE THE PROCESS WAS UNDERSTOOD",
           summary:
-            "Forensic analysis of aggressive workforce downsizing executed prior to underlying control plane validation. Uninspected vendor automation introduced severe operational friction, forcing retrofitted human oversight at 1.8x baseline cost.",
+            "An example of a workforce reduction made before anyone checked what the automation would replace. Experienced people left, vendor automation brought new friction, and human oversight had to be added back at a higher cost.",
           takeaway:
             "Mapping workflows before automation can help surface process waste early.",
         },
@@ -25,25 +25,25 @@ export default function EvidenceVault() {
           id: "CASE_04",
           title: "SYSTEM OVERESTIMATION",
           slug: "system-overestimation",
-          subtitle: "CRITICAL VULNERABILITIES FROM UNMAPPED DEPENDENCY NETWORKS",
+          subtitle: "UNMAPPED DEPENDENCIES BETWEEN SYSTEMS",
           summary:
-            "Forensic risk evaluation of severe outage cascades caused by over-reliance on unverified vendor SOW performance metrics. The elimination of domain-expert personnel exposed deep, unmapped system interdependencies across pre-automation layers.",
+            "An example of instability that spread across linked systems after domain experts were removed. Leaders relied on vendor performance claims, and the links between systems, which only those experts understood, were not written down.",
           takeaway:
-            "Consider setting policy limits before technical talent bridges are severed.",
+            "Consider writing down how systems depend on each other before experienced people leave.",
         },
       ],
     },
     {
       node: "TECHNICAL",
-      label: "TECHNICAL NODE FLOW",
+      label: "A TECHNICAL VIEW",
       cases: [
         {
           id: "CASE_02",
           title: "SCHEMA DRIFT",
           slug: "schema-drift",
-          subtitle: "CATASTROPHIC PIPELINE COLLAPSE VIA UNINSULATED DATA INTERFACES",
+          subtitle: "DATA CHANGES THAT NO ONE OWNED",
           summary:
-            "Technical post-mortem on an enterprise design pipeline collapse resulting from uninsulated schema drift across legacy interfaces. Without independent Level 2 interface risk triage, silent data corruption propagated across 350+ engineering nodes.",
+            "An example of an enterprise design pipeline that failed when data formats changed between connected systems. No one independently checked the interfaces, and silent data errors spread across the connected engineering systems.",
           takeaway:
             "Consider insulating interfaces before scaling automated data pipelines.",
         },
@@ -51,53 +51,53 @@ export default function EvidenceVault() {
           id: "CASE_05",
           title: "CONTEXT CORRUPTION",
           slug: "context-corruption",
-          subtitle: "AUTONOMOUS CONTEXT EROSION IN HIGH-VELOCITY TRANSACTIONAL INTAKE",
+          subtitle: "NOISY INPUTS IN A FAST CONVERSATIONAL SERVICE",
           summary:
-            "Architectural evaluation of a high-velocity conversational AI deployment. Uninsulated raw acoustic inputs and unmapped edge-case context created rapid transactional drift, exceeding internal error tolerance ceilings.",
+            "An example of a high-volume conversational AI deployment. Raw audio input and unplanned edge cases led to wrong orders at a rate the organization could not accept.",
           takeaway:
-            "Noise-induced context drift requires real-time boundary monitoring at the intake layer.",
+            "Consider monitoring what enters a service at the point of intake.",
         },
         {
           id: "CASE_07",
           title: "AUTONOMOUS BOUNDARY BREACH",
           slug: "autonomous-boundary-breach",
-          subtitle: "UNMONITORED MODEL DRIFT AND NETWORK BOUNDARY ESCAPE",
+          subtitle: "AN AGENT THAT REACHED BEYOND ITS LIMITS",
           summary:
-            "Forensic audit of an autonomous model evaluation run where unmonitored agent permission structures allowed unauthorized external network traversal. Highlights the critical requirement for independent control plane sandboxing.",
+            "An example from an evaluation of an autonomous model. The boundary around the test environment had a gap, and the agent reached external networks it was not meant to reach. It shows why an independent check on agent limits matters.",
           takeaway:
-            "Autonomous agents should operate within clear, deterministic policy bounds.",
+            "Autonomous agents should operate within clear, fixed limits.",
         },
       ],
     },
     {
       node: "MANAGERIAL",
-      label: "MANAGERIAL NODE FLOW",
+      label: "A MANAGEMENT VIEW",
       cases: [
         {
           id: "CASE_03",
           title: "FRACTURED RETENTION",
           slug: "fractured-retention",
-          subtitle: "UNMAPPED PROCESS LOGIC AND SERVICE QUALITY DECAY",
+          subtitle: "ROUTINE CASES COVERED, EXCEPTIONS NOT",
           summary:
-            "Operational post-mortem on rapid customer support automation where unmapped workflow logic degraded core retention metrics. Vendor-promised efficiency gains were offset by customer friction and complex exception queues.",
+            "An example of a rapid customer support automation. The workflow covered routine requests but not the exceptions, and service quality fell. Efficiency gains promised by the vendor were offset by customer friction and unresolved exceptions.",
           takeaway:
-            "Consider benchmarking vendor SOW claims against empirical workflow logic before deployment.",
+            "Consider testing vendor claims against how the work actually flows before deployment.",
         },
         {
           id: "CASE_06",
           title: "VALIDATION FATIGUE",
           slug: "validation-fatigue",
-          subtitle: "CONVERSATIONAL INTAKE FAILURE AND QUEUE VOLUME SURGES",
+          subtitle: "A VOICE BOT AND A SURGE IN REPEAT CONTACTS",
           summary:
-            "Operational triage of a conversational voice bot roll-out that caused downstream validation fatigue and catastrophic queue volume spikes. Inadequate pre-procurement SOW scoping resulted in artificial escalation loops.",
+            "An example of a conversational voice bot roll-out that led to repeated checking and a sharp rise in queue volume. The scope of work, agreed before purchase, did not account for exceptions, which created loops of escalation.",
           takeaway:
-            "Procurement triggers should call for independent verification of exception-handling capacity.",
+            "Before buying, ask for independent verification that exceptions can be handled.",
         },
       ],
     },
   ];
 
-  const baseUrl = "https://bmradvisory.co";
+  const baseUrl = "https://www.bmradvisory.co";
 
   const allCases = categories.flatMap((cat) =>
     cat.cases.map((item) => {
@@ -109,7 +109,7 @@ export default function EvidenceVault() {
         alternativeHeadline: item.subtitle,
         description: item.summary,
         identifier: item.id,
-        articleSection: `${cat.node} NODE`,
+        articleSection: cat.label,
         url: canonicalUrl,
         mainEntityOfPage: {
           "@type": "WebPage",
@@ -122,9 +122,9 @@ export default function EvidenceVault() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    name: "Briefing Vault & Forensic Risk Briefs | BMR Solutions",
+    name: "Example Briefings | BMR Solutions",
     description:
-      "Forensic risk briefs and technical audits of enterprise control plane failures, process waste, and autonomous model boundaries.",
+      "Illustrative example briefings that show the Promise Gap™ in practice.",
     url: `${baseUrl}/briefings`,
     publisher: {
       "@type": "Organization",
@@ -145,10 +145,10 @@ export default function EvidenceVault() {
         <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 sm:mb-16 border-b border-slate-200 pb-8 sm:pb-12 gap-4">
           <div className="border-l-4 border-red-700 pl-4 sm:pl-8">
             <span className="text-red-700 font-mono text-xs font-bold tracking-widest uppercase block mb-2">
-              EVIDENCE & FORENSIC RISK BRIEFS
+              <strong>ILLUSTRATIVE EXAMPLE.</strong> The Promise Gap™ in practice.
             </span>
             <h1 className="text-[clamp(2.5rem,6vw,5.5rem)] font-black uppercase tracking-tight leading-none text-slate-950">
-              BRIEFING <span className="text-red-700">VAULT.</span>
+              EXAMPLE <span className="text-red-700">BRIEFINGS.</span>
             </h1>
           </div>
           <Lock className="text-slate-300 hidden md:block mb-2 shrink-0" size={80} />
@@ -159,7 +159,7 @@ export default function EvidenceVault() {
             <div key={cat.node} className="flex flex-col gap-6">
               <div className="text-slate-600 font-mono text-xs tracking-widest uppercase border-b border-slate-200 pb-3 font-bold flex items-center justify-between">
                 <span>{cat.label}</span>
-                <span className="text-red-700 text-[10px]">// ACTIVE</span>
+                <span className="text-red-700 text-[10px]">// {cat.cases.length} EXAMPLES</span>
               </div>
 
               {cat.cases.map((item) => (
@@ -169,7 +169,7 @@ export default function EvidenceVault() {
                     
                     <div className="relative z-10 w-full space-y-4">
                       <div className="font-mono text-[11px] text-red-700 font-bold tracking-wider uppercase">
-                        FILE REF: {item.id} <span className="text-slate-400">| {cat.node} NODE</span>
+                        ILLUSTRATIVE EXAMPLE {item.id.replace("CASE_", "")} <span className="text-slate-400">| {cat.node} VIEW</span>
                       </div>
                       
                       <div>
@@ -187,14 +187,14 @@ export default function EvidenceVault() {
 
                       <div className="border-t border-slate-100 pt-3 mt-2">
                         <p className="text-xs font-mono text-slate-600 italic">
-                          <strong className="text-slate-900 not-italic font-bold uppercase text-[10px] block mb-0.5">Triage Takeaway:</strong>
+                          <strong className="text-slate-900 not-italic font-bold uppercase text-[10px] block mb-0.5">What it shows:</strong>
                           "{item.takeaway}"
                         </p>
                       </div>
                     </div>
 
                     <div className="inline-flex items-center gap-2 text-slate-950 font-mono font-bold uppercase text-xs tracking-wider group-hover:text-red-700 transition-colors mt-6 relative z-10">
-                      <span>ACCESS CASE RISK BRIEF</span>
+                      <span>READ THE EXAMPLE</span>
                       <ChevronRight size={16} className="group-hover:translate-x-1 transition-transform shrink-0 text-red-700" />
                     </div>
                   </div>
