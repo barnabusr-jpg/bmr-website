@@ -213,7 +213,7 @@ export default function Methodology() {
                   <div className="flex items-center gap-2 text-slate-950 font-bold">
                     <Activity size={16} /> PROVEN SYSTEM RECOVERY
                   </div>
-                  <p className="text-slate-600 font-sans text-xs">TRACK RECORD OF OVER 600 MAJOR RECOVERIES</p>
+                  <p className="text-slate-600 font-sans text-xs">TRACK RECORD OF OVER 600 TRANSFORMATION INITIATIVES</p>
                 </div>
 
                 <div className="border border-slate-200 bg-white p-4 space-y-1">

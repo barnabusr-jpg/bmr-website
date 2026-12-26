@@ -140,22 +140,22 @@ export default function LandingPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 text-sm">
               <div className="border border-slate-200 bg-white p-6 sm:p-8 rounded-sm shadow-sm">
                 <p className="text-slate-700 leading-relaxed">
-                  <strong className="text-slate-950">Results.</strong> Your pulse check reading highlights the areas where your answers show the biggest gaps.
+                  <strong className="text-slate-950">Results.</strong> Your pulse check highlights the areas with the largest gaps in responses.
                 </p>
               </div>
               <div className="border border-slate-200 bg-white p-6 sm:p-8 rounded-sm shadow-sm">
                 <p className="text-slate-700 leading-relaxed">
-                  <strong className="text-slate-950">The report.</strong> An interactive report and PDF dossier based on answers from colleagues in different roles. It shows where perspectives differ and which expected controls are missing.
+                  <strong className="text-slate-950">The report.</strong> Available as an interactive report and PDF, it draws on responses from colleagues in different roles. It shows where perspectives differ and where expected controls are missing.
                 </p>
               </div>
               <div className="border border-slate-200 bg-white p-6 sm:p-8 rounded-sm shadow-sm">
                 <p className="text-slate-700 leading-relaxed">
-                  <strong className="text-slate-950">A statement of work.</strong> The next steps BMR recommends are based on the findings.
+                  <strong className="text-slate-950">A statement of work.</strong> Outlines BMR&apos;s recommended next steps based on the findings.
                 </p>
               </div>
               <div className="border border-slate-200 bg-white p-6 sm:p-8 rounded-sm shadow-sm">
                 <p className="text-slate-700 leading-relaxed">
-                  A capstone report in a sponsor version and a shareable team version. After a later review, you may receive a Certificate of Progress that can be verified on the BMR verification page.
+                  You receive a capstone report for the sponsor and a version to share with the team. After a later review, you may receive a Certificate of Progress that can be verified on the BMR verification page.
                 </p>
               </div>
             </div>
@@ -165,17 +165,17 @@ export default function LandingPage() {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 font-sans">
                 <div className="border-l-2 border-red-700 pl-4 space-y-1">
                   <span className="font-mono text-lg font-black text-slate-950 block">10 QUESTIONS</span>
-                  <p className="text-xs text-slate-600 leading-snug">A short pulse check that provides a first reading.</p>
+                  <p className="text-xs text-slate-600 leading-snug">A short pulse check that gives you an initial reading.</p>
                 </div>
 
                 <div className="border-l-2 border-slate-950 pl-4 space-y-1">
                   <span className="font-mono text-lg font-black text-slate-950 block">3 ROLES, THEN 4</span>
-                  <p className="text-xs text-slate-600 leading-snug">Colleagues answer questions tailored to their role: executive, technology management, operations management, or system user.</p>
+                  <p className="text-xs text-slate-600 leading-snug">Colleagues answer role-specific questions as executives, technology managers, operations managers, or system users.</p>
                 </div>
 
                 <div className="border-l-2 border-red-700 pl-4 space-y-1">
                   <span className="font-mono text-lg font-black text-slate-950 block">NO SYSTEM ACCESS</span>
-                  <p className="text-xs text-slate-600 leading-snug">BMR does not connect to your systems. Your team answers questions about how work is done.</p>
+                  <p className="text-xs text-slate-600 leading-snug">BMR does not connect to your systems. Your team answers questions about how the work gets done.</p>
                 </div>
               </div>
             </div>
@@ -187,18 +187,18 @@ export default function LandingPage() {
               </h2>
 
               <p className="font-sans text-sm sm:text-base text-slate-200 leading-relaxed mb-6 font-normal">
-                BMR is an independent reader of the Promise Gap™, not a software vendor or a producer of lengthy strategy decks. The reading is based on input from people across your organization, helping leaders see where perspectives align and where they differ.
+                BMR independently reads the Promise Gap™. BMR is not a software vendor and does not produce lengthy strategy decks. The reading uses input from across your organization to help leaders see where perspectives align and where they differ.
               </p>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 font-sans text-xs border-t border-slate-800 pt-6">
                 <div className="space-y-1">
                   <h3 className="font-bold text-white text-xs uppercase">Independent.</h3>
-                  <p className="text-slate-400 leading-relaxed">The reading does not depend on any tool or vendor.</p>
+                  <p className="text-slate-400 leading-relaxed">The reading is not tied to any tool or vendor.</p>
                 </div>
 
                 <div className="space-y-1">
                   <h3 className="font-bold text-white text-xs uppercase">From the people who use it.</h3>
-                  <p className="text-slate-400 leading-relaxed">Executives, managers, and users respond separately.</p>
+                  <p className="text-slate-400 leading-relaxed">Executives, managers, and users each respond separately.</p>
                 </div>
 
                 <div className="space-y-1">
@@ -208,7 +208,7 @@ export default function LandingPage() {
               </div>
 
               <div className="mt-6 pt-4 border-t border-slate-900 font-sans text-xs sm:text-sm text-slate-300 leading-relaxed">
-                BMR was founded on more than 20 years of delivery experience, including more than 600 transformation initiatives delivered and supported across sales, delivery, and implementation. The gap between the story and the delivery is not new, and it is not unique to AI.
+                BMR draws on more than 20 years of delivery experience, including more than 600 transformation initiatives across sales, delivery, and implementation. The gap between what is promised and what is delivered is not new, and it is not unique to AI.
               </div>
             </div>
           </div>
@@ -220,22 +220,22 @@ export default function LandingPage() {
                 THREE <span className="text-red-700">LENSES.</span>
               </h2>
               <p className="text-base sm:text-lg text-slate-700 max-w-3xl leading-relaxed mb-10 font-normal">
-                This reading looks at your deployment through three lenses.
+                This reading examines your deployment through three lenses.
               </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className="border border-slate-200 border-t-2 border-t-red-700 bg-white p-6 sm:p-8 space-y-2 rounded-sm shadow-sm">
                 <h3 className="text-lg font-black uppercase text-slate-950">Trust</h3>
-                <p className="text-sm text-slate-700 leading-relaxed">How people and AI work together, and whether people trust the results.</p>
+                <p className="text-sm text-slate-700 leading-relaxed">How people and AI work together, and whether people trust the results they receive.</p>
               </div>
               <div className="border border-slate-200 border-t-2 border-t-slate-950 bg-white p-6 sm:p-8 space-y-2 rounded-sm shadow-sm">
                 <h3 className="text-lg font-black uppercase text-slate-950">Evolve</h3>
-                <p className="text-sm text-slate-700 leading-relaxed">Whether adoption connects the original intent with what is being delivered.</p>
+                <p className="text-sm text-slate-700 leading-relaxed">Whether adoption connects the original intent to what is actually being delivered.</p>
               </div>
               <div className="border border-slate-200 border-t-2 border-t-red-700 bg-white p-6 sm:p-8 space-y-2 rounded-sm shadow-sm">
                 <h3 className="text-lg font-black uppercase text-slate-950">Govern</h3>
-                <p className="text-sm text-slate-700 leading-relaxed">Whether safeguards exist, are owned, and are followed.</p>
+                <p className="text-sm text-slate-700 leading-relaxed">Whether safeguards are in place, clearly owned, and followed.</p>
               </div>
             </div>
           </div>
@@ -264,7 +264,7 @@ export default function LandingPage() {
                   </span>
                   <h3 className="text-xl font-bold uppercase text-slate-950 leading-tight">Fiduciary Regret Index</h3>
                   <p className="text-xs text-slate-600 leading-relaxed font-sans">
-                    An example of a workforce reduction made before anyone checked what the automation would replace. Experienced people left, vendor automation brought new friction, and human oversight had to be added back at 1.8x the original cost.
+                    A workforce reduction was made before anyone assessed what the automation would replace. Experienced employees left, vendor automation created new friction, and human oversight had to be restored at higher cost.
                   </p>
                 </div>
                 <Link href="/briefings/case-study/fiduciary-regret" className="text-xs font-mono font-bold text-slate-950 hover:text-red-700 inline-flex items-center gap-1 pt-4 border-t border-slate-100 no-underline">
@@ -279,7 +279,7 @@ export default function LandingPage() {
                   </span>
                   <h3 className="text-xl font-bold uppercase text-slate-950 leading-tight">Schema Drift & Pipeline Failure</h3>
                   <p className="text-xs text-slate-600 leading-relaxed font-sans">
-                    An example of an enterprise design pipeline that failed when data formats changed between connected systems. No one independently checked the interfaces, and silent data errors spread across more than 350 engineering nodes.
+                    An enterprise design pipeline failed when data formats changed across connected systems. No one independently checked the interfaces, which allowed silent data errors to spread across connected systems.
                   </p>
                 </div>
                 <Link href="/briefings/case-study/schema-drift" className="text-xs font-mono font-bold text-slate-950 hover:text-red-700 inline-flex items-center gap-1 pt-4 border-t border-slate-100 no-underline">
@@ -294,7 +294,7 @@ export default function LandingPage() {
                   </span>
                   <h3 className="text-xl font-bold uppercase text-slate-950 leading-tight">Fractured Retention Logic</h3>
                   <p className="text-xs text-slate-600 leading-relaxed font-sans">
-                    An example of a rapid customer support automation. The workflow covered routine requests but not the exceptions, and retention fell. Efficiency gains promised by the vendor were offset by customer friction and long exception queues.
+                    A customer support automation rollout moved quickly. The workflow handled routine requests but not exceptions, and retention declined. Customer friction and long exception queues offset the vendor&apos;s promised efficiency gains.
                   </p>
                 </div>
                 <Link href="/briefings/case-study/fractured-retention" className="text-xs font-mono font-bold text-slate-950 hover:text-red-700 inline-flex items-center gap-1 pt-4 border-t border-slate-100 no-underline">
@@ -313,22 +313,22 @@ export default function LandingPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 font-sans text-sm">
               <div className="border border-slate-200 p-5 bg-slate-50">
                 <p className="text-slate-700 leading-relaxed">
-                  <strong className="text-slate-950">See where perspectives differ.</strong> Sponsors and the people doing the work often see the same deployment differently.
+                  <strong className="text-slate-950">See where perspectives differ.</strong> Sponsors and the people doing the work often view the same deployment in different ways.
                 </p>
               </div>
               <div className="border border-slate-200 p-5 bg-slate-50">
                 <p className="text-slate-700 leading-relaxed">
-                  <strong className="text-slate-950">See which expected controls are missing:</strong> owners, reviews, and records that were assumed to exist but are not in place.
+                  <strong className="text-slate-950">See which expected controls are missing,</strong> including owners, reviews, and records that may be assumed to exist but are not in place.
                 </p>
               </div>
               <div className="border border-slate-200 p-5 bg-slate-50">
                 <p className="text-slate-700 leading-relaxed">
-                  <strong className="text-slate-950">See where time is going.</strong> Review the hours people report spending checking and correcting AI-assisted work.
+                  <strong className="text-slate-950">See where time is going.</strong> Review the hours people report spending to check and correct AI-assisted work.
                 </p>
               </div>
               <div className="border border-slate-200 p-5 bg-slate-50">
                 <p className="text-slate-700 leading-relaxed">
-                  <strong className="text-slate-950">Decide what to ask next.</strong> The report offers suggested starting points rather than a verdict.
+                  <strong className="text-slate-950">Decide what to ask next.</strong> The report provides suggested starting points, not a final verdict.
                 </p>
               </div>
             </div>
