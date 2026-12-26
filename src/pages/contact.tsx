@@ -89,7 +89,7 @@ export default function ContactPage() {
                   See your first reading
                 </h2>
                 <p className="text-slate-700 leading-relaxed font-normal">
-                  You can take the pulse check before we talk. It gives a first reading of your AI deployment in about three minutes.
+                  You can take the pulse check before we talk. From your own seat, it gives a first sign of whether a gap exists, in about three minutes.
                 </p>
                 <div className="flex items-center gap-2 text-slate-600 font-mono text-[10px] tracking-wider font-bold uppercase">
                   <Activity size={14} className="text-red-700 shrink-0" />

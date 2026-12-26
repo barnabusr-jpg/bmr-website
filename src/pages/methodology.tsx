@@ -8,7 +8,7 @@ import Footer from '@/components/Footer';
 
 const PAGE_TITLE = 'How BMR reads the Promise Gap™ | BMR Solutions';
 const PAGE_DESCRIPTION =
-  'The Promise Gap™ method: a 10-question pulse check, a role-based reading across three lenses, and a report leaders can use.';
+  'The Promise Gap™ method: a 10-question pulse check from one lens, a full role-based reading, and a report leaders can use.';
 
 export default function Methodology() {
   const router = useRouter();
@@ -142,15 +142,15 @@ export default function Methodology() {
                 <span className="text-red-700 font-bold block">STEP_01</span>
                 <h4 className="font-bold text-slate-950 uppercase text-sm">PULSE CHECK</h4>
                 <p className="text-slate-600 font-sans text-xs leading-relaxed">
-                  Ten questions in about three minutes provide an initial reading across the three lenses.
+                  Ten questions, about three minutes, answered from one seat: executive, manager, or technical. It reads that one lens only. It shows whether signs of a gap are present. It does not show how large the gap is or where it sits.
                 </p>
               </div>
 
               <div className="border border-slate-200 bg-white p-6 space-y-2 rounded-sm shadow-sm">
                 <span className="text-slate-500 font-bold block">STEP_02</span>
-                <h4 className="font-bold text-slate-950 uppercase text-sm">ROLE-BASED SURVEY</h4>
+                <h4 className="font-bold text-slate-950 uppercase text-sm">THE FULL READING</h4>
                 <p className="text-slate-600 font-sans text-xs leading-relaxed">
-                  The organization invites colleagues to answer questions designed for their role: executive, technology management, operations management, or system user. The process begins with three roles, then expands to four.
+                  A pulse check is one person&apos;s view. The full reading asks the people who sponsor, manage, run, and use the system questions built for their role, so each seat is tested against the same expected controls. The reading begins with three roles, then expands to four. Only BMR sees individual answers. The finding is the distance between what leadership expects and what the work shows. An internal survey cannot measure that distance, because the same people write the questions, answer them, and read the results.
                 </p>
               </div>
 
@@ -158,7 +158,7 @@ export default function Methodology() {
                 <span className="text-red-700 font-bold block">STEP_03</span>
                 <h4 className="font-bold text-slate-950 uppercase text-sm">RESULTS AND REPORT</h4>
                 <p className="text-slate-600 font-sans text-xs leading-relaxed">
-                  The sponsor receives the results, an interactive report, a PDF dossier, a statement of work, and a capstone report. The report shows where perspectives differ and which expected controls are missing. Where a typical salary is available, taken from market data or from a range the organization provides, the dossier also shows an estimated annual cost of the time reported. Salary figures are used for the calculation only and are not stored.
+                  If the board asked tomorrow what the AI spend has delivered, who would answer, and would the people doing the work agree? The sponsor receives an independent account of where expectation and evidence part ways: an interactive report, a PDF dossier, a statement of work, and a capstone report. The report shows where perspectives differ and which expected controls are missing. Where a typical salary is available, taken from market data or from a range the organization provides, the dossier also shows an estimated annual cost of the time reported. Salary figures are used for the calculation only and are not stored.
                 </p>
               </div>
 
@@ -166,7 +166,7 @@ export default function Methodology() {
                 <span className="text-red-700 font-bold block">STEP_04</span>
                 <h4 className="font-bold text-slate-950 uppercase text-sm">LATER REVIEW</h4>
                 <p className="text-slate-600 font-sans text-xs leading-relaxed">
-                  After the organization takes action, a second reading shows what has changed. A Certificate of Progress is issued when the review shows fewer gaps. A certificate is valid for six months. Anyone can verify a certificate on the verification page.
+                  A claim of progress needs proof. After the organization acts, a second reading measures the same ground again. A Certificate of Progress is issued only when the later reading shows fewer gaps, and anyone can verify it on the verification page. A certificate is valid for six months.
                 </p>
               </div>
             </div>

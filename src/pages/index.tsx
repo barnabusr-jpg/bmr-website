@@ -379,15 +379,15 @@ export default function LandingPage() {
                 <div className="text-red-700 font-mono text-xs font-bold tracking-wider">// 01 // STEP ONE</div>
                 <h4 className="text-lg font-bold text-slate-950 uppercase tracking-tight">PULSE CHECK</h4>
                 <p className="text-xs sm:text-sm text-slate-700 font-sans leading-relaxed">
-                  Ten questions in about three minutes provide a first reading.
+                  Ten questions, about three minutes, from one lens: executive, manager, or technical. A first sign of whether a gap exists.
                 </p>
               </div>
 
               <div className="border border-slate-200 bg-white p-6 sm:p-8 space-y-3 rounded-sm shadow-sm">
                 <div className="text-red-700 font-mono text-xs font-bold tracking-wider">// 02 // STEP TWO</div>
-                <h4 className="text-lg font-bold text-slate-950 uppercase tracking-tight">ROLE-BASED SURVEY</h4>
+                <h4 className="text-lg font-bold text-slate-950 uppercase tracking-tight">THE FULL READING</h4>
                 <p className="text-xs sm:text-sm text-slate-700 font-sans leading-relaxed">
-                  Invited colleagues answer questions designed for their role. The process begins with three roles, then expands to four.
+                  The people who sponsor, manage, run, and use the system answer questions built for their role. The finding is where they disagree with each other and with leadership.
                 </p>
               </div>
 
@@ -395,7 +395,7 @@ export default function LandingPage() {
                 <div className="text-red-700 font-mono text-xs font-bold tracking-wider">// 03 // STEP THREE</div>
                 <h4 className="text-lg font-bold text-slate-950 uppercase tracking-tight">RESULTS AND REPORT</h4>
                 <p className="text-xs sm:text-sm text-slate-700 font-sans leading-relaxed">
-                  An interactive report, PDF dossier, statement of work, and capstone report.
+                  An independent account of where expectation and evidence part ways: interactive report, PDF dossier, statement of work, and capstone report.
                 </p>
               </div>
 
@@ -403,7 +403,7 @@ export default function LandingPage() {
                 <div className="text-red-700 font-mono text-xs font-bold tracking-wider">// 04 // STEP FOUR</div>
                 <h4 className="text-lg font-bold text-slate-950 uppercase tracking-tight">LATER REVIEW</h4>
                 <p className="text-xs sm:text-sm text-slate-700 font-sans leading-relaxed">
-                  A second reading shows progress. A Certificate of Progress is issued when the criteria are met.
+                  A second reading measures the same ground again. A Certificate of Progress is issued only when it shows fewer gaps.
                 </p>
               </div>
             </div>
