@@ -142,7 +142,7 @@ export default function Methodology() {
                 <span className="text-red-700 font-bold block">STEP_01</span>
                 <h4 className="font-bold text-slate-950 uppercase text-sm">PULSE CHECK</h4>
                 <p className="text-slate-600 font-sans text-xs leading-relaxed">
-                  Ten questions, about three minutes, answered from one seat: executive, manager, or technical. It reads that one lens only. It shows whether signs of a gap are present. It does not show how large the gap is or where it sits.
+                  Ten questions take about three minutes to answer from one perspective: executive, manager, or technical. The pulse check assesses only that perspective. It can show whether there may be a gap, but not how large it is or where it sits.
                 </p>
               </div>
 
@@ -150,7 +150,7 @@ export default function Methodology() {
                 <span className="text-slate-500 font-bold block">STEP_02</span>
                 <h4 className="font-bold text-slate-950 uppercase text-sm">THE FULL READING</h4>
                 <p className="text-slate-600 font-sans text-xs leading-relaxed">
-                  A pulse check is one person&apos;s view. The full reading asks the people who sponsor, manage, run, and use the system questions built for their role, so each seat is tested against the same expected controls. The reading begins with three roles, then expands to four. Only BMR sees individual answers. The finding is the distance between what leadership expects and what the work shows. An internal survey cannot measure that distance, because the same people write the questions, answer them, and read the results.
+                  A pulse check reflects one person&apos;s view. The full reading gathers role-specific responses from the people who sponsor, manage, operate, and use the system. Each role is assessed against the same expected controls. It starts with three roles and can expand to four. Only BMR can see individual responses. The findings show where leadership expectations differ from what the work reveals. An internal survey cannot show this as clearly because the same people write the questions, answer them, and interpret the results.
                 </p>
               </div>
 
@@ -158,7 +158,7 @@ export default function Methodology() {
                 <span className="text-red-700 font-bold block">STEP_03</span>
                 <h4 className="font-bold text-slate-950 uppercase text-sm">RESULTS AND REPORT</h4>
                 <p className="text-slate-600 font-sans text-xs leading-relaxed">
-                  If the board asked tomorrow what the AI spend has delivered, who would answer, and would the people doing the work agree? The sponsor receives an independent account of where expectation and evidence part ways: an interactive report, a PDF dossier, a statement of work, and a capstone report. The report shows where perspectives differ and which expected controls are missing. Where a typical salary is available, taken from market data or from a range the organization provides, the dossier also shows an estimated annual cost of the time reported. Salary figures are used for the calculation only and are not stored.
+                  If the board asked tomorrow what the AI investment has delivered, who would answer? Would the people doing the work agree? The sponsor receives an independent view of gaps, expectations, and differing perspectives through an interactive report, a PDF dossier, a statement of work, and a capstone report. The report shows where views differ and which expected controls are missing. When market data provides a typical salary, or the organization provides a salary range, BMR uses it to estimate the annual cost of reported time. Salary figures are used only for this calculation and are not stored.
                 </p>
               </div>
 
@@ -166,7 +166,7 @@ export default function Methodology() {
                 <span className="text-red-700 font-bold block">STEP_04</span>
                 <h4 className="font-bold text-slate-950 uppercase text-sm">LATER REVIEW</h4>
                 <p className="text-slate-600 font-sans text-xs leading-relaxed">
-                  A claim of progress needs proof. After the organization acts, a second reading measures the same ground again. A Certificate of Progress is issued only when the later reading shows fewer gaps, and anyone can verify it on the verification page. A certificate is valid for six months.
+                  Progress needs evidence. Once the organization has taken action, BMR reassesses the same areas. A Certificate of Progress is issued only when the second reading shows fewer gaps. Anyone can verify the certificate on the verification page, and it is valid for six months.
                 </p>
               </div>
             </div>
@@ -177,14 +177,14 @@ export default function Methodology() {
             <div className="border border-slate-200 bg-white p-6 space-y-3 rounded-sm shadow-sm">
               <span className="text-red-700 font-bold uppercase block">// WHAT BMR DOES NOT DO</span>
               <p className="text-slate-700 font-sans leading-relaxed text-sm">
-                BMR does not connect to your systems, install anything, or access your data. It does not write or run software, audit your organization, or certify compliance. Your team answers questions about how work is done, and BMR reports what those answers show.
+                BMR does not connect to your systems, install software, or access your data. It does not write or run software, audit your organization, or certify compliance. Your team answers questions about how work is done, and BMR reports what the responses show.
               </p>
             </div>
 
             <div className="border border-slate-200 bg-white p-6 space-y-3 rounded-sm shadow-sm">
               <span className="text-red-700 font-bold uppercase block">// WHERE IT APPLIES</span>
               <p className="text-slate-700 font-sans leading-relaxed text-sm">
-                The reading applies to any organization with an AI deployment. BMR accounts for differences between sectors such as finance and healthcare, where the stakes and controls vary.
+                The reading applies to any organization using AI. BMR also considers sector-specific differences, including finance and healthcare, where risks and controls vary.
               </p>
             </div>
           </div>
