@@ -2,6 +2,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { createClient } from '@supabase/supabase-js';
 import { isAdminRequest } from '@/lib/routeGuards';
 import { renderCertificateHtml } from '@/lib/certificateHtml';
+import { certificateExpired } from '@/lib/certificateExpiry';
 
 const supabaseAdmin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -33,6 +34,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     if (error) throw error;
     if (!data) return res.status(404).json({ error: 'No certificate with that code.' });
     if (data.revoked_at) return res.status(410).json({ error: 'This certificate was revoked.' });
+    if (certificateExpired(data.issued_at)) return res.status(410).json({ error: 'This certificate has expired.' });
 
     const html = renderCertificateHtml({
       orgName: data.org_name,

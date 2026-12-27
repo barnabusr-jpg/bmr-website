@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import Head from 'next/head';
 import { supabase } from '@/lib/supabaseClient';
 import { VerificationCertificateView } from '../components/VerificationCertificateView';
+import { certificateExpired, certificateExpiresAt } from '@/lib/certificateExpiry';
 
 // Admin-only, the whole certificate process in one place. Nothing here is public.
 //   /certificate?before=<first audit id>&after=<later audit id>   check the rules, approve, view, print
@@ -38,6 +39,7 @@ export default function CertificateAdminPage() {
   const [loading, setLoading] = useState(true);
   const [evaluation, setEvaluation] = useState<any>(null);
   const [cert, setCert] = useState<IssuedCert | null>(null);
+  const expired = cert ? certificateExpired(cert.issued_at) : false;
   const [signature, setSignature] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [lookup, setLookup] = useState('');
@@ -240,9 +242,10 @@ export default function CertificateAdminPage() {
               <span className="text-xs font-mono font-bold text-slate-600">
                 {cert.code}
                 {cert.revoked_at && <span className="ml-2 text-red-700">REVOKED</span>}
+                {!cert.revoked_at && expired && <span className="ml-2 text-amber-700">EXPIRED</span>}
               </span>
               <div className="flex gap-2">
-                {!cert.revoked_at && (
+                {!cert.revoked_at && !expired && (
                   <button
                     type="button"
                     disabled={busy}
@@ -252,7 +255,7 @@ export default function CertificateAdminPage() {
                     Print or save as PDF
                   </button>
                 )}
-                {!cert.revoked_at && (
+                {!cert.revoked_at && !expired && (
                   <button
                     type="button"
                     disabled={busy}
@@ -275,6 +278,10 @@ export default function CertificateAdminPage() {
             {cert.revoked_at ? (
               <div className="bg-white border border-slate-200 rounded-lg p-6 text-sm text-slate-700">
                 This certificate was revoked and is no longer valid.
+              </div>
+            ) : expired ? (
+              <div className="bg-white border border-slate-200 rounded-lg p-6 text-sm text-slate-700">
+                This certificate expired on {certificateExpiresAt(cert.issued_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })} and is no longer valid. A certificate is valid for six months from the date it was issued.
               </div>
             ) : (
               <VerificationCertificateView orgName={cert.org_name} issuedAt={cert.issued_at} code={cert.code} signature={signature} />
