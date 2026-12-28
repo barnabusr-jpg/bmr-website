@@ -10,9 +10,6 @@ export const PULSE_QUESTION_IDS = [
 // The four answer weights the page offers for every question.
 const ALLOWED_WEIGHTS = new Set(['2', '4', '6', '10']);
 
-// The pulse check no longer asks for a sector. Every new pulse check saves this neutral value,
-// the same one the admin intake uses for a cross-sector client.
-export const PULSE_DEFAULT_SECTOR = 'CROSS_SECTOR_ENTERPRISE';
 export const PULSE_LENSES = ['EXECUTIVE', 'MANAGERIAL', 'TECHNICAL'] as const;
 
 // Exactly the 10 known questions, each with one of the four weights. Anything else is refused.
