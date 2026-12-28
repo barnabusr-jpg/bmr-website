@@ -7,7 +7,6 @@ import {
   cleanPulseEntity,
   cleanPulseLens,
   cleanPulseName,
-  PULSE_DEFAULT_SECTOR,
   computePulseMetrics,
 } from '@/lib/pulseCheckGuards';
 
@@ -71,7 +70,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         {
           org_name: formattedEntity,
           lead_email: formattedEmail,
-          sector: PULSE_DEFAULT_SECTOR,
+          // The pulse check no longer asks for a sector. The database column only accepts four fixed
+          // values (check_valid_sector), so a new pulse check saves it empty. Every screen treats empty as cross-sector.
+          sector: null,
           decay_pct: decayPct,
           rework_tax: reworkTax,
           raw_responses: enrichedResponses,
