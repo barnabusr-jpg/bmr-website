@@ -14,7 +14,7 @@ interface CompactPayload {
   sow: [SowOptionLevel, SowOptionLevel, SowOptionLevel];
 }
 
-const VALID_SECTORS: SectorKey[] = ["FINANCE", "HEALTHCARE", "INDUSTRIAL", "SERVICES"];
+const VALID_SECTORS: SectorKey[] = ["FINANCE", "HEALTHCARE", "INDUSTRIAL", "SERVICES", "CROSS_SECTOR"];
 const VALID_STAGES: DecisionStage[] = ["ROLLOUT_SAFETY", "ACTIVE_STABILIZATION", "AUDIT_READINESS"];
 const VALID_OPTIONS: SowOptionLevel[] = ["OPTION_A", "OPTION_B", "OPTION_C"];
 const KNOWN_VECTOR_KEYS = ["v01", "v02", "v03", "v04", "v05", "v06", "v07", "v08", "v09", "v10"];
@@ -63,7 +63,7 @@ export function validateAndSanitizePayload(data: any): { answers: IntakeAnswers;
   const org = sanitizeOrgName(orgInput);
 
   const rawSec = data.sec || data.sector || (data.answers && data.answers.sector);
-  const sec: SectorKey = VALID_SECTORS.includes(rawSec) ? rawSec : "FINANCE";
+  const sec: SectorKey = VALID_SECTORS.includes(rawSec) ? rawSec : "CROSS_SECTOR";
 
   const rawStg = data.stg || data.decisionStage || (data.answers && data.answers.decisionStage);
   const stg: DecisionStage = VALID_STAGES.includes(rawStg) ? rawStg : "ACTIVE_STABILIZATION";
@@ -137,7 +137,7 @@ export function encodeDiagnosticToken(
 
   const payload: CompactPayload = {
     org: sanitizeOrgName(answers?.organizationName),
-    sec: VALID_SECTORS.includes(answers?.sector) ? answers.sector : "FINANCE",
+    sec: VALID_SECTORS.includes(answers?.sector) ? answers.sector : "CROSS_SECTOR",
     stg: VALID_STAGES.includes(answers?.decisionStage) ? answers.decisionStage : "ACTIVE_STABILIZATION",
     sc: cleanScores,
     sow: [
