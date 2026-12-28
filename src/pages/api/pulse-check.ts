@@ -7,7 +7,7 @@ import {
   cleanPulseEntity,
   cleanPulseLens,
   cleanPulseName,
-  cleanPulseSector,
+  PULSE_DEFAULT_SECTOR,
   computePulseMetrics,
 } from '@/lib/pulseCheckGuards';
 
@@ -34,10 +34,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const formattedEmail = cleanPulseEmail(body.email);
     const formattedOperator = cleanPulseName(body.operatorName);
     const personaType = cleanPulseLens(body.selectedLens);
-    const sectorType = cleanPulseSector(body.sector);
     const safeAnswers = cleanPulseAnswers(body.answers);
 
-    if (!formattedEntity || !formattedEmail || !formattedOperator || !personaType || !sectorType) {
+    if (!formattedEntity || !formattedEmail || !formattedOperator || !personaType) {
       return res.status(400).json({ error: 'Missing or invalid intake fields.' });
     }
     if (!safeAnswers) {
@@ -72,7 +71,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         {
           org_name: formattedEntity,
           lead_email: formattedEmail,
-          sector: sectorType,
+          sector: PULSE_DEFAULT_SECTOR,
           decay_pct: decayPct,
           rework_tax: reworkTax,
           raw_responses: enrichedResponses,
