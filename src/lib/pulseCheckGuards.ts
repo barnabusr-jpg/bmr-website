@@ -10,7 +10,6 @@ export const PULSE_QUESTION_IDS = [
 // The four answer weights the page offers for every question.
 const ALLOWED_WEIGHTS = new Set(['2', '4', '6', '10']);
 
-export const PULSE_SECTORS = ['FINANCE', 'HEALTHCARE', 'INDUSTRIAL', 'SERVICES'] as const;
 export const PULSE_LENSES = ['EXECUTIVE', 'MANAGERIAL', 'TECHNICAL'] as const;
 
 // Exactly the 10 known questions, each with one of the four weights. Anything else is refused.
@@ -68,14 +67,7 @@ export function cleanPulseEmail(input: unknown): string | null {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? v : null;
 }
 
-// Sector and lens: one of the page's fixed options. A missing sector keeps the old default (FINANCE).
-export function cleanPulseSector(input: unknown): string | null {
-  if (input === undefined || input === null || input === '') return 'FINANCE';
-  if (typeof input !== 'string') return null;
-  const v = input.trim().toUpperCase();
-  return (PULSE_SECTORS as readonly string[]).includes(v) ? v : null;
-}
-
+// Lens: one of the page's fixed options.
 export function cleanPulseLens(input: unknown): string | null {
   if (typeof input !== 'string') return null;
   const v = input.trim().toUpperCase();

@@ -19,7 +19,7 @@ import {
   NodeStatus
 } from "@/types/diagnostic";
 import { calculateDiagnosticMetrics } from "@/lib/diagnosticEngine";
-import { SECTOR_COPY_REGISTRY } from "@/config/sectorCopyRegistry";
+import { getSectorCopy } from "@/config/sectorCopyRegistry";
 import { 
   encodeDiagnosticToken, 
   decodeDiagnosticToken, 
@@ -40,11 +40,13 @@ const REQUIRED_VECTOR_KEYS = [
 // Normalize ClientIndustry or SectorKey strings into canonical SectorKey
 function normalizeDiagnosticSector(rawSector?: unknown): SectorKey {
   const s = String(rawSector || "").toUpperCase().trim();
+  if (s.includes("CROSS_SECTOR")) return "CROSS_SECTOR";
   if (s.includes("HEALTH") || s.includes("LIFE_SCIENCES") || s.includes("CLINICAL")) return "HEALTHCARE";
   if (s.includes("INDUST") || s.includes("MANUF") || s.includes("ENERGY")) return "INDUSTRIAL";
-  if (s.includes("SERV") || s.includes("ENTERPRISE") || s.includes("CROSS_SECTOR") || s.includes("TECH")) return "SERVICES";
+  // Finance is tested before services because FINANCIAL_SERVICES contains "SERV".
   if (s.includes("FINAN") || s.includes("BANK") || s.includes("INSUR")) return "FINANCE";
-  return "SERVICES";
+  if (s.includes("SERV") || s.includes("TECH")) return "SERVICES";
+  return "CROSS_SECTOR";
 }
 
 // Strict Type guard: vector scores must be valid integers 1 to 5
@@ -62,7 +64,7 @@ function isVectorGatePassed(vA: unknown, vB: unknown): boolean {
 
 const initialAnswers: IntakeAnswers = {
   organizationName: "ACME ENTERPRISE",
-  sector: "FINANCE",
+  sector: "CROSS_SECTOR",
   decisionStage: "ACTIVE_STABILIZATION",
   vectorScores: {
     v01: 3, v02: 2, v03: 4, v04: 2, v05: 3,
@@ -216,7 +218,7 @@ export function DiagnosticProvider({ children, initialOverrides }: DiagnosticPro
 
   // Maintain existing sector registry integration for UI compatibility
   const nodeSummaries: NodeStatus[] = useMemo(() => {
-    const sectorConfig = SECTOR_COPY_REGISTRY[answers.sector] || SECTOR_COPY_REGISTRY.SERVICES;
+    const sectorConfig = getSectorCopy(answers.sector);
 
     return [
       {

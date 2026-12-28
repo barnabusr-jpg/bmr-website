@@ -1,4 +1,4 @@
-export type SectorKey = "FINANCE" | "HEALTHCARE" | "INDUSTRIAL" | "SERVICES";
+export type SectorKey = "FINANCE" | "HEALTHCARE" | "INDUSTRIAL" | "SERVICES" | "CROSS_SECTOR";
 
 export type DecisionStage = "ROLLOUT_SAFETY" | "ACTIVE_STABILIZATION" | "AUDIT_READINESS";
 

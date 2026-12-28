@@ -9,6 +9,16 @@ const supabaseAdmin = createClient(
   process.env.SUPABASE_SERVICE_ROLE_KEY!
 );
 
+const STORED_SECTOR: Record<string, string> = {
+  FINANCIAL_SERVICES: 'FINANCE',
+  FINANCE: 'FINANCE',
+  HEALTHCARE_LIFE_SCIENCES: 'HEALTHCARE',
+  HEALTHCARE: 'HEALTHCARE',
+  INDUSTRIAL_MANUFACTURING: 'INDUSTRIAL',
+  INDUSTRIAL: 'INDUSTRIAL',
+  SERVICES: 'SERVICES',
+};
+
 const READ_FIELDS = ['id', 'org_name', 'sfi_score', 'decay_pct', 'sector', 'status', 'raw_responses'] as const;
 
 function pickFields(row: Record<string, any> | null) {
@@ -58,9 +68,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       const sector = cleanSector(req.body?.sector);
       if (!orgName || !sector) return res.status(400).json({ error: 'Organization name and sector are required' });
 
+      // The audits table only accepts FINANCE, HEALTHCARE, INDUSTRIAL or SERVICES (check_valid_sector),
+      // or an empty sector. The intake screen sends longer names, so they are converted here.
+      const storedSector = STORED_SECTOR[sector.toUpperCase()] ?? null;
+
       const { data, error } = await supabaseAdmin
         .from('audits')
-        .insert({ org_name: orgName, sector, status: 'IN_PROGRESS', raw_responses: {} })
+        .insert({ org_name: orgName, sector: storedSector, status: 'IN_PROGRESS', raw_responses: {} })
         .select('id')
         .single();
       if (error) throw error;

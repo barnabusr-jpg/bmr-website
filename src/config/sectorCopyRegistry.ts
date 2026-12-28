@@ -17,6 +17,33 @@ export interface SectorConfig {
 }
 
 export const SECTOR_COPY_REGISTRY: Record<SectorKey, SectorConfig> = {
+  CROSS_SECTOR: {
+    label: "CROSS-SECTOR ENTERPRISE",
+    failureAddOn: "...impacting the consistency of outcomes and the reliability of reporting.",
+    nodeImpacts: {
+      NODE_01: "Executive intent and live execution diverge, which leaves governance gaps and no clear record of what was decided.",
+      NODE_02: "AI output fails often enough that teams spend their time on repeated correction and rework.",
+      NODE_03: "Constant checking and alert noise slow decisions and wear down the people doing the verification.",
+      NODE_04: "Work at the point of use varies from one operator to the next, with no defined limits on what the AI may do."
+    },
+    sowMenu: {
+      phase1: {
+        OPTION_A: "Deploy non-blocking validation telemetry and logging at the points where AI output enters the work.",
+        OPTION_B: "Implement verification gates that pause unverified output pending review.",
+        OPTION_C: "Set validation thresholds for structured data, with automated containment and routing of exceptions."
+      },
+      phase2: {
+        OPTION_A: "Suppress secondary alert loops and publish manual recovery runbooks.",
+        OPTION_B: "Implement dependency isolation to reduce repeated manual correction.",
+        OPTION_C: "Deploy operational containment workflows for high-variability processes."
+      },
+      phase3: {
+        OPTION_A: "Quarterly control reassessments before major releases.",
+        OPTION_B: "Automated continuous verification that tracks risk as it develops.",
+        OPTION_C: "Executive steering dashboards with reporting that can support audit and governance reviews."
+      }
+    }
+  },
   FINANCE: {
     label: "FINANCIAL SERVICES SECTOR",
     failureAddOn: "...impacting reconciliations and risk reporting consistency.",
@@ -126,6 +153,18 @@ export const SECTOR_COPY_REGISTRY: Record<SectorKey, SectorConfig> = {
     }
   }
 };
+
+// Owner decision, Dec 28: the sector does not change what the client reads, so every reading uses the
+// neutral wording. The four sector entries above are kept but not shown. To bring sector wording back,
+// set this to true.
+const USE_SECTOR_SPECIFIC_COPY = false;
+
+export function getSectorCopy(sector?: SectorKey | string | null): SectorConfig {
+  if (USE_SECTOR_SPECIFIC_COPY && sector && sector in SECTOR_COPY_REGISTRY) {
+    return SECTOR_COPY_REGISTRY[sector as SectorKey];
+  }
+  return SECTOR_COPY_REGISTRY.CROSS_SECTOR;
+}
 
 export interface StageModifier {
   recommendedEmphasis: string;

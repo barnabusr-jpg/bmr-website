@@ -2,7 +2,7 @@
 
 import React from "react";
 import { useDiagnostic } from "@/context/DiagnosticContext";
-import { SECTOR_COPY_REGISTRY } from "@/config/sectorCopyRegistry";
+import { getSectorCopy } from "@/config/sectorCopyRegistry";
 import { getStatusProvenanceBadge } from "@/lib/playbookExportAdapter";
 import { GateStatus } from "@/types/playbookExport";
 
@@ -11,7 +11,7 @@ export default function QuadNodeSummaryMatrixTable() {
   const { answers } = state;
   const { nodeMatrix } = getDiagnosticSnapshot();
 
-  const sectorConfig = SECTOR_COPY_REGISTRY[answers.sector] || SECTOR_COPY_REGISTRY.FINANCE;
+  const sectorConfig = getSectorCopy(answers.sector);
 
   return (
     <div className="space-y-3 print-avoid-break text-left">

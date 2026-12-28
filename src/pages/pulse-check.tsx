@@ -3,7 +3,7 @@ import React, { useState, useEffect } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { motion, AnimatePresence } from "framer-motion";
-import { Banknote, Stethoscope, Factory, ShoppingCart, Activity, ChevronRight } from "lucide-react";
+import { Activity, ChevronRight } from "lucide-react";
 
 const LOCAL_QUESTIONS = [
   { 
@@ -108,17 +108,9 @@ const LOCAL_QUESTIONS = [
   }
 ];
 
-const sectors = [
-  { id: "FINANCE", label: "FINANCE", risk: "COMPLIANCE RISK", icon: <Banknote size={24} /> },
-  { id: "HEALTHCARE", label: "HEALTHCARE", risk: "LIABILITY RISK", icon: <Stethoscope size={24} /> },
-  { id: "INDUSTRIAL", label: "INDUSTRIAL", risk: "OPERATIONS RISK", icon: <Factory size={24} /> },
-  { id: "SERVICES", label: "SERVICES", risk: "LABOR RISK", icon: <ShoppingCart size={24} /> }
-];
-
 export default function PulseCheck() {
   const [mounted, setMounted] = useState(false);
   const [step, setStep] = useState("triage");
-  const [sector, setSector] = useState("FINANCE");
   const [selectedLens, setSelectedLens] = useState<string | null>(null);
   const [operatorName, setOperatorName] = useState("");
   const [entityName, setEntityName] = useState("");
@@ -151,7 +143,6 @@ export default function PulseCheck() {
           operatorName,
           entityName,
           email,
-          sector,
           selectedLens,
           metrics,
           answers: finalAnswers,
@@ -183,7 +174,7 @@ export default function PulseCheck() {
           {isLoading && (
             <motion.div key="loader" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[9999] flex flex-col items-center justify-center text-white">
               <Activity className="animate-spin mb-4 text-red-500" size={56} />
-              <p className="font-mono uppercase tracking-widest text-xs font-bold text-slate-200">SYNTHESIZING DIAGNOSTIC DATA...</p>
+              <p className="font-mono uppercase tracking-widest text-xs font-bold text-slate-200">PREPARING YOUR RESULTS...</p>
             </motion.div>
           )}
 
@@ -191,10 +182,10 @@ export default function PulseCheck() {
             <motion.div key="triage" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="w-full max-w-5xl space-y-12">
               <div className="border-b border-slate-200 pb-8 flex flex-col items-center">
                 <span className="text-red-700 font-mono text-xs font-bold tracking-widest uppercase block mb-2">
-                  PRE-AUTOMATION DIAGNOSTIC MATRIX
+                  THE PULSE CHECK
                 </span>
                 <h1 className="text-4xl sm:text-6xl font-black uppercase tracking-tight text-slate-950 leading-none">
-                  STRATEGY <span className="text-red-700">INTAKE.</span>
+                  YOUR <span className="text-red-700">PERSPECTIVE.</span>
                 </h1>
 
                 <motion.div 
@@ -204,7 +195,7 @@ export default function PulseCheck() {
                 >
                    <div className="w-2.5 h-2.5 rounded-full bg-red-700 shadow-sm" />
                    <p className="text-xs font-mono uppercase tracking-widest font-bold">
-                     {selectedLens ? `STATUS: FOCUS LOCKED [${selectedLens}] // SELECT SECTOR` : "STATUS: AWAITING FOCUS SELECTION"}
+                     CHOOSE THE PERSPECTIVE YOU WILL ANSWER FROM.
                    </p>
                 </motion.div>
               </div>
@@ -212,24 +203,10 @@ export default function PulseCheck() {
               {/* Lens Selection Grid */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
                 {['EXECUTIVE', 'MANAGERIAL', 'TECHNICAL'].map((node) => (
-                  <button key={node} onClick={() => setSelectedLens(node)}
+                  <button key={node} onClick={() => { setSelectedLens(node); setStep("intake"); }}
                     className={`p-8 border rounded-sm flex flex-col items-center justify-center gap-3 transition-all cursor-pointer ${selectedLens === node ? 'bg-slate-950 border-slate-950 text-white shadow-md scale-105' : 'bg-white border-slate-200 text-slate-700 hover:border-red-700'}`}>
-                    <span className="font-bold text-lg tracking-wider uppercase">{node}</span>
-                    <span className="text-[10px] font-mono text-slate-400 uppercase">NODE LENS</span>
-                  </button>
-                ))}
-              </div>
-
-              {/* Sector Selection Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 w-full pt-4">
-                {sectors.map((s) => (
-                  <button key={s.id} disabled={!selectedLens} onClick={() => { setSector(s.id); setStep("intake"); }}
-                    className="p-8 bg-white border border-slate-200 hover:border-red-700 transition-all text-center flex flex-col items-center justify-between h-56 group disabled:opacity-30 rounded-sm shadow-sm cursor-pointer">
-                    <div className="text-red-700 group-hover:scale-110 transition-transform mb-2">{s.icon}</div>
-                    <div>
-                      <h3 className="text-xl font-bold uppercase tracking-tight text-slate-950">{s.label}</h3>
-                      <p className="text-[10px] font-mono font-bold text-slate-500 uppercase tracking-wider mt-1">{s.risk}</p>
-                    </div>
+                    <span className="font-bold text-lg tracking-wider uppercase">{node === 'MANAGERIAL' ? 'MANAGER' : node}</span>
+                    <span className="text-[10px] font-mono text-slate-400 uppercase">ANSWER FROM THIS VIEW</span>
                   </button>
                 ))}
               </div>
@@ -240,10 +217,10 @@ export default function PulseCheck() {
             <motion.div key="intake" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="w-full max-w-3xl space-y-10 text-center">
               <div className="border-b border-slate-200 pb-8 flex flex-col items-center">
                 <span className="text-red-700 font-mono text-xs font-bold tracking-widest uppercase block mb-2">
-                  AUTHENTICATION NODE
+                  YOUR DETAILS
                 </span>
                 <h2 className="text-4xl sm:text-5xl font-black uppercase tracking-tight text-slate-950 leading-none">
-                  ENTITY <span className="text-red-700">REGISTRATION.</span>
+                  ABOUT <span className="text-red-700">YOU.</span>
                 </h2>
                 <motion.div 
                   animate={{ opacity: [1, 0.4, 1] }} 
@@ -252,7 +229,7 @@ export default function PulseCheck() {
                 >
                    <div className="w-2.5 h-2.5 rounded-full bg-red-700 shadow-sm" />
                    <p className="text-xs font-mono uppercase tracking-widest font-bold">
-                     {validateIntake() ? "VALIDATION COMPLETE // INITIALIZE INTAKE" : "STATUS: PROVIDE ENTITY DETAILS"}
+                     {validateIntake() ? "READY TO BEGIN." : "ENTER YOUR DETAILS TO CONTINUE."}
                    </p>
                 </motion.div>
               </div>
@@ -279,7 +256,7 @@ export default function PulseCheck() {
                 <div className="pt-4">
                   <button disabled={!validateIntake()} onClick={() => setStep("audit")}
                     className="w-full py-5 font-bold uppercase tracking-wider bg-slate-950 text-white disabled:opacity-30 text-lg hover:bg-red-700 transition-all border border-slate-950 flex items-center justify-center cursor-pointer rounded-sm shadow-sm">
-                    INITIALIZE DIAGNOSTIC INTAKE
+                    START THE TEN QUESTIONS
                   </button>
                 </div>
               </div>

@@ -2,13 +2,13 @@
 
 import React from "react";
 import { useDiagnostic } from "@/context/DiagnosticContext";
-import { SECTOR_COPY_REGISTRY, DECISION_STAGE_REGISTRY } from "@/config/sectorCopyRegistry";
+import { getSectorCopy, DECISION_STAGE_REGISTRY } from "@/config/sectorCopyRegistry";
 
 export default function HeaderScopeBlock() {
   const { state } = useDiagnostic();
   const { answers } = state;
 
-  const sectorConfig = SECTOR_COPY_REGISTRY[answers.sector] || SECTOR_COPY_REGISTRY.FINANCE;
+  const sectorConfig = getSectorCopy(answers.sector);
   const stageConfig = DECISION_STAGE_REGISTRY[answers.decisionStage] || DECISION_STAGE_REGISTRY.ACTIVE_STABILIZATION;
 
   return (
