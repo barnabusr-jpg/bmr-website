@@ -292,7 +292,7 @@ export default function UnifiedResultsPortal({ auditId }: UnifiedResultsPortalPr
 
           <p className="text-sm text-slate-800 leading-relaxed max-w-3xl">
             The pulse check alone cannot show how much of this is happening at {audit?.org_name || "your company"}. To find
-            out, we need to ask the people doing the work. That happens in the next stage.
+            out, we need to ask the people doing the work. That happens in the full reading.
           </p>
 
           <a
@@ -366,7 +366,7 @@ export default function UnifiedResultsPortal({ auditId }: UnifiedResultsPortalPr
                         <div className="border-t border-slate-100 pt-3">
                           <div className="text-xs text-slate-500 font-bold uppercase mb-1">Next step:</div>
                           <div className="text-xs text-slate-800 font-medium">
-                            This area is examined with more people in the next stage.
+                            This area is examined with more people in the full reading.
                           </div>
                         </div>
                       </div>
@@ -376,7 +376,7 @@ export default function UnifiedResultsPortal({ auditId }: UnifiedResultsPortalPr
               ) : (
                 <div className="border border-slate-200 bg-white p-6 rounded-sm shadow-sm text-sm text-slate-700">
                   {focus
-                    ? "None of your answers described missing or informal controls in the ten areas reviewed. The next stages test this with more people."
+                    ? "None of your answers described missing or informal controls in the ten areas reviewed. The full reading tests this with more people."
                     : "Your area-by-area summary is not available for this report."}
                 </div>
               )}
@@ -402,8 +402,8 @@ export default function UnifiedResultsPortal({ auditId }: UnifiedResultsPortalPr
             <div className="border border-slate-200 bg-slate-50 p-5 rounded-sm flex flex-col justify-between space-y-3">
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-emerald-700 font-bold block">// STEP 01 // COMPLETE</span>
-                  <span className="bg-emerald-100 text-emerald-800 text-[9px] font-bold px-2 py-0.5 rounded-xs">CURRENT</span>
+                  <span className="text-emerald-700 font-bold block">// STEP 01</span>
+                  <span className="bg-emerald-100 text-emerald-800 text-[9px] font-bold px-2 py-0.5 rounded-xs">COMPLETE</span>
                 </div>
                 <h4 className="font-bold text-slate-950 uppercase text-sm font-sans">Pulse Check</h4>
                 <p className="text-slate-600 font-sans mt-2 text-xs leading-normal">
