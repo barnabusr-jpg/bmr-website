@@ -649,7 +649,7 @@ export default function ForensicEngineRoot() {
       setViewState('HUB');
     } catch (error) {
       console.error("Quad Node setup exception:", error);
-      setInputError(`Could not create the audit: ${error instanceof Error ? error.message : 'unknown error'}`);
+      setInputError(`Could not create the reading: ${error instanceof Error ? error.message : 'unknown error'}`);
     }
   };
 
@@ -891,8 +891,8 @@ export default function ForensicEngineRoot() {
             <div className="flex items-center gap-3">
               <ShieldAlert size={24} className="text-slate-900 shrink-0" />
               <div>
-                <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 leading-none">Quad Node Diagnostic Setup</h2>
-                <span className="text-[11px] font-mono text-slate-500 font-medium block mt-1.5 uppercase tracking-wider">Configure Client & Sector Routing</span>
+                <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 leading-none">Start a Full Reading</h2>
+                <span className="text-[11px] font-mono text-slate-500 font-medium block mt-1.5 uppercase tracking-wider">Enter the organization and the person for each role</span>
               </div>
             </div>
           </div>
@@ -900,17 +900,17 @@ export default function ForensicEngineRoot() {
           <form onSubmit={handleInitializeTriangulation} className="space-y-6">
             <div>
               <div className="flex justify-between items-center mb-2">
-                <label className="text-xs font-mono font-bold text-slate-700 uppercase tracking-wider block">Target Organization Name</label>
+                <label className="text-xs font-mono font-bold text-slate-700 uppercase tracking-wider block">Organization name</label>
                 {isCompanyFromDB && (
                   <span className="text-[10px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded font-bold flex items-center gap-1">
-                    <Lock size={10} /> DATABASE RESOLVED
+                    <Lock size={10} /> ON FILE
                   </span>
                 )}
               </div>
               <input
                 type="text"
                 autoComplete="off"
-                placeholder="e.g., Enterprise Client Systems"
+                placeholder="Organization name"
                 value={companyName}
                 readOnly={isCompanyFromDB}
                 onChange={(e) => !isCompanyFromDB && setCompanyName(e.target.value)}
@@ -924,9 +924,9 @@ export default function ForensicEngineRoot() {
             <div>
               <div className="flex justify-between items-center mb-2">
                 <label className="text-xs font-mono font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-                  <Building2 size={13} className="text-slate-500" /> Client Industry Vertical
+                  <Building2 size={13} className="text-slate-500" /> Client industry
                 </label>
-                <span className="text-[10px] font-mono text-slate-400 font-bold uppercase">Governs Statutory Catalog</span>
+                <span className="text-[10px] font-mono text-slate-400 font-bold uppercase">Used for the regulatory checklist</span>
               </div>
               <select
                 value={clientIndustry}
@@ -943,8 +943,8 @@ export default function ForensicEngineRoot() {
 
             <div className="space-y-4 pt-4 border-t border-slate-100">
               <div className="flex justify-between items-center">
-                <label className="text-xs font-mono font-bold text-slate-700 block uppercase tracking-wider">Quad Node Stakeholder Tracks</label>
-                <span className="text-[10px] font-mono text-slate-400 font-bold uppercase">// 4 Persona Channels</span>
+                <label className="text-xs font-mono font-bold text-slate-700 block uppercase tracking-wider">The people for each role</label>
+                <span className="text-[10px] font-mono text-slate-400 font-bold uppercase">// Four roles</span>
               </div>
 
               {(Object.keys(emails) as PersonaKey[]).map((role) => (
@@ -977,7 +977,7 @@ export default function ForensicEngineRoot() {
                 type="submit"
                 className="w-full bg-slate-900 text-white font-bold text-xs py-3.5 uppercase tracking-wider rounded-md hover:bg-slate-800 transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-sm"
               >
-                Proceed to Stakeholder Monitor <ArrowRight size={14}/>
+                Create the reading <ArrowRight size={14}/>
               </button>
             </div>
           </form>
