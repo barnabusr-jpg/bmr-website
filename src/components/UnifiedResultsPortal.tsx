@@ -138,9 +138,9 @@ export default function UnifiedResultsPortal({ auditId }: UnifiedResultsPortalPr
 
       return {
         id: mappedDimension?.label ? `${mappedDimension.label} // Impact Area` : (anom.title || anom.anomaly_id || "Identified Risk Area"),
-        description: anom.description || mappedDimension?.description || anom.impact_narrative || "No description provided.",
+        description: anom.description || mappedDimension?.description || anom.impact_narrative || "A description is not available.",
         severity: displaySeverity,
-        directive: anom.remediation_directive || anom.directive || "Remediation specification held in active ledger.",
+        directive: anom.remediation_directive || anom.directive || "The recommended action is being prepared.",
       };
     });
   }, [isPaidGateUnlocked, audit?.anomalies, audit?.fractures]);
@@ -149,7 +149,7 @@ export default function UnifiedResultsPortal({ auditId }: UnifiedResultsPortalPr
     return (
       <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col items-center justify-center font-bold">
         <Activity className="animate-spin mb-4 text-slate-950" size={48} />
-        <p className="text-xs tracking-wider text-slate-600 font-mono">Loading diagnostic report...</p>
+        <p className="text-xs tracking-wider text-slate-600 font-mono">Loading your results...</p>
       </div>
     );
   }
@@ -165,18 +165,19 @@ export default function UnifiedResultsPortal({ auditId }: UnifiedResultsPortalPr
           </div>
           <span className="text-xs text-slate-500 font-mono block mt-0.5">
             {isResultsReleased
-              ? "Portal Mode // Continuous Governance Control Plane"
-              : "Portal Mode // Diagnostic Baseline"}
+              ? "Your reading"
+              : "Pulse check results"}
           </span>
         </div>
       </nav>
 
       <main className="max-w-7xl mx-auto pt-8 md:pt-12 px-6 md:px-12 pb-24 space-y-10">
         <div className="border-l-2 border-slate-300 pl-4 py-1 space-y-1">
-          <span className="text-slate-500 font-mono text-xs font-bold block">// METHODOLOGY & CALCULATION INPUTS</span>
+          <span className="text-slate-500 font-mono text-xs font-bold block">// HOW THIS SCORE IS MADE</span>
           <p className="text-slate-700 font-sans text-xs leading-relaxed max-w-4xl">
-            This score is based on your answers to the ten pulse check questions and shows your initial results. It
-            does not include dollar estimates, which are added later using information collected at that stage.
+            This score comes from your answers to the ten pulse check questions, answered from one perspective. It
+            shows whether there may be a gap, not how large it is or where it sits. It does not include dollar
+            estimates. Those come later, in the full reading.
           </p>
         </div>
 
@@ -185,13 +186,13 @@ export default function UnifiedResultsPortal({ auditId }: UnifiedResultsPortalPr
           <div className="md:col-span-7 flex flex-col justify-between space-y-6">
             <div>
               <span className="text-xs font-mono font-bold text-red-700 block mb-1 uppercase tracking-wider">
-                Independent Governance // Zero Security Footprint
+                Independent reading // No access to your systems
               </span>
               <h1 className="text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight text-slate-950">
-                {isResultsReleased ? "Executive Summary" : "Diagnostic Results"}
+                {isResultsReleased ? "Executive Summary" : "Your pulse check results"}
               </h1>
               <p className="text-xs font-mono text-slate-500 mt-2">
-                Prepared for: {audit?.org_name || "Evaluation Client System"}
+                Prepared for: {audit?.org_name || "Your organization"}
               </p>
             </div>
 
@@ -309,8 +310,8 @@ export default function UnifiedResultsPortal({ auditId }: UnifiedResultsPortalPr
           {paidFindings.length > 0 ? (
             <>
               <div className="border-b border-slate-200 pb-4 mb-6">
-                <span className="text-xs font-mono font-bold text-slate-500 block uppercase tracking-wider">// HIGH-RISK OPERATIONAL AREAS</span>
-                <h3 className="text-2xl font-black tracking-tight mt-1 text-slate-950 uppercase">Key Findings & Integration Risks</h3>
+                <span className="text-xs font-mono font-bold text-slate-500 block uppercase tracking-wider">// WHERE THE GAPS ARE</span>
+                <h3 className="text-2xl font-black tracking-tight mt-1 text-slate-950 uppercase">Key findings</h3>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {paidFindings.map((frac, index) => (
@@ -329,7 +330,7 @@ export default function UnifiedResultsPortal({ auditId }: UnifiedResultsPortalPr
                       <p className="text-xs text-slate-600 leading-relaxed font-normal">{frac.description}</p>
                     </div>
                     <div className="border-t border-slate-100 pt-3">
-                      <div className="text-xs text-slate-500 font-bold uppercase mb-1">Recommended Action:</div>
+                      <div className="text-xs text-slate-500 font-bold uppercase mb-1">Recommended action:</div>
                       <div className="text-xs text-slate-800 font-medium">{frac.directive}</div>
                     </div>
                   </div>
@@ -383,63 +384,78 @@ export default function UnifiedResultsPortal({ auditId }: UnifiedResultsPortalPr
           )}
         </div>
 
-        {/* ENGAGEMENT ROADMAP */}
+        {/* ENGAGEMENT ROADMAP: the same four steps as the method page */}
         <div className="mt-12 border border-slate-200 bg-white p-8 rounded-sm shadow-sm font-sans">
           <div className="border-b border-slate-200 pb-4 mb-6">
             <span className="text-red-700 font-mono text-xs font-bold tracking-widest uppercase block mb-1">
-              // HOW THE DIAGNOSTIC PROCEEDS
+              // WHAT HAPPENS NEXT
             </span>
-            <h3 className="text-2xl font-black uppercase text-slate-950">THE THREE STAGES</h3>
+            <h3 className="text-2xl font-black uppercase text-slate-950">THE FOUR STEPS</h3>
           </div>
 
           <p className="text-sm text-slate-700 leading-relaxed mb-8">
-            Your pulse check is the first of three stages. Each later stage adds more people and more questions, so the
-            directional score on this page can be tested against how your teams actually work.
+            Your pulse check is the first step. It reflects one perspective. The next steps add the people who sponsor,
+            manage, operate and use the system, so this score can be tested against how the work is actually done.
           </p>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 font-mono text-xs mb-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 font-mono text-xs mb-8">
             <div className="border border-slate-200 bg-slate-50 p-5 rounded-sm flex flex-col justify-between space-y-3">
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-emerald-700 font-bold block">// STAGE 01 // COMPLETE</span>
+                  <span className="text-emerald-700 font-bold block">// STEP 01 // COMPLETE</span>
                   <span className="bg-emerald-100 text-emerald-800 text-[9px] font-bold px-2 py-0.5 rounded-xs">CURRENT</span>
                 </div>
                 <h4 className="font-bold text-slate-950 uppercase text-sm font-sans">Pulse Check</h4>
                 <p className="text-slate-600 font-sans mt-2 text-xs leading-normal">
-                  Ten questions about how your organization handles outside data, vendor changes, alerts and failures.
-                  It gives a directional readiness score and shows where your answers point first.
+                  Ten questions answered from one perspective. It shows whether there may be a gap, not how large it is or
+                  where it sits.
                 </p>
               </div>
               <div className="pt-3 border-t border-slate-200 text-[10px] text-slate-500 uppercase font-mono">
-                OUTPUT: DIRECTIONAL READINESS SCORE
+                OUTPUT: DIRECTIONAL SCORE
               </div>
             </div>
 
             <div className="border border-slate-200 bg-slate-50 p-5 rounded-sm flex flex-col justify-between space-y-3">
               <div>
-                <span className="text-red-700 font-bold block mb-2">// STAGE 02 // NEXT STEP</span>
-                <h4 className="font-bold text-slate-950 uppercase text-sm font-sans">Triangulation</h4>
+                <span className="text-red-700 font-bold block mb-2">// STEP 02 // NEXT STEP</span>
+                <h4 className="font-bold text-slate-950 uppercase text-sm font-sans">The Full Reading</h4>
                 <p className="text-slate-600 font-sans mt-2 text-xs leading-normal">
-                  Three stakeholders (Executive, Managerial and Technical) each answer questions, 30 in total, so the
-                  pulse check answers can be compared across roles.
+                  Role-specific responses from the people who sponsor, manage, operate and use the system, each assessed
+                  against the same expected controls. It starts with three roles and can expand to four. Only BMR can see
+                  individual responses.
                 </p>
               </div>
               <div className="pt-3 border-t border-slate-200 text-[10px] text-slate-500 uppercase font-mono">
-                OUTPUT: THREE-ROLE COMPARISON
+                OUTPUT: ROLE-BY-ROLE COMPARISON
               </div>
             </div>
 
             <div className="border border-slate-200 bg-slate-50 p-5 rounded-sm flex flex-col justify-between space-y-3">
               <div>
-                <span className="text-slate-500 font-bold block mb-2">// STAGE 03 // FINAL STAGE</span>
-                <h4 className="font-bold text-slate-950 uppercase text-sm font-sans">Quad Node</h4>
+                <span className="text-slate-500 font-bold block mb-2">// STEP 03</span>
+                <h4 className="font-bold text-slate-950 uppercase text-sm font-sans">Results and Report</h4>
                 <p className="text-slate-600 font-sans mt-2 text-xs leading-normal">
-                  Four tracks (Executive, Technical Management, Operations Management and Frontline) answer 90
-                  questions, each asked once, to produce the final diagnostic findings.
+                  The sponsor receives an independent view of gaps, expectations and differing perspectives through an
+                  interactive report, a PDF dossier, a statement of work and a capstone report.
                 </p>
               </div>
               <div className="pt-3 border-t border-slate-200 text-[10px] text-slate-500 uppercase font-mono">
-                OUTPUT: FINAL DIAGNOSTIC FINDINGS
+                OUTPUT: THE REPORT
+              </div>
+            </div>
+
+            <div className="border border-slate-200 bg-slate-50 p-5 rounded-sm flex flex-col justify-between space-y-3">
+              <div>
+                <span className="text-slate-500 font-bold block mb-2">// STEP 04</span>
+                <h4 className="font-bold text-slate-950 uppercase text-sm font-sans">Later Review</h4>
+                <p className="text-slate-600 font-sans mt-2 text-xs leading-normal">
+                  Once the organization has acted, BMR reassesses the same areas. A Certificate of Progress is issued only
+                  when the second reading shows fewer gaps. It is valid for six months.
+                </p>
+              </div>
+              <div className="pt-3 border-t border-slate-200 text-[10px] text-slate-500 uppercase font-mono">
+                OUTPUT: CERTIFICATE OF PROGRESS
               </div>
             </div>
           </div>
