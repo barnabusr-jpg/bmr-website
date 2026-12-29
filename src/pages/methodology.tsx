@@ -184,7 +184,7 @@ export default function Methodology() {
             <div className="border border-slate-200 bg-white p-6 space-y-3 rounded-sm shadow-sm">
               <span className="text-red-700 font-bold uppercase block">// WHERE IT APPLIES</span>
               <p className="text-slate-700 font-sans leading-relaxed text-sm">
-                The reading applies to any organization using AI. BMR also considers sector-specific differences, including finance and healthcare, where risks and controls vary.
+                The reading applies to any organization using AI, in any sector.
               </p>
             </div>
           </div>
