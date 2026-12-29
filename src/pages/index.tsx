@@ -208,7 +208,7 @@ export default function LandingPage() {
               </div>
 
               <div className="mt-6 pt-4 border-t border-slate-900 font-sans text-xs sm:text-sm text-slate-300 leading-relaxed">
-                BMR draws on more than 20 years of delivery experience, including more than 600 transformation initiatives across sales, delivery, and implementation. The gap between what is promised and what is delivered is not new, and it is not unique to AI.
+                BMR has over 20 years of delivery experience. The Promise Gap™ is based on insights from more than 600 transformation initiatives across sales, delivery, and implementation. The gap between what is promised and what is delivered has existed for years and is not unique to AI.
               </div>
             </div>
           </div>

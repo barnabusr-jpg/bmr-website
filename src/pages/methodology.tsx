@@ -197,7 +197,7 @@ export default function Methodology() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               <div className="lg:col-span-8 space-y-4 text-slate-700 text-sm sm:text-base leading-relaxed font-sans">
                 <p>
-                  BMR was founded on more than 20 years of delivery experience. The Promise Gap™ draws on more than 600 transformation initiatives delivered and supported across sales, delivery, and implementation. The gap between the story and the delivery is not new, and it is not unique to AI.
+                  BMR has over 20 years of delivery experience. The Promise Gap™ is based on insights from more than 600 transformation initiatives across sales, delivery, and implementation. The gap between what is promised and what is delivered has existed for years and is not unique to AI.
                 </p>
               </div>
 
