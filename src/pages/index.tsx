@@ -385,17 +385,17 @@ export default function LandingPage() {
 
               <div className="border border-slate-200 bg-white p-6 sm:p-8 space-y-3 rounded-sm shadow-sm">
                 <div className="text-red-700 font-mono text-xs font-bold tracking-wider">// 02 // STEP TWO</div>
-                <h4 className="text-lg font-bold text-slate-950 uppercase tracking-tight">THE FULL READING</h4>
+                <h4 className="text-lg font-bold text-slate-950 uppercase tracking-tight">TRIANGULATION</h4>
                 <p className="text-xs sm:text-sm text-slate-700 font-sans leading-relaxed">
-                  The people who sponsor, manage, run, and use the system answer questions built for their role. The finding is where they disagree with each other and with leadership.
+                  The executive, managerial, and technical roles each answer ten questions written for their role, covering the same ten control areas. BMR compares the answers and shows where the roles agree, where they differ, and where a control is claimed without evidence. These findings are interim.
                 </p>
               </div>
 
               <div className="border border-slate-200 bg-white p-6 sm:p-8 space-y-3 rounded-sm shadow-sm">
                 <div className="text-red-700 font-mono text-xs font-bold tracking-wider">// 03 // STEP THREE</div>
-                <h4 className="text-lg font-bold text-slate-950 uppercase tracking-tight">RESULTS AND REPORT</h4>
+                <h4 className="text-lg font-bold text-slate-950 uppercase tracking-tight">QUAD NODE</h4>
                 <p className="text-xs sm:text-sm text-slate-700 font-sans leading-relaxed">
-                  An independent account of where expectation and evidence part ways: interactive report, PDF dossier, statement of work, and capstone report.
+                  Four tracks (executive and governance, engineering and infrastructure, operations and management, and frontline system execution) answer questions written for their role. When it is complete, the sponsor receives the final documents: an interactive report, a PDF dossier, a statement of work, and a capstone report.
                 </p>
               </div>
 

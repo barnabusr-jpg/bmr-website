@@ -148,17 +148,17 @@ export default function Methodology() {
 
               <div className="border border-slate-200 bg-white p-6 space-y-2 rounded-sm shadow-sm">
                 <span className="text-slate-500 font-bold block">STEP_02</span>
-                <h4 className="font-bold text-slate-950 uppercase text-sm">THE FULL READING</h4>
+                <h4 className="font-bold text-slate-950 uppercase text-sm">TRIANGULATION</h4>
                 <p className="text-slate-600 font-sans text-xs leading-relaxed">
-                  A pulse check reflects one person&apos;s view. The full reading gathers role-specific responses from the people who sponsor, manage, operate, and use the system. Each role is assessed against the same expected controls. It starts with three roles and can expand to four. Only BMR can see individual responses. The findings show where leadership expectations differ from what the work reveals. An internal survey cannot show this as clearly because the same people write the questions, answer them, and interpret the results.
+                  A pulse check reflects one person&apos;s view. Triangulation gathers responses from the executive, managerial, and technical roles. Each role answers ten questions written for that role, and together they cover the same ten control areas. Only BMR can see individual responses. BMR compares the answers and recalculates the findings. These findings are interim. They show where leadership expectations differ from what the work reveals. An internal survey cannot show this as clearly because the same people write the questions, answer them, and interpret the results.
                 </p>
               </div>
 
               <div className="border border-slate-200 bg-white p-6 space-y-2 rounded-sm shadow-sm">
                 <span className="text-red-700 font-bold block">STEP_03</span>
-                <h4 className="font-bold text-slate-950 uppercase text-sm">RESULTS AND REPORT</h4>
+                <h4 className="font-bold text-slate-950 uppercase text-sm">QUAD NODE</h4>
                 <p className="text-slate-600 font-sans text-xs leading-relaxed">
-                  If the board asked tomorrow what the AI investment has delivered, who would answer? Would the people doing the work agree? The sponsor receives an independent view of gaps, expectations, and differing perspectives through an interactive report, a PDF dossier, a statement of work, and a capstone report. The report shows where views differ and which expected controls are missing. When market data provides a typical salary, or the organization provides a salary range, BMR uses it to estimate the annual cost of reported time. Salary figures are used only for this calculation and are not stored.
+                  If the board asked tomorrow what the AI investment has delivered, who would answer? Would the people doing the work agree? The Quad Node asks four tracks (executive and governance, engineering and infrastructure, operations and management, and frontline system execution) questions written for their role. When it is complete, the sponsor receives an independent view of gaps, expectations, and differing perspectives through an interactive report, a PDF dossier, a statement of work, and a capstone report. The report shows where views differ and which expected controls are missing. When market data provides a typical salary, or the organization provides a salary range, BMR uses it to estimate the annual cost of reported time. Salary figures are used only for this calculation and are not stored.
                 </p>
               </div>
 
@@ -166,7 +166,7 @@ export default function Methodology() {
                 <span className="text-red-700 font-bold block">STEP_04</span>
                 <h4 className="font-bold text-slate-950 uppercase text-sm">LATER REVIEW</h4>
                 <p className="text-slate-600 font-sans text-xs leading-relaxed">
-                  Progress needs evidence. Once the organization has taken action, BMR reassesses the same areas. A Certificate of Progress is issued only when the second reading shows fewer gaps. Anyone can verify the certificate on the verification page, and it is valid for six months.
+                  Progress needs evidence. Once the organization has taken action, BMR reassesses the same areas. A Certificate of Progress is issued only when the second reading shows fewer gaps. Anyone can verify the certificate on the verification page.
                 </p>
               </div>
             </div>
