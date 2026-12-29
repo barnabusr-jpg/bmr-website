@@ -421,10 +421,11 @@ export default function UnifiedResultsPortal({ auditId }: UnifiedResultsPortalPr
                 <span className="text-red-700 font-bold block mb-2">// STEP 02 // NEXT STEP</span>
                 <h4 className="font-bold text-slate-950 uppercase text-sm font-sans">Triangulation</h4>
                 <p className="text-slate-600 font-sans mt-2 text-xs leading-normal">
-                  The executive, managerial and technical roles each answer the same control questions and show the
-                  evidence behind each yes. BMR compares the answers and recalculates the findings, showing where the
-                  roles agree, where they differ, and where a control is claimed without documented evidence. These
-                  findings are interim. Only BMR can see individual responses.
+                  The executive, managerial and technical roles each answer ten questions written for their role,
+                  covering the same ten control areas, and show the evidence behind each yes. BMR compares the answers
+                  and recalculates the findings, showing where the roles agree, where they differ, and where a control
+                  is claimed without documented evidence. These findings are interim. Only BMR can see individual
+                  responses.
                 </p>
               </div>
               <div className="pt-3 border-t border-slate-200 text-[10px] text-slate-500 uppercase font-mono">
@@ -454,7 +455,7 @@ export default function UnifiedResultsPortal({ auditId }: UnifiedResultsPortalPr
                 <h4 className="font-bold text-slate-950 uppercase text-sm font-sans">Later Review</h4>
                 <p className="text-slate-600 font-sans mt-2 text-xs leading-normal">
                   Once the organization has acted, BMR reassesses the same areas. A Certificate of Progress is issued only
-                  when the second reading shows fewer gaps. It is valid for six months.
+                  when the second reading shows fewer gaps.
                 </p>
               </div>
               <div className="pt-3 border-t border-slate-200 text-[10px] text-slate-500 uppercase font-mono">
