@@ -419,29 +419,32 @@ export default function UnifiedResultsPortal({ auditId }: UnifiedResultsPortalPr
             <div className="border border-slate-200 bg-slate-50 p-5 rounded-sm flex flex-col justify-between space-y-3">
               <div>
                 <span className="text-red-700 font-bold block mb-2">// STEP 02 // NEXT STEP</span>
-                <h4 className="font-bold text-slate-950 uppercase text-sm font-sans">The Full Reading</h4>
+                <h4 className="font-bold text-slate-950 uppercase text-sm font-sans">Triangulation</h4>
                 <p className="text-slate-600 font-sans mt-2 text-xs leading-normal">
-                  Role-specific responses from the people who sponsor, manage, operate and use the system, each assessed
-                  against the same expected controls. It starts with three roles and can expand to four. Only BMR can see
-                  individual responses.
+                  The executive, managerial and technical roles each answer the same control questions and show the
+                  evidence behind each yes. BMR compares the answers and recalculates the findings, showing where the
+                  roles agree, where they differ, and where a control is claimed without documented evidence. These
+                  findings are interim. Only BMR can see individual responses.
                 </p>
               </div>
               <div className="pt-3 border-t border-slate-200 text-[10px] text-slate-500 uppercase font-mono">
-                OUTPUT: ROLE-BY-ROLE COMPARISON
+                OUTPUT: INTERIM FINDINGS
               </div>
             </div>
 
             <div className="border border-slate-200 bg-slate-50 p-5 rounded-sm flex flex-col justify-between space-y-3">
               <div>
                 <span className="text-slate-500 font-bold block mb-2">// STEP 03</span>
-                <h4 className="font-bold text-slate-950 uppercase text-sm font-sans">Results and Report</h4>
+                <h4 className="font-bold text-slate-950 uppercase text-sm font-sans">Quad Node</h4>
                 <p className="text-slate-600 font-sans mt-2 text-xs leading-normal">
-                  The sponsor receives an independent view of gaps, expectations and differing perspectives through an
-                  interactive report, a PDF dossier, a statement of work and a capstone report.
+                  Four tracks (executive and governance, engineering and infrastructure, operations and management, and
+                  frontline system execution) each answer the questions written for their role. When the Quad Node is
+                  complete, the sponsor receives the final documents: an interactive report, a PDF dossier, a statement
+                  of work and a capstone report.
                 </p>
               </div>
               <div className="pt-3 border-t border-slate-200 text-[10px] text-slate-500 uppercase font-mono">
-                OUTPUT: THE REPORT
+                OUTPUT: FINAL REVIEW AND DOCUMENTS
               </div>
             </div>
 
